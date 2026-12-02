@@ -47,7 +47,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
       <div
         className={
           isRoot
-            ? 'h-full flex items-center justify-center bg-gray-100 p-6'
+            ? 'h-full flex items-center justify-center bg-surface-app p-6'
             : 'p-6 flex justify-center'
         }
       >
@@ -56,7 +56,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
           <h2 className="text-base font-semibold text-gray-800 mb-1">
             Une erreur inattendue est survenue
           </h2>
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-ink-muted mb-4">
             Vos données enregistrées ne sont pas affectées.
             {isRoot
               ? ' Rechargez l\'application pour continuer.'

@@ -121,20 +121,20 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             onClick={onCancel}
             disabled={busy}
-            className="text-gray-500 hover:text-gray-700 transition-colors shrink-0 ml-2 disabled:opacity-50"
+            className="text-gray-500 hover:text-ink-soft transition-colors shrink-0 ml-2 disabled:opacity-50"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div id="confirm-modal-message" className="px-4 py-3 text-sm text-gray-600 space-y-2">
+        <div id="confirm-modal-message" className="px-4 py-3 text-sm text-ink-muted space-y-2">
           {message}
         </div>
 
         {confirmText && (
           <div className="px-4 pb-3">
-            <label htmlFor="confirm-modal-typed" className="block text-xs font-medium text-gray-700 mb-1">
+            <label htmlFor="confirm-modal-typed" className="block text-xs font-medium text-ink-soft mb-1">
               Tapez <b>{confirmText}</b> pour confirmer
             </label>
             <input
@@ -151,7 +151,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 px-4 py-3 bg-gray-50 border-t border-gray-200">
+        <div className="flex justify-end gap-2 px-4 py-3 bg-surface-subtle border-t border-gray-200">
           <button ref={cancelRef} onClick={onCancel} disabled={busy} className="btn btn-default">
             {cancelLabel}
           </button>

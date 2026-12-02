@@ -113,7 +113,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
             {canDismiss && (
               <button
                 onClick={() => setDismissed(true)}
-                className="text-gray-500 hover:text-gray-700 transition-colors shrink-0"
+                className="text-gray-500 hover:text-ink-soft transition-colors shrink-0"
                 aria-label="Plus tard"
               >
                 <X className="h-4 w-4" />
@@ -124,7 +124,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
           <div className="p-4">
             {installPhase === 'none' && update && (
               <>
-                <p className="text-xs text-gray-600 mb-3">
+                <p className="text-xs text-ink-muted mb-3">
                   L'application redémarrera après l'installation : enregistrez d'abord une saisie
                   en cours.
                 </p>
@@ -133,7 +133,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
                     <summary className="text-xs text-brand-700 cursor-pointer hover:underline">
                       Voir les notes de version
                     </summary>
-                    <pre className="text-xs text-gray-600 mt-2 whitespace-pre-wrap max-h-32 overflow-auto">
+                    <pre className="text-xs text-ink-muted mt-2 whitespace-pre-wrap max-h-32 overflow-auto">
                       {update.body}
                     </pre>
                   </details>
@@ -155,7 +155,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
                 <div className="h-2 bg-gray-200 rounded-sm overflow-hidden mb-2" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
                   <div className="h-full bg-brand-600 transition-all duration-150" style={{ width: `${percent}%` }} />
                 </div>
-                <p className="text-xs text-gray-600 tabular-nums">
+                <p className="text-xs text-ink-muted tabular-nums">
                   {progress.total
                     ? `${(progress.downloaded / BYTES_PER_MB).toFixed(1)} / ${(progress.total / BYTES_PER_MB).toFixed(1)} Mo · ${percent} %`
                     : `${(progress.downloaded / BYTES_PER_MB).toFixed(1)} Mo`}
@@ -164,7 +164,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
             )}
 
             {installPhase === 'ready' && (
-              <p className="text-xs text-gray-600">L'application va redémarrer...</p>
+              <p className="text-xs text-ink-muted">L'application va redémarrer...</p>
             )}
 
             {isError && (

@@ -59,7 +59,7 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
 
   return (
     <table className="w-full text-sm">
-      <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+      <thead className="bg-surface-subtle border-b border-gray-200 sticky top-0">
         <tr>
           {sortableTh('name')}
           <th className="text-left px-3 py-2 font-semibold text-ink-soft">Activité</th>
@@ -144,7 +144,7 @@ interface PaginationBarProps {
 export const PaginationBar: React.FC<PaginationBarProps> = ({
   page, totalPages, startIndex, endIndex, total, pageSize, onPageSizeChange, onPageChange,
 }) => (
-  <div className="flex items-center justify-between px-3 py-2 border-t border-gray-200 bg-gray-50 text-sm text-ink-soft">
+  <div className="flex items-center justify-between px-3 py-2 border-t border-gray-200 bg-surface-subtle text-sm text-ink-soft">
     <label className="flex items-center gap-2">
       <span>Lignes par page :</span>
       <select

@@ -45,6 +45,11 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(themeValue(`color-${name}`)).toBe(hex);
   });
 
+  it('rôles d’interaction figés sur les teintes v3 dont ils héritent', () => {
+    expect(themeValue('color-surface-hover')).toBe('#f9fafb'); // gray-50
+    expect(themeValue('color-surface-muted')).toBe('#f3f4f6'); // gray-100
+  });
+
   it('rayons, ombres, hauteurs de contrôle et durées identiques à la v3', () => {
     expect(themeValue('radius-control')).toBe('6px');
     expect(themeValue('radius-card')).toBe('8px');

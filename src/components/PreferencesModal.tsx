@@ -64,7 +64,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors"
+            className="text-gray-500 hover:text-ink-soft transition-colors"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
@@ -74,12 +74,12 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
         <div className="p-4 space-y-5 overflow-auto">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <Clock className="h-3.5 w-3.5 text-gray-600" aria-hidden="true" />
-              <label htmlFor="auto-lock" className="text-xs font-medium text-gray-700">
+              <Clock className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <label htmlFor="auto-lock" className="text-xs font-medium text-ink-soft">
                 Verrouillage automatique
               </label>
             </div>
-            <p className="text-xs text-gray-600 mb-2">
+            <p className="text-xs text-ink-muted mb-2">
               Verrouille l'écran après une période d'inactivité ; une saisie en cours est conservée.
               Le verrouillage protège l'écran, pas le fichier de données : activez aussi le
               chiffrement du disque (BitLocker, FileVault).
@@ -98,10 +98,10 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
 
           <div className="border-t border-gray-200 pt-4">
             <div className="flex items-center gap-2 mb-1">
-              <ListChecks className="h-3.5 w-3.5 text-gray-600" aria-hidden="true" />
-              <h4 className="text-xs font-medium text-gray-700">Contrôle des imports</h4>
+              <ListChecks className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <h4 className="text-xs font-medium text-ink-soft">Contrôle des imports</h4>
             </div>
-            <p className="text-xs text-gray-600 mb-2">
+            <p className="text-xs text-ink-muted mb-2">
               Vérifie les inscriptions importées depuis Excel dont le montant ou la date a pu être mal lu.
             </p>
             <button type="button" onClick={openImportReview} className="btn btn-default">
@@ -115,7 +115,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
           <UpdateCheckSection />
         </div>
 
-        <div className="flex justify-end px-4 py-3 bg-gray-50 border-t border-gray-200">
+        <div className="flex justify-end px-4 py-3 bg-surface-subtle border-t border-gray-200">
           <button onClick={onClose} className="btn btn-default">
             Fermer
           </button>

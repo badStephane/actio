@@ -40,8 +40,8 @@ interface ImportPreviewProps {
 
 const SummaryCard: React.FC<{ label: string; value: string; tone: string }> = ({ label, value, tone }) => (
   <div className={`panel px-3 py-2 border-l-2 ${tone}`}>
-    <div className="text-xs font-medium text-gray-700">{label}</div>
-    <div className="text-base font-semibold text-gray-900 tabular-nums mt-0.5">{value}</div>
+    <div className="text-xs font-medium text-ink-soft">{label}</div>
+    <div className="text-base font-semibold text-ink tabular-nums mt-0.5">{value}</div>
   </div>
 );
 
@@ -54,7 +54,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
   onMissingConfirmedChange,
 }) => (
   <div className="flex-1 overflow-auto">
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-b border-gray-200 bg-gray-50">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-b border-gray-200 bg-surface-subtle">
       <SummaryCard label="À importer" value={String(result.valid.length)} tone="border-l-emerald-500" />
       <SummaryCard label="Total lu" value={formatAmount(result.totalAmount)} tone="border-l-brand-500" />
       <SummaryCard label="Doublons" value={String(result.duplicates.length)} tone="border-l-amber-500" />
@@ -91,7 +91,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
       )}
 
       {countAddressesFromContacts(result) > 0 && (
-        <p className="flex items-center gap-1.5 text-xs text-gray-700">
+        <p className="flex items-center gap-1.5 text-xs text-ink-soft">
           <BookUser className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {countAddressesFromContacts(result)} adresse(s) vide(s) reprise(s) du carnet de contacts.
         </p>
@@ -103,7 +103,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
       )}
 
       {result.unrecognizedHeaders.length > 0 && (
-        <p className="text-xs text-gray-700">
+        <p className="text-xs text-ink-soft">
           <b>Colonnes ignorées</b> (non reconnues) : {result.unrecognizedHeaders.join(', ')}
         </p>
       )}
@@ -115,37 +115,37 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
           </summary>
           <div className="overflow-x-auto mt-2 border border-gray-200 rounded-sm max-h-64">
             <table className="w-full text-xs">
-              <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+              <thead className="bg-surface-subtle border-b border-gray-200 sticky top-0">
                 <tr>
-                  <th className="text-left px-2 py-1.5 font-medium text-gray-700">Ligne</th>
-                  <th className="text-left px-2 py-1.5 font-medium text-gray-700">Nom Prénoms</th>
-                  <th className="text-left px-2 py-1.5 font-medium text-gray-700">Téléphone</th>
-                  <th className="text-left px-2 py-1.5 font-medium text-gray-700">Adresse</th>
-                  <th className="text-right px-2 py-1.5 font-medium text-gray-700">Montant lu</th>
-                  <th className="text-left px-2 py-1.5 font-medium text-gray-700">Mode de paiement</th>
-                  <th className="text-left px-2 py-1.5 font-medium text-gray-700">Date</th>
+                  <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Ligne</th>
+                  <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Nom Prénoms</th>
+                  <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Téléphone</th>
+                  <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Adresse</th>
+                  <th className="text-right px-2 py-1.5 font-medium text-ink-soft">Montant lu</th>
+                  <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Mode de paiement</th>
+                  <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {result.valid.slice(0, PREVIEW_LIMIT).map(r => (
                   <tr key={r.rowNumber}>
-                    <td className="px-2 py-1.5 text-gray-600 tabular-nums">{r.rowNumber}</td>
-                    <td className="px-2 py-1.5 text-gray-900">{r.data?.lastName} {r.data?.firstName}</td>
-                    <td className="px-2 py-1.5 text-gray-700 tabular-nums">{r.data?.phone}</td>
-                    <td className="px-2 py-1.5 text-gray-700">
+                    <td className="px-2 py-1.5 text-ink-muted tabular-nums">{r.rowNumber}</td>
+                    <td className="px-2 py-1.5 text-ink">{r.data?.lastName} {r.data?.firstName}</td>
+                    <td className="px-2 py-1.5 text-ink-soft tabular-nums">{r.data?.phone}</td>
+                    <td className="px-2 py-1.5 text-ink-soft">
                       {r.data?.address}
                       {r.addressFromContacts && (
-                        <span className="block text-gray-600 italic">adresse reprise du carnet</span>
+                        <span className="block text-ink-muted italic">adresse reprise du carnet</span>
                       )}
                     </td>
-                    <td className="px-2 py-1.5 text-right text-gray-900 tabular-nums">{formatAmount(r.amount)}</td>
-                    <td className="px-2 py-1.5 text-gray-700">{r.data ? paymentLabel(r.data.paymentType) : ''}</td>
-                    <td className="px-2 py-1.5 text-gray-700 tabular-nums">{r.data?.registrationDate}</td>
+                    <td className="px-2 py-1.5 text-right text-ink tabular-nums">{formatAmount(r.amount)}</td>
+                    <td className="px-2 py-1.5 text-ink-soft">{r.data ? paymentLabel(r.data.paymentType) : ''}</td>
+                    <td className="px-2 py-1.5 text-ink-soft tabular-nums">{r.data?.registrationDate}</td>
                   </tr>
                 ))}
                 {result.valid.length > PREVIEW_LIMIT && (
                   <tr>
-                    <td colSpan={7} className="px-2 py-1.5 text-gray-600 italic text-center">
+                    <td colSpan={7} className="px-2 py-1.5 text-ink-muted italic text-center">
                       ...et {result.valid.length - PREVIEW_LIMIT} autre(s), comprises dans le total
                     </td>
                   </tr>
@@ -161,10 +161,10 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
           <summary className="cursor-pointer text-amber-800 font-medium">
             Doublons ignorés ({result.duplicates.length})
           </summary>
-          <ul className="mt-2 space-y-1 text-gray-700">
+          <ul className="mt-2 space-y-1 text-ink-soft">
             {result.duplicates.slice(0, ERROR_LIMIT).map(r => (
               <li key={r.rowNumber} className="flex gap-2">
-                <span className="text-gray-600 tabular-nums">L.{r.rowNumber}</span>
+                <span className="text-ink-muted tabular-nums">L.{r.rowNumber}</span>
                 <span>{r.data?.lastName} {r.data?.firstName} · {r.data?.phone}</span>
               </li>
             ))}
@@ -180,12 +180,12 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
           <ul className="mt-2 space-y-1 text-gray-800">
             {result.invalid.slice(0, ERROR_LIMIT).map(r => (
               <li key={r.rowNumber} className="flex gap-2">
-                <span className="text-gray-600 tabular-nums shrink-0">L.{r.rowNumber}</span>
+                <span className="text-ink-muted tabular-nums shrink-0">L.{r.rowNumber}</span>
                 <span>{rowErrors(r).join(' ; ')}</span>
               </li>
             ))}
             {result.invalid.length > ERROR_LIMIT && (
-              <li className="text-gray-600 italic">...et {result.invalid.length - ERROR_LIMIT} autre(s)</li>
+              <li className="text-ink-muted italic">...et {result.invalid.length - ERROR_LIMIT} autre(s)</li>
             )}
           </ul>
         </details>

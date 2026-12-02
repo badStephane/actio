@@ -27,6 +27,12 @@
   --color-surface-app: #F3F4F6;
   --color-surface-subtle: #F9FAFB;
   --color-surface-line: #D1D5DB;
+  /*
+    Rôles d'interaction, distincts des surfaces de page bien que de même valeur en thème clair :
+    un thème sombre doit pouvoir éclaircir un survol alors qu'il assombrit un fond d'application.
+  */
+  --color-surface-hover: #F9FAFB;
+  --color-surface-muted: #F3F4F6;
 
   --color-cash: #047857;
   --color-cash-fill: #059669;

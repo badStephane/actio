@@ -124,7 +124,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
     }
     return (
       <div className="p-4 space-y-3">
-        <p className="text-xs text-gray-700">
+        <p className="text-xs text-ink-soft">
           {hasCode
             ? 'Un code de récupération est configuré. Générer un nouveau code rend l\'ancien inutilisable.'
             : 'Aucun code de récupération. Générez-en un : il permet de retrouver l\'accès si vous oubliez le mot de passe.'}
@@ -153,7 +153,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
               </h3>
             </div>
             {canClose && (
-              <button onClick={onClose} className="text-gray-500 hover:text-gray-700 transition-colors" aria-label="Fermer">
+              <button onClick={onClose} className="text-gray-500 hover:text-ink-soft transition-colors" aria-label="Fermer">
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -168,7 +168,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 bg-gray-50">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 bg-surface-subtle">
             {isMainView && hasCode ? (
               <button
                 type="button"

@@ -115,13 +115,13 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
           <h3 id="import-modal-title" className="text-sm font-semibold text-gray-800 truncate">
             Importer dans « {activity.name} »
           </h3>
-          {subtitle && <p className="text-xs text-gray-600 truncate mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-ink-muted truncate mt-0.5">{subtitle}</p>}
         </div>
       </div>
       <button
         onClick={onClose}
         disabled={phase === 'importing'}
-        className="text-gray-500 hover:text-gray-700 transition-colors shrink-0 disabled:opacity-50"
+        className="text-gray-500 hover:text-ink-soft transition-colors shrink-0 disabled:opacity-50"
         aria-label="Fermer"
       >
         <X className="h-4 w-4" />
@@ -145,14 +145,14 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
           <>
             {renderHeader()}
             <div className="p-5 space-y-4">
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-ink-soft">
                 Importez une liste d'inscriptions depuis un fichier Excel ou CSV.
                 Toutes les lignes valides seront ajoutées à cette activité, en une seule fois.
               </p>
 
-              <div className="panel bg-gray-50 p-3 text-xs text-gray-700">
+              <div className="panel bg-surface-subtle p-3 text-xs text-ink-soft">
                 <p className="font-medium mb-1">Colonnes attendues</p>
-                <ul className="space-y-0.5 text-gray-700">
+                <ul className="space-y-0.5 text-ink-soft">
                   <li><b>Nom</b>, <b>Prénoms</b>, <b>Téléphone</b> : requis</li>
                   <li><b>Adresse</b> : facultative (reprise du carnet de contacts si la personne y figure)</li>
                   <li><b>Montant</b> : entier en F CFA, sans décimales (montant par défaut de l'activité si la cellule est vide)</li>
@@ -173,8 +173,8 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
                 className="w-full border-2 border-dashed border-gray-300 hover:border-brand-400 hover:bg-brand-50/30 rounded-sm p-6 text-center transition-colors"
               >
                 <FileSpreadsheet className="h-8 w-8 text-gray-500 mx-auto mb-2" aria-hidden="true" />
-                <p className="text-sm font-medium text-gray-700">Sélectionner un fichier</p>
-                <p className="text-xs text-gray-600 mt-1">Excel (.xlsx) ou CSV</p>
+                <p className="text-sm font-medium text-ink-soft">Sélectionner un fichier</p>
+                <p className="text-xs text-ink-muted mt-1">Excel (.xlsx) ou CSV</p>
               </button>
 
               <input
@@ -186,7 +186,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
               />
             </div>
 
-            <div className="flex justify-between items-center gap-2 px-4 py-3 bg-gray-50 border-t border-gray-200">
+            <div className="flex justify-between items-center gap-2 px-4 py-3 bg-surface-subtle border-t border-gray-200">
               <button onClick={downloadTemplate} className="btn btn-ghost">
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Télécharger le modèle
@@ -203,7 +203,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
             {renderHeader('Lecture du fichier...')}
             <div className="p-10 flex flex-col items-center justify-center" aria-busy="true">
               <div className="animate-spin rounded-full h-8 w-8 border-2 border-brand-500 border-t-transparent mb-3" />
-              <p className="text-sm text-gray-700">Analyse en cours...</p>
+              <p className="text-sm text-ink-soft">Analyse en cours...</p>
             </div>
           </>
         )}
@@ -218,7 +218,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
               isMissingConfirmed={isMissingConfirmed}
               onMissingConfirmedChange={setIsMissingConfirmed}
             />
-            <div className="flex justify-end items-center gap-2 px-4 py-3 bg-gray-50 border-t border-gray-200">
+            <div className="flex justify-end items-center gap-2 px-4 py-3 bg-surface-subtle border-t border-gray-200">
               <button onClick={onClose} className="btn btn-default">
                 Annuler
               </button>
@@ -239,7 +239,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
             {renderHeader('Importation...')}
             <div className="p-10 flex flex-col items-center justify-center" aria-busy="true">
               <div className="animate-spin rounded-full h-8 w-8 border-2 border-brand-500 border-t-transparent mb-3" />
-              <p className="text-sm text-gray-700">Enregistrement en base...</p>
+              <p className="text-sm text-ink-soft">Enregistrement en base...</p>
             </div>
           </>
         )}
@@ -249,18 +249,18 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
             {renderHeader('Terminé')}
             <div className="p-8 text-center" role="status">
               <CircleCheckBig className="h-12 w-12 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
-              <p className="text-base font-semibold text-gray-900">
+              <p className="text-base font-semibold text-ink">
                 {importedCount} inscription{importedCount > 1 ? 's' : ''} importée{importedCount > 1 ? 's' : ''}
               </p>
               {result && (result.duplicates.length > 0 || result.invalid.length > 0) && (
-                <p className="text-xs text-gray-600 mt-2 inline-flex items-center gap-1.5">
+                <p className="text-xs text-ink-muted mt-2 inline-flex items-center gap-1.5">
                   <TriangleExclamationPoint className="h-3 w-3" aria-hidden="true" />
                   {result.duplicates.length} doublon{result.duplicates.length > 1 ? 's' : ''} ignoré{result.duplicates.length > 1 ? 's' : ''},{' '}
                   {result.invalid.length} erreur{result.invalid.length > 1 ? 's' : ''}
                 </p>
               )}
             </div>
-            <div className="flex justify-end px-4 py-3 bg-gray-50 border-t border-gray-200">
+            <div className="flex justify-end px-4 py-3 bg-surface-subtle border-t border-gray-200">
               <button onClick={onClose} className="btn btn-primary">Fermer</button>
             </div>
           </>

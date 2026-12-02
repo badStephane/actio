@@ -194,10 +194,10 @@ function AppShell() {
           {/* Main content */}
           <main className="flex-1 overflow-auto bg-surface-app flex flex-col min-w-0">
             {/* Mobile top bar */}
-            <div className="lg:hidden flex items-center gap-3 px-4 py-3 short:py-2 border-b border-gray-200 bg-white">
+            <div className="lg:hidden flex items-center gap-3 px-4 py-3 short:py-2 border-b border-gray-200 bg-surface">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-1 -ml-1 text-gray-600 hover:text-gray-900"
+                className="p-1 -ml-1 text-ink-muted hover:text-ink"
                 aria-label="Ouvrir le menu"
               >
                 <Menu className="h-5 w-5" />

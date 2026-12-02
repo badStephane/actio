@@ -140,7 +140,7 @@ const ImportReview: React.FC = () => {
           <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
           <p className="text-sm font-semibold text-gray-800">Aucune inscription à vérifier</p>
           {processedCount > 0 && (
-            <p className="text-xs text-gray-600 mt-1">{processedCount} inscription(s) vérifiée(s) pendant cette session.</p>
+            <p className="text-xs text-ink-muted mt-1">{processedCount} inscription(s) vérifiée(s) pendant cette session.</p>
           )}
           <Link to="/" className="btn btn-default mt-4">Retour à l'accueil</Link>
         </div>
@@ -155,7 +155,7 @@ const ImportReview: React.FC = () => {
 
   return (
     <div className="page space-y-3">
-      <div className="panel p-3 flex items-start gap-2 text-xs text-gray-700">
+      <div className="panel p-3 flex items-start gap-2 text-xs text-ink-soft">
         <Info className="h-4 w-4 text-brand-600 shrink-0 mt-px" aria-hidden="true" />
         <p>
           Ces inscriptions viennent d'imports Excel où des montants ou des dates ont pu être mal lus. Rien n'est
@@ -165,14 +165,14 @@ const ImportReview: React.FC = () => {
       </div>
 
       {(processedCount > 0 || failedCount > 0) && (
-        <p role="status" className="text-xs text-gray-700">
+        <p role="status" className="text-xs text-ink-soft">
           {processedCount} vérifiée(s), {items.length} restante(s)
           {failedCount > 0 && <span className="text-red-700"> ; {failedCount} en erreur, à reprendre</span>}.
         </p>
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-gray-600">{items.length} inscription(s) à vérifier</span>
+        <span className="text-xs text-ink-muted">{items.length} inscription(s) à vérifier</span>
         {withSuggestion.length > 1 && (
           <button
             type="button"
@@ -188,13 +188,13 @@ const ImportReview: React.FC = () => {
 
       <div className="panel overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-surface-subtle border-b border-gray-200">
             <tr>
-              <th className="text-left px-3 py-2 font-medium text-gray-700">Inscription</th>
-              <th className="text-left px-3 py-2 font-medium text-gray-700">Raison</th>
-              <th className="text-left px-3 py-2 font-medium text-gray-700">Valeur actuelle</th>
-              <th className="text-left px-3 py-2 font-medium text-gray-700">Valeur suggérée</th>
-              <th className="text-right px-3 py-2 font-medium text-gray-700">Actions</th>
+              <th className="text-left px-3 py-2 font-medium text-ink-soft">Inscription</th>
+              <th className="text-left px-3 py-2 font-medium text-ink-soft">Raison</th>
+              <th className="text-left px-3 py-2 font-medium text-ink-soft">Valeur actuelle</th>
+              <th className="text-left px-3 py-2 font-medium text-ink-soft">Valeur suggérée</th>
+              <th className="text-right px-3 py-2 font-medium text-ink-soft">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">

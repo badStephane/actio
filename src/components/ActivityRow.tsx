@@ -92,14 +92,14 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
             <FileUp className="h-4 w-4" aria-hidden="true" />
           </IconAction>
         )}
-        <IconAction label={`Modifier ${a.name}`} tooltip="Modifier" className="text-ink-soft hover:bg-gray-100" onClick={() => onEdit(a)}>
+        <IconAction label={`Modifier ${a.name}`} tooltip="Modifier" className="text-ink-soft hover:bg-surface-muted" onClick={() => onEdit(a)}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
         </IconAction>
         {!isDefault && (
           <IconAction
             label={`${isArchived ? 'Réactiver' : 'Archiver'} ${a.name}`}
             tooltip={isArchived ? 'Réactiver' : 'Archiver'}
-            className="text-ink-soft hover:bg-gray-100"
+            className="text-ink-soft hover:bg-surface-muted"
             onClick={() => onArchive(a)}
           >
             {isArchived ? <ArchiveArrowUp className="h-4 w-4" aria-hidden="true" /> : <Archive className="h-4 w-4" aria-hidden="true" />}

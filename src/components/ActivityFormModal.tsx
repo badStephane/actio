@@ -130,7 +130,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
           </div>
           <button
             onClick={onClose}
-            className="btn-icon -mr-2 text-ink-muted hover:text-ink hover:bg-gray-100"
+            className="btn-icon -mr-2 text-ink-muted hover:text-ink hover:bg-surface-muted"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
@@ -147,7 +147,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
         ) : (
           <form onSubmit={handleSubmit} className="p-4 space-y-3">
             <div>
-              <label htmlFor="activity-name" className="block text-xs font-medium text-gray-600 mb-1">
+              <label htmlFor="activity-name" className="block text-xs font-medium text-ink-muted mb-1">
                 Nom <span className="text-red-500">*</span>
               </label>
               <input
@@ -163,7 +163,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">Couleur</label>
+              <label className="block text-xs font-medium text-ink-muted mb-1">Couleur</label>
               <div className="flex flex-wrap gap-1.5">
                 {COLOR_PALETTE.map(c => (
                   <button
@@ -183,7 +183,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="activity-date" className="block text-xs font-medium text-gray-600 mb-1">
+                <label htmlFor="activity-date" className="block text-xs font-medium text-ink-muted mb-1">
                   Date de l'événement
                 </label>
                 <input
@@ -196,7 +196,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
                 />
               </div>
               <div>
-                <label htmlFor="activity-amount" className="block text-xs font-medium text-gray-600 mb-1">
+                <label htmlFor="activity-amount" className="block text-xs font-medium text-ink-muted mb-1">
                   Montant par défaut
                 </label>
                 <input

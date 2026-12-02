@@ -21,8 +21,8 @@ const UpdateCheckSection: React.FC = () => {
   return (
     <div className="border-t border-gray-200 pt-4">
       <div className="flex items-center gap-2 mb-2">
-        <CircleArrowDown className="h-3.5 w-3.5 text-gray-600" aria-hidden="true" />
-        <h4 className="text-xs font-medium text-gray-700">Mises à jour</h4>
+        <CircleArrowDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+        <h4 className="text-xs font-medium text-ink-soft">Mises à jour</h4>
       </div>
       <button
         type="button"
@@ -34,7 +34,7 @@ const UpdateCheckSection: React.FC = () => {
         Rechercher une mise à jour
       </button>
       <p
-        className={`mt-2 text-xs ${status === 'error' ? 'text-amber-800' : 'text-gray-600'}`}
+        className={`mt-2 text-xs ${status === 'error' ? 'text-amber-800' : 'text-ink-muted'}`}
         aria-live="polite"
       >
         {text}
