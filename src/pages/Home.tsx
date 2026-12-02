@@ -228,7 +228,7 @@ const Home: React.FC = () => {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
           <PaymentBreakdownCard today={stats.todayBreakdown} all={stats.breakdown} addHref={addHref} />
           <ActivityDetailsCard activity={currentActivity} />
           <RecentRegistrationsCard recent={stats.recent} listHref={listHref} />
