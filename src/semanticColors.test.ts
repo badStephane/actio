@@ -29,6 +29,24 @@ const BANNED: Record<string, string> = {
   'bg-gray-100': 'bg-surface-app, bg-surface-muted, ou hover:bg-surface-muted pour un survol',
 };
 
+const CSS = fs.readFileSync(new URL('./index.css', SRC), 'utf8');
+/*
+  Tout ce qui suit la fermeture de `@theme` : les couches base, components et utilities.
+  Le bloc @theme lui-même DOIT nommer les teintes brutes, puisqu'il les définit.
+*/
+const CSS_RULES = CSS.slice(CSS.indexOf('@custom-variant')).replace(/\/\*[\s\S]*?\*\//g, '');
+
+describe('index.css : couches base et components en tokens', () => {
+  it.each([
+    ['utilitaire gray-N', /\b(bg|text|border|ring|divide|placeholder|from|to)-gray-\d+\b/],
+    ['var(--color-gray-N)', /var\(\s*--color-gray-\d+/],
+    ['bg-white', /\bbg-white\b/],
+    ['ring-offset-white', /\bring-offset-white\b/],
+  ])('aucune occurrence de %s hors du bloc @theme', (_label, pattern) => {
+    expect(CSS_RULES.match(pattern)?.[0]).toBeUndefined();
+  });
+});
+
 describe('couche sémantique des couleurs', () => {
   it('lit bien les écrans à vérifier', () => {
     expect(SCREENS.length).toBeGreaterThan(40);
