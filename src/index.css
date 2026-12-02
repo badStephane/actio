@@ -3,6 +3,13 @@
 /* Mêmes sources qu'en Tailwind 3 (content) : sans cela, la détection automatique lit aussi docs/ et les maquettes. */
 @source '../index.html';
 @source '../src';
+/*
+  Les fichiers de test citent des classes en clair (semanticColors.test.ts liste les classes
+  interdites) : sans cette exclusion, le scanner les prend pour des usages réels et émet les
+  utilitaires correspondants dans le bundle de production.
+*/
+@source not '../src/**/*.test.ts';
+@source not '../src/**/*.test.tsx';
 
 /*
   Tokens du plan design (docs/squad/02-design-ux.md §2), ex-tailwind.config.js (Tailwind 3).
