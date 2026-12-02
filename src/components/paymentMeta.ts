@@ -2,6 +2,7 @@ import { Registration } from '../types';
 import especesLogo from '../assets/payment/especes.svg';
 import waveLogo from '../assets/payment/wave.png';
 import orangeMoneyLogo from '../assets/payment/orange-money.png';
+import { TOKEN_HEX } from '../tokenHex';
 
 /**
  * Source unique des modes de paiement (plan design §2, U6, U21, U24).
@@ -45,7 +46,7 @@ export const PAYMENT_META: Readonly<Record<PaymentType, PaymentMeta>> = {
     fillClass: 'bg-cash-fill',
     badgeClass: 'bg-cash-soft text-cash-ink',
     selectedClass: 'bg-cash border-cash text-white',
-    hex: '#059669',
+    hex: TOKEN_HEX['cash-fill'],
   },
   wave: {
     type: 'wave',
@@ -57,7 +58,7 @@ export const PAYMENT_META: Readonly<Record<PaymentType, PaymentMeta>> = {
     fillClass: 'bg-wave-fill',
     badgeClass: 'bg-wave-soft text-wave-ink',
     selectedClass: 'bg-wave border-wave text-white',
-    hex: '#0284C7',
+    hex: TOKEN_HEX['wave-fill'],
   },
   orange_money: {
     type: 'orange_money',
@@ -69,7 +70,7 @@ export const PAYMENT_META: Readonly<Record<PaymentType, PaymentMeta>> = {
     fillClass: 'bg-om-fill',
     badgeClass: 'bg-om-soft text-om-ink',
     selectedClass: 'bg-om border-om text-white',
-    hex: '#EA580C',
+    hex: TOKEN_HEX['om-fill'],
   },
 };
 

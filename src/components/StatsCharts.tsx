@@ -5,6 +5,7 @@ import {
 import { PAYMENT_METAS, PaymentType } from './paymentMeta';
 import PaymentLogo from './PaymentLogo';
 import { formatAmount, formatAxisAmount, formatDateShort } from './uiFormat';
+import { TOKEN_HEX } from '../tokenHex';
 
 export interface PaymentSlice {
   name: string;
@@ -25,9 +26,9 @@ interface StatsChartsProps {
   timeline: TimelinePoint[];
 }
 
-const INK_SOFT = '#374151';
-const BRAND_600 = '#2563B8';
-const GRID = '#E5E7EB';
+const INK_SOFT = TOKEN_HEX['ink-soft'];
+const BRAND_600 = TOKEN_HEX['brand-600'];
+const GRID = TOKEN_HEX['gray-200'];
 const AXIS_TICK = { fontSize: 12, fill: INK_SOFT };
 const CARD_TITLE = 'text-sm font-semibold text-ink-soft mb-3';
 /** Largeur de l'axe des montants : « 1 500 000 » doit tenir sans être coupé. */
