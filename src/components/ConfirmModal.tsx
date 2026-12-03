@@ -121,7 +121,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             onClick={onCancel}
             disabled={busy}
-            className="text-gray-500 hover:text-ink-soft transition-colors shrink-0 ml-2 disabled:opacity-50"
+            className="text-ink-muted hover:text-ink-soft transition-colors shrink-0 ml-2 disabled:opacity-50"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />

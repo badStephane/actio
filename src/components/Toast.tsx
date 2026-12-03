@@ -70,7 +70,7 @@ const Toast: React.FC<ToastProps> = ({
       <p className="text-sm text-ink-soft flex-1">{message}</p>
       <button
         onClick={() => onCloseRef.current()}
-        className="text-gray-500 hover:text-ink-soft transition-colors shrink-0"
+        className="text-ink-muted hover:text-ink-soft transition-colors shrink-0"
         aria-label="Fermer"
       >
         <X className="h-4 w-4" />

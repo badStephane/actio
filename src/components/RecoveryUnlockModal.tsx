@@ -163,7 +163,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
             </h3>
           </div>
           {canClose && (
-            <button onClick={onClose} className="text-gray-500 hover:text-ink-soft transition-colors" aria-label="Fermer">
+            <button onClick={onClose} className="text-ink-muted hover:text-ink-soft transition-colors" aria-label="Fermer">
               <X className="h-4 w-4" />
             </button>
           )}

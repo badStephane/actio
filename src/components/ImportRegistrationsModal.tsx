@@ -121,7 +121,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
       <button
         onClick={onClose}
         disabled={phase === 'importing'}
-        className="text-gray-500 hover:text-ink-soft transition-colors shrink-0 disabled:opacity-50"
+        className="text-ink-muted hover:text-ink-soft transition-colors shrink-0 disabled:opacity-50"
         aria-label="Fermer"
       >
         <X className="h-4 w-4" />
@@ -172,7 +172,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
                 onClick={handlePickClick}
                 className="w-full border-2 border-dashed border-surface-line hover:border-brand-400 hover:bg-brand-50/30 rounded-sm p-6 text-center transition-colors"
               >
-                <FileSpreadsheet className="h-8 w-8 text-gray-500 mx-auto mb-2" aria-hidden="true" />
+                <FileSpreadsheet className="h-8 w-8 text-ink-muted mx-auto mb-2" aria-hidden="true" />
                 <p className="text-sm font-medium text-ink-soft">Sélectionner un fichier</p>
                 <p className="text-xs text-ink-muted mt-1">Excel (.xlsx) ou CSV</p>
               </button>

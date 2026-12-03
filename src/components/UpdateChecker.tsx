@@ -113,7 +113,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
             {canDismiss && (
               <button
                 onClick={() => setDismissed(true)}
-                className="text-gray-500 hover:text-ink-soft transition-colors shrink-0"
+                className="text-ink-muted hover:text-ink-soft transition-colors shrink-0"
                 aria-label="Plus tard"
               >
                 <X className="h-4 w-4" />

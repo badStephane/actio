@@ -129,10 +129,10 @@ const ContactBookSection: React.FC = () => {
     <>
       <div className="border-t border-surface-line-soft pt-4">
         <div className="flex items-center gap-2 mb-1">
-          <BookUser className="h-3.5 w-3.5 text-gray-500" />
+          <BookUser className="h-3.5 w-3.5 text-ink-muted" />
           <span className="text-xs font-medium text-ink-soft">Carnet d'adresses</span>
         </div>
-        <p className="text-xs text-gray-500 mb-3">
+        <p className="text-xs text-ink-muted mb-3">
           Source d'autocomplétion utilisée par le formulaire d'inscription. Importez une
           liste pour proposer des suggestions sur Nom, Prénom et Téléphone.
         </p>
@@ -278,7 +278,7 @@ const ContactBookSection: React.FC = () => {
                     </li>
                   ))}
                   {importResult.invalid.length > 30 && (
-                    <li className="text-gray-500 italic">…et plus</li>
+                    <li className="text-ink-muted italic">…et plus</li>
                   )}
                 </ul>
               </details>

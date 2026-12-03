@@ -144,7 +144,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <button
                 type="button"
                 onClick={() => setShowPassword(s => !s)}
-                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-sm text-gray-500 hover:text-ink-soft"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-sm text-ink-muted hover:text-ink-soft"
                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 aria-pressed={showPassword}
               >

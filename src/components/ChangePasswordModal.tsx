@@ -171,7 +171,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
             <button
               type="button"
               onClick={() => setShowPasswords(s => !s)}
-              className="flex items-center gap-1 text-xs text-gray-500 hover:text-ink-soft"
+              className="flex items-center gap-1 text-xs text-ink-muted hover:text-ink-soft"
             >
               {showPasswords ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
               {showPasswords ? 'Masquer' : 'Afficher'} les mots de passe

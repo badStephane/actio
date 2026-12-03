@@ -64,7 +64,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-ink-soft transition-colors"
+            className="text-ink-muted hover:text-ink-soft transition-colors"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
