@@ -132,7 +132,7 @@ export const RecentRegistrationsCard: React.FC<{ recent: Registration[]; listHre
         Tout voir
       </Link>
     </div>
-    <ul className="divide-y divide-gray-100 -mx-1">
+    <ul className="divide-y divide-surface-line-faint -mx-1">
       {recent.map(r => (
         <li key={r.id} className="px-1 py-2 flex items-center justify-between gap-2">
           <div className="min-w-0">

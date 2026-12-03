@@ -197,7 +197,7 @@ const ImportReview: React.FC = () => {
               <th className="text-right px-3 py-2 font-medium text-ink-soft">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-surface-line-faint">
             {items.map(item => (
               <ImportReviewRow
                 key={item.registration.id}

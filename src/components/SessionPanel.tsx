@@ -56,7 +56,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
             {visible.map(entry => {
               const name = displayName(entry);
               return (
-                <li key={entry.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2 border-b border-gray-100">
+                <li key={entry.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2 border-b border-surface-line-faint">
                   <span className="text-xs text-ink-muted tabular-nums">{formatTime(entry.createdAt)}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink" title={name}>{name}</span>

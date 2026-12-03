@@ -45,7 +45,13 @@
   --color-surface-hover: #F9FAFB;
   --color-surface-muted: #F3F4F6;
   --color-surface-pressed: #E5E7EB;
-  /* Filets, du plus clair au plus marqué : défaut (gray-200), contrôle (gray-300), appuyé (gray-400). */
+  /*
+    Filets, du plus clair au plus marqué : ténu (gray-100), défaut (gray-200),
+    contrôle (gray-300), appuyé (gray-400).
+    `line-faint` vaut comme surface-app et surface-muted, mais sépare au lieu de remplir :
+    un thème sombre l'éclaircit pour détacher deux lignes, là où un fond s'assombrit.
+  */
+  --color-surface-line-faint: #F3F4F6;
   --color-surface-line-soft: #E5E7EB;
   --color-surface-line-strong: #9CA3AF;
   /* Bordure de champ : 4,8:1 sur blanc, exigé par WCAG 1.4.11 (U10). */

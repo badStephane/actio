@@ -70,7 +70,7 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
           <th className="text-center px-3 py-2 font-semibold text-ink-soft w-24">Actions</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-gray-100">
+      <tbody className="divide-y divide-surface-line-faint">
         {rows.map(r => {
           const activity = activitiesById[r.activityId];
           const fullName = `${r.lastName} ${r.firstName}`;

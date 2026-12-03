@@ -211,7 +211,7 @@ const Audit: React.FC = () => {
                 <th className="text-left px-3 py-2 font-semibold text-ink-soft">Détails</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-surface-line-faint">
               {filtered.map(e => (
                 <tr key={e.id} className="hover:bg-brand-50/50 transition-colors duration-75">
                   <td className="px-3 py-2 text-ink-soft tabular-nums whitespace-nowrap">

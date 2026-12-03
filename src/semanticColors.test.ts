@@ -31,6 +31,8 @@ const BANNED: Record<string, string> = {
   'divide-gray-200': 'divide-surface-line-soft',
   'border-gray-300': 'border-surface-line',
   'border-gray-500': 'border-field-line pour un contrôle, border-swatch-ring pour une pastille de couleur',
+  'border-gray-100': 'border-surface-line-faint',
+  'divide-gray-100': 'divide-surface-line-faint',
 };
 
 const CSS = fs.readFileSync(new URL('./index.css', SRC), 'utf8');

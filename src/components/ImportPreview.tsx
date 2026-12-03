@@ -126,7 +126,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
                   <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-surface-line-faint">
                 {result.valid.slice(0, PREVIEW_LIMIT).map(r => (
                   <tr key={r.rowNumber}>
                     <td className="px-2 py-1.5 text-ink-muted tabular-nums">{r.rowNumber}</td>
