@@ -59,7 +59,7 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
 
   return (
     <table className="w-full text-sm">
-      <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+      <thead className="bg-surface-subtle border-b border-surface-line-soft sticky top-0">
         <tr>
           {sortableTh('name')}
           <th className="text-left px-3 py-2 font-semibold text-ink-soft">Activité</th>
@@ -70,7 +70,7 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
           <th className="text-center px-3 py-2 font-semibold text-ink-soft w-24">Actions</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-gray-100">
+      <tbody className="divide-y divide-surface-line-faint">
         {rows.map(r => {
           const activity = activitiesById[r.activityId];
           const fullName = `${r.lastName} ${r.firstName}`;
@@ -144,7 +144,7 @@ interface PaginationBarProps {
 export const PaginationBar: React.FC<PaginationBarProps> = ({
   page, totalPages, startIndex, endIndex, total, pageSize, onPageSizeChange, onPageChange,
 }) => (
-  <div className="flex items-center justify-between px-3 py-2 border-t border-gray-200 bg-gray-50 text-sm text-ink-soft">
+  <div className="flex items-center justify-between px-3 py-2 border-t border-surface-line-soft bg-surface-subtle text-sm text-ink-soft">
     <label className="flex items-center gap-2">
       <span>Lignes par page :</span>
       <select
@@ -164,7 +164,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           disabled={page <= 1}
           aria-label="Page précédente"
           title="Page précédente"
-          className="btn-icon hover:bg-gray-200 disabled:opacity-30 disabled:pointer-events-none"
+          className="btn-icon hover:bg-surface-muted disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -173,7 +173,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           disabled={page >= totalPages}
           aria-label="Page suivante"
           title="Page suivante"
-          className="btn-icon hover:bg-gray-200 disabled:opacity-30 disabled:pointer-events-none"
+          className="btn-icon hover:bg-surface-muted disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

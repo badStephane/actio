@@ -38,11 +38,11 @@ const BackupsSection: React.FC = () => {
   };
 
   return (
-    <section aria-labelledby="backups-title" className="border-t border-gray-200 pt-4 space-y-3">
+    <section aria-labelledby="backups-title" className="border-t border-surface-line-soft pt-4 space-y-3">
       <div>
         <div className="flex items-center gap-2 mb-1">
           <HardDrive className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <h4 id="backups-title" className="text-sm font-semibold text-ink">Sauvegardes</h4>
+          <h4 id="backups-title" className="title-4">Sauvegardes</h4>
         </div>
         <p className="text-sm text-ink-muted">
           Une sauvegarde est une copie complète de vos données (inscriptions, activités, contacts, historique,
@@ -55,7 +55,7 @@ const BackupsSection: React.FC = () => {
       </div>
       {DEMO_MODE && <p className="text-sm text-ink-muted">Indisponible en mode démonstration.</p>}
 
-      <div className="rounded-control border border-gray-300 bg-surface-subtle p-3">
+      <div className="rounded-control border border-surface-line bg-surface-subtle p-3">
         <p className="text-sm font-semibold text-ink-soft">Où sont les sauvegardes automatiques ?</p>
         <p className="mt-1 break-all font-mono text-sm text-ink select-all">{path}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">

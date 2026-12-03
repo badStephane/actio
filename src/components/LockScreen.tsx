@@ -103,7 +103,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
   return (
     <div className={containerClass} role="dialog" aria-modal="true" aria-labelledby="lock-title">
       <div className={`panel shadow-2xl w-full max-w-sm mx-4 ${shake ? 'animate-shake' : ''}`}>
-        <div className="px-5 pt-5 pb-3 text-center border-b border-gray-200">
+        <div className="px-5 pt-5 pb-3 text-center border-b border-surface-line-soft">
           {/* D24 : logo couleur sur fond clair */}
           <img src={actioLogo} alt="Actio" className="h-9 w-auto mx-auto mb-4" />
           <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-50 mb-2">
@@ -113,10 +113,10 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <Lock className="h-6 w-6 text-brand-600" aria-hidden="true" />
             )}
           </div>
-          <h1 id="lock-title" className="text-base font-semibold text-gray-900">
+          <h1 id="lock-title" className="title-1">
             {isSetup ? 'Configurer l\'accès' : 'Accès protégé'}
           </h1>
-          <p className="text-xs text-gray-600 mt-1">
+          <p className="text-xs text-ink-muted mt-1">
             {isSetup
               ? 'Choisissez un mot de passe pour verrouiller l\'application.'
               : 'Entrez votre mot de passe pour continuer.'}
@@ -125,7 +125,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
 
         <form onSubmit={handleSubmit} className="p-5 space-y-3">
           <div>
-            <label htmlFor="password1" className="block text-xs font-medium text-gray-700 mb-1">
+            <label htmlFor="password1" className="block text-xs font-medium text-ink-soft mb-1">
               Mot de passe
             </label>
             <div className="relative">
@@ -144,7 +144,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <button
                 type="button"
                 onClick={() => setShowPassword(s => !s)}
-                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-sm text-gray-500 hover:text-gray-700"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-sm text-ink-muted hover:text-ink-soft"
                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 aria-pressed={showPassword}
               >
@@ -152,7 +152,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               </button>
             </div>
             {isSetup && (
-              <p id="lock-hint" className="mt-1 text-xs text-gray-600">
+              <p id="lock-hint" className="mt-1 text-xs text-ink-muted">
                 Au moins {MIN_PASSWORD_LENGTH} caractères.
               </p>
             )}
@@ -160,7 +160,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
 
           {isSetup && (
             <div>
-              <label htmlFor="password2" className="block text-xs font-medium text-gray-700 mb-1">
+              <label htmlFor="password2" className="block text-xs font-medium text-ink-soft mb-1">
                 Confirmer
               </label>
               <input
@@ -201,7 +201,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
           </button>
 
           {isSetup ? (
-            <p className="flex items-start gap-1.5 text-xs text-gray-600 pt-1">
+            <p className="flex items-start gap-1.5 text-xs text-ink-muted pt-1">
               <Info className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden="true" />
               <span>
                 Ce mot de passe verrouille l'écran de l'application ; il ne chiffre pas le fichier
@@ -214,7 +214,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <button
                 type="button"
                 onClick={onForgot}
-                className="text-xs text-gray-600 hover:text-gray-800 hover:underline"
+                className="text-xs text-ink-muted hover:text-ink-hover hover:underline"
               >
                 Mot de passe oublié ?
               </button>

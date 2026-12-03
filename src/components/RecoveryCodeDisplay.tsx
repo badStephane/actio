@@ -33,7 +33,7 @@ const RecoveryCodeDisplay: React.FC<RecoveryCodeDisplayProps> = ({
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-gray-700">
+      <p className="text-xs text-ink-soft">
         Voici votre code de récupération. <b>Il ne sera affiché qu'une seule fois.</b> Notez-le
         sur papier et rangez-le en lieu sûr : il permet de retrouver l'accès si vous oubliez le
         mot de passe, et ne sert qu'une fois.
@@ -41,7 +41,7 @@ const RecoveryCodeDisplay: React.FC<RecoveryCodeDisplayProps> = ({
       <div className="flex items-center gap-2">
         <output
           aria-label="Code de récupération"
-          className="flex-1 text-center font-mono text-base font-semibold tracking-wider text-gray-900 bg-gray-50 border border-gray-300 rounded-sm px-3 py-2 select-all"
+          className="flex-1 text-center font-mono text-base font-semibold tracking-wider text-ink bg-surface-subtle border border-surface-line rounded-sm px-3 py-2 select-all"
         >
           {code}
         </output>
@@ -62,7 +62,7 @@ const RecoveryCodeDisplay: React.FC<RecoveryCodeDisplayProps> = ({
           Copie impossible : recopiez le code à la main.
         </p>
       )}
-      <label className="flex items-start gap-2 text-xs text-gray-800 cursor-pointer">
+      <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
         <input
           type="checkbox"
           checked={acknowledged}

@@ -171,8 +171,8 @@ export const RegistrationNotFound: React.FC<{ onBack: () => void }> = ({ onBack 
   <div className="p-6">
     <div className="panel p-8 text-center max-w-md mx-auto">
       <CircleExclamationPoint className="h-10 w-10 text-red-600 mx-auto mb-3" aria-hidden="true" />
-      <h2 className="text-base font-semibold text-gray-800 mb-1">Inscription introuvable</h2>
-      <p className="text-sm text-gray-600 mb-4">L'inscription demandée n'existe pas ou a été supprimée.</p>
+      <h2 className="title-2 mb-1">Inscription introuvable</h2>
+      <p className="text-sm text-ink-muted mb-4">L'inscription demandée n'existe pas ou a été supprimée.</p>
       <button onClick={onBack} className="btn btn-primary">
         Retour à la liste
       </button>
@@ -193,7 +193,7 @@ interface FormActionsProps {
 export const FormActions: React.FC<FormActionsProps> = ({
   isEditMode, isSubmitting, isSubmitDisabled, listHref, onClear, onCancel,
 }) => (
-  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 short:py-2 border-t border-gray-200 bg-surface-subtle rounded-b-card">
+  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 short:py-2 border-t border-surface-line-soft bg-surface-subtle rounded-b-card">
     {isEditMode ? (
       <span />
     ) : (

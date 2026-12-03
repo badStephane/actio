@@ -18,8 +18,8 @@ const LoadError: React.FC<LoadErrorProps> = ({
   <div className={className}>
     <div role="alert" className="panel p-8 text-center max-w-md mx-auto">
       <CircleExclamationPoint className="h-10 w-10 text-red-600 mx-auto mb-3" aria-hidden="true" />
-      <p className="text-sm font-semibold text-gray-800 mb-1">{message}</p>
-      <p className="text-xs text-gray-600 mb-4">
+      <p className="text-sm font-semibold text-ink mb-1">{message}</p>
+      <p className="text-xs text-ink-muted mb-4">
         Vos données enregistrées ne sont pas affectées. Réessayez ; si le problème persiste,
         redémarrez l'application.
       </p>

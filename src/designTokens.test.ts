@@ -45,6 +45,22 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(themeValue(`color-${name}`)).toBe(hex);
   });
 
+  it('rôles d’interaction figés sur les teintes v3 dont ils héritent', () => {
+    expect(themeValue('color-surface-hover')).toBe('#f9fafb'); // gray-50
+    expect(themeValue('color-surface-muted')).toBe('#f3f4f6'); // gray-100
+    expect(themeValue('color-surface-pressed')).toBe('#e5e7eb'); // gray-200
+    expect(themeValue('color-surface-line-soft')).toBe('#e5e7eb'); // gray-200
+    expect(themeValue('color-surface-line-faint')).toBe('#f3f4f6'); // gray-100, filet ténu
+    expect(themeValue('color-surface-line-strong')).toBe('#9ca3af'); // gray-400
+    expect(themeValue('color-field-line')).toBe('#6b7280'); // gray-500, 4,8:1 (U10)
+    expect(themeValue('color-swatch-ring')).toBe('#6b7280'); // gray-500, cerclage de pastille
+    expect(themeValue('color-swatch-selected')).toBe('#111827'); // gray-900, pastille sélectionnée
+    expect(themeValue('color-fill-neutral')).toBe('#e5e7eb'); // gray-200, aplat neutre
+    expect(themeValue('color-ink-hover')).toBe('#1f2937'); // gray-800
+    expect(themeValue('color-ink-hint')).toBe('#6b7280'); // gray-500
+    expect(themeValue('color-ink-faint')).toBe('#9ca3af'); // gray-400
+  });
+
   it('rayons, ombres, hauteurs de contrôle et durées identiques à la v3', () => {
     expect(themeValue('radius-control')).toBe('6px');
     expect(themeValue('radius-card')).toBe('8px');
@@ -63,9 +79,12 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(CSS).toContain("@source '../src';");
   });
 
-  it('anneau de focus U23 et compatibilité v3 (bordure gray-200, curseur main) conservés', () => {
-    expect(CSS).toMatch(/\*:focus-visible \{\s*@apply outline-hidden ring-2 ring-brand-600 ring-offset-2 ring-offset-white;/);
-    expect(CSS).toContain('border-color: var(--color-gray-200, currentcolor);');
+  it('anneau de focus U23 et compatibilité v3 (filet par défaut, curseur main) conservés', () => {
+    expect(CSS).toMatch(/\*:focus-visible \{\s*@apply outline-hidden ring-2 ring-brand-600 ring-offset-2 ring-offset-surface;/);
+    expect(CSS).toContain('border-color: var(--color-surface-line-soft, currentcolor);');
+    // Textes de substitution : valeur conforme WCAG AA des la couche base (4,83:1).
+    expect(CSS).toContain('color: var(--color-ink-hint);');
+    expect(CSS).not.toContain('color: var(--color-ink-faint);');
     expect(CSS).toMatch(/button:not\(:disabled\),\s*\[role='button'\]:not\(:disabled\) \{\s*cursor: pointer;/);
   });
 });

@@ -149,7 +149,7 @@ const ContactAutocomplete: React.FC<ContactAutocompleteProps> = ({
           id={listId}
           role="listbox"
           aria-label="Contacts du carnet"
-          className="absolute z-30 left-0 right-0 mt-1 bg-white border border-gray-300 rounded-control shadow-pop max-h-72 overflow-auto"
+          className="absolute z-30 left-0 right-0 mt-1 bg-surface border border-surface-line rounded-control shadow-pop max-h-72 overflow-auto"
         >
           {loading && (
             <li role="presentation" className="px-3 py-2 text-sm text-ink-muted">Recherche…</li>
@@ -168,7 +168,7 @@ const ContactAutocomplete: React.FC<ContactAutocompleteProps> = ({
                 }}
                 onMouseEnter={() => setHighlight(idx)}
                 className={`px-3 py-2 text-sm cursor-pointer ${
-                  active ? 'bg-brand-50' : 'hover:bg-gray-50'
+                  active ? 'bg-brand-50' : 'hover:bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center gap-1.5">

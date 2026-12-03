@@ -58,7 +58,7 @@ export const PaymentBreakdownCard: React.FC<PaymentBreakdownCardProps> = ({ toda
       aria-pressed={scope === value}
       onClick={() => setScope(value)}
       className={`min-h-[32px] px-2.5 text-sm rounded-control border ${
-        scope === value ? 'bg-brand-600 border-brand-700 text-white font-semibold' : 'bg-white border-gray-500 text-ink-soft hover:bg-gray-50'
+        scope === value ? 'bg-brand-600 border-brand-700 text-white font-semibold' : 'bg-surface border-field-line text-ink-soft hover:bg-surface-hover'
       }`}
     >
       {label}
@@ -91,7 +91,7 @@ export const PaymentBreakdownCard: React.FC<PaymentBreakdownCardProps> = ({ toda
             <b className="tabular-nums">{count}</b> inscription{count > 1 ? 's' : ''} ·{' '}
             <b className="tabular-nums">{formatAmount(sumOf(breakdown, 'amount'))}</b>
           </p>
-          <div className="h-2 w-full rounded-full overflow-hidden bg-gray-100 flex mb-3" aria-hidden="true">
+          <div className="h-2 w-full rounded-full overflow-hidden bg-surface-muted flex mb-3" aria-hidden="true">
             {breakdown.filter(b => b.count > 0).map(b => (
               <div key={b.type} className={`${PAYMENT_META[b.type].fillClass} h-full`} style={{ width: `${b.share * 100}%` }} />
             ))}
@@ -132,7 +132,7 @@ export const RecentRegistrationsCard: React.FC<{ recent: Registration[]; listHre
         Tout voir
       </Link>
     </div>
-    <ul className="divide-y divide-gray-100 -mx-1">
+    <ul className="divide-y divide-surface-line-faint -mx-1">
       {recent.map(r => (
         <li key={r.id} className="px-1 py-2 flex items-center justify-between gap-2">
           <div className="min-w-0">

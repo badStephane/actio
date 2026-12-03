@@ -22,7 +22,7 @@ const RESTORE_MESSAGE = (
     </p>
     <p>
       Une sauvegarde automatique de l'état actuel est faite avant le remplacement, dans :{' '}
-      <span className="font-medium text-gray-800">{BACKUP_DIR_LABEL}</span>.
+      <span className="font-medium text-ink">{BACKUP_DIR_LABEL}</span>.
     </p>
     <p>L'application redémarrera ensuite.</p>
   </>

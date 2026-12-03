@@ -93,16 +93,16 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
         className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+        <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-brand-600" />
-            <h3 id="change-password-title" className="text-sm font-semibold text-gray-800">
+            <h3 id="change-password-title" className="title-3">
               Changer le mot de passe
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="btn-icon -mr-2 text-ink-muted hover:text-ink hover:bg-gray-100"
+            className="btn-icon -mr-2 text-ink-muted hover:text-ink hover:bg-surface-muted"
             aria-label="Fermer"
           >
             <X className="h-4 w-4" />
@@ -113,7 +113,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
           <div className="p-6 text-center" role="status">
             <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-2" aria-hidden="true" />
             <p className="text-sm font-medium text-emerald-800">Mot de passe mis à jour.</p>
-            <p className="text-xs text-gray-600 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Votre code de récupération reste valable : inutile d'en créer un nouveau.
             </p>
             <button type="button" onClick={onClose} className="btn btn-primary mt-4">
@@ -123,7 +123,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
         ) : (
           <form onSubmit={handleSubmit} className="p-4 space-y-3">
             <div>
-              <label htmlFor="current-pwd" className="block text-xs font-medium text-gray-600 mb-1">
+              <label htmlFor="current-pwd" className="block text-xs font-medium text-ink-muted mb-1">
                 Mot de passe actuel
               </label>
               <input
@@ -139,8 +139,8 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
             </div>
 
             <div>
-              <label htmlFor="new-pwd" className="block text-xs font-medium text-gray-600 mb-1">
-                Nouveau mot de passe <span className="font-normal text-gray-600">(au moins {MIN_PASSWORD_LENGTH} caractères)</span>
+              <label htmlFor="new-pwd" className="block text-xs font-medium text-ink-muted mb-1">
+                Nouveau mot de passe <span className="font-normal text-ink-muted">(au moins {MIN_PASSWORD_LENGTH} caractères)</span>
               </label>
               <input
                 id="new-pwd"
@@ -154,7 +154,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
             </div>
 
             <div>
-              <label htmlFor="confirm-pwd" className="block text-xs font-medium text-gray-600 mb-1">
+              <label htmlFor="confirm-pwd" className="block text-xs font-medium text-ink-muted mb-1">
                 Confirmer
               </label>
               <input
@@ -171,7 +171,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
             <button
               type="button"
               onClick={() => setShowPasswords(s => !s)}
-              className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700"
+              className="flex items-center gap-1 text-xs text-ink-muted hover:text-ink-soft"
             >
               {showPasswords ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
               {showPasswords ? 'Masquer' : 'Afficher'} les mots de passe
@@ -187,7 +187,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-200">
+            <div className="flex justify-end gap-2 pt-2 border-t border-surface-line-soft">
               <button type="button" onClick={onClose} className="btn btn-default" disabled={busy}>
                 Annuler
               </button>

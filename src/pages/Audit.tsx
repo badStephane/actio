@@ -180,7 +180,7 @@ const Audit: React.FC = () => {
         </span>
 
         {/* U20 : action destructive séparée des filtres, poussée à droite, sans fond plein. */}
-        <div className="ml-auto pl-3 border-l border-gray-300">
+        <div className="ml-auto pl-3 border-l border-surface-line">
           <button
             type="button"
             onClick={() => setClearOpen(true)}
@@ -203,7 +203,7 @@ const Audit: React.FC = () => {
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+            <thead className="bg-surface-subtle border-b border-surface-line-soft sticky top-0">
               <tr>
                 <th className="text-left px-3 py-2 font-semibold text-ink-soft w-44">Date</th>
                 <th className="text-left px-3 py-2 font-semibold text-ink-soft w-32">Action</th>
@@ -211,19 +211,19 @@ const Audit: React.FC = () => {
                 <th className="text-left px-3 py-2 font-semibold text-ink-soft">Détails</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-surface-line-faint">
               {filtered.map(e => (
                 <tr key={e.id} className="hover:bg-brand-50/50 transition-colors duration-75">
-                  <td className="px-3 py-2 text-gray-700 tabular-nums whitespace-nowrap">
+                  <td className="px-3 py-2 text-ink-soft tabular-nums whitespace-nowrap">
                     {formatDateTime(e.createdAt)}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-sm text-xs font-semibold ${EVENT_BADGE[e.eventType] ?? 'bg-gray-100 text-gray-700'}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-sm text-xs font-semibold ${EVENT_BADGE[e.eventType] ?? 'bg-surface-muted text-ink-soft'}`}>
                       {EVENT_LABEL[e.eventType] ?? e.eventType}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-gray-700 whitespace-nowrap">{ENTITY_LABEL[e.entityType] ?? e.entityType}</td>
-                  <td className="px-3 py-2 text-gray-900">{e.summary}</td>
+                  <td className="px-3 py-2 text-ink-soft whitespace-nowrap">{ENTITY_LABEL[e.entityType] ?? e.entityType}</td>
+                  <td className="px-3 py-2 text-ink">{e.summary}</td>
                 </tr>
               ))}
             </tbody>

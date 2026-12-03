@@ -47,16 +47,16 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
       <div
         className={
           isRoot
-            ? 'h-full flex items-center justify-center bg-gray-100 p-6'
+            ? 'h-full flex items-center justify-center bg-surface-app p-6'
             : 'p-6 flex justify-center'
         }
       >
         <div role="alert" className="panel p-8 text-center max-w-md w-full">
           <TriangleExclamationPoint className="h-10 w-10 text-amber-700 mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-gray-800 mb-1">
+          <h2 className="title-2 mb-1">
             Une erreur inattendue est survenue
           </h2>
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm text-ink-muted mb-4">
             Vos données enregistrées ne sont pas affectées.
             {isRoot
               ? ' Rechargez l\'application pour continuer.'

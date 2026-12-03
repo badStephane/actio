@@ -29,7 +29,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
 
   return (
     <aside aria-labelledby="session-title" className="panel rounded-card shadow-card w-full xl:w-84 shrink-0">
-      <h2 id="session-title" className="px-4 py-3 border-b border-gray-200 text-sm font-semibold text-ink">
+      <h2 id="session-title" className="px-4 py-3 border-b border-surface-line-soft title-3">
         Saisies de cette session{activityName ? ` · ${activityName}` : ''}
       </h2>
 
@@ -40,7 +40,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
         </p>
       ) : (
         <>
-          <div className="px-4 py-3 border-b border-gray-200">
+          <div className="px-4 py-3 border-b border-surface-line-soft">
             <p className="text-sm text-ink">
               <b className="text-2xl font-semibold tabular-nums">{totals.count}</b> {plural(totals.count, 'inscription')} ·{' '}
               <b className="text-lg font-semibold tabular-nums">{formatAmount(totals.amount)}</b>
@@ -56,7 +56,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
             {visible.map(entry => {
               const name = displayName(entry);
               return (
-                <li key={entry.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2 border-b border-gray-100">
+                <li key={entry.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2 border-b border-surface-line-faint">
                   <span className="text-xs text-ink-muted tabular-nums">{formatTime(entry.createdAt)}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink" title={name}>{name}</span>

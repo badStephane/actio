@@ -59,7 +59,7 @@ function PageHeader() {
   // 3.2 : même conteneur que les pages (bord gauche à 232 px) ; 3.4 : badge démo à droite.
   return (
     <div className="w-full max-w-6xl px-6 pt-5 short:pt-3 pb-0 flex items-center justify-between gap-4">
-      {title ? <h1 className="text-xl font-semibold text-ink">{title}</h1> : <span />}
+      {title ? <h1 className="title-1">{title}</h1> : <span />}
       <DemoBanner />
     </div>
   );
@@ -194,10 +194,10 @@ function AppShell() {
           {/* Main content */}
           <main className="flex-1 overflow-auto bg-surface-app flex flex-col min-w-0">
             {/* Mobile top bar */}
-            <div className="lg:hidden flex items-center gap-3 px-4 py-3 short:py-2 border-b border-gray-200 bg-white">
+            <div className="lg:hidden flex items-center gap-3 px-4 py-3 short:py-2 border-b border-surface-line-soft bg-surface">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-1 -ml-1 text-gray-600 hover:text-gray-900"
+                className="p-1 -ml-1 text-ink-muted hover:text-ink"
                 aria-label="Ouvrir le menu"
               >
                 <Menu className="h-5 w-5" />

@@ -44,7 +44,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
 
   return (
     <div className="panel px-3 py-2.5 flex flex-wrap items-center gap-3">
-      <span className="h-3 w-3 rounded-full shrink-0 border border-gray-500" style={{ backgroundColor: a.color }} aria-hidden="true" />
+      <span className="h-3 w-3 rounded-full shrink-0 border border-swatch-ring" style={{ backgroundColor: a.color }} aria-hidden="true" />
       <div className="flex-1 min-w-48">
         <div className="flex items-center gap-2">
           <h3 className={`text-sm font-semibold truncate ${isArchived ? 'text-ink-muted' : 'text-ink'}`}>{a.name}</h3>
@@ -54,7 +54,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
             </span>
           )}
           {isArchived && (
-            <span className="px-2 py-0.5 rounded-full bg-gray-200 text-xs font-semibold text-ink-soft">Archivée</span>
+            <span className="px-2 py-0.5 rounded-full bg-fill-neutral text-xs font-semibold text-ink-soft">Archivée</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted mt-0.5">
@@ -92,14 +92,14 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
             <FileUp className="h-4 w-4" aria-hidden="true" />
           </IconAction>
         )}
-        <IconAction label={`Modifier ${a.name}`} tooltip="Modifier" className="text-ink-soft hover:bg-gray-100" onClick={() => onEdit(a)}>
+        <IconAction label={`Modifier ${a.name}`} tooltip="Modifier" className="text-ink-soft hover:bg-surface-muted" onClick={() => onEdit(a)}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
         </IconAction>
         {!isDefault && (
           <IconAction
             label={`${isArchived ? 'Réactiver' : 'Archiver'} ${a.name}`}
             tooltip={isArchived ? 'Réactiver' : 'Archiver'}
-            className="text-ink-soft hover:bg-gray-100"
+            className="text-ink-soft hover:bg-surface-muted"
             onClick={() => onArchive(a)}
           >
             {isArchived ? <ArchiveArrowUp className="h-4 w-4" aria-hidden="true" /> : <Archive className="h-4 w-4" aria-hidden="true" />}

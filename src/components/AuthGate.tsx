@@ -39,7 +39,7 @@ const RESET_MESSAGE = (
     </p>
     <p>
       Une sauvegarde automatique de l'état actuel est conservée avant l'effacement, dans :{' '}
-      <span className="font-medium text-gray-800">{BACKUP_DIR_LABEL}</span>. L'application
+      <span className="font-medium text-ink">{BACKUP_DIR_LABEL}</span>. L'application
       redémarrera ensuite.
     </p>
   </>
@@ -173,7 +173,7 @@ const ProtectedGate: React.FC<AuthGateProps> = ({ children }) => {
 
   if (phase === 'loading' && !hasUnlockedOnce) {
     return (
-      <div className="h-full flex items-center justify-center bg-gray-100" aria-busy="true">
+      <div className="h-full flex items-center justify-center bg-surface-app" aria-busy="true">
         <div className="animate-spin rounded-full h-8 w-8 border-2 border-brand-500 border-t-transparent" />
         <span className="sr-only">Chargement...</span>
       </div>

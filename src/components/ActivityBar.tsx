@@ -27,13 +27,13 @@ const ActivityBar: React.FC<ActivityBarProps> = ({
   const hasOnlyDefault = !isLoading && activities.every(a => a.id === DEFAULT_ACTIVITY_ID);
 
   return (
-    <div className="px-4 py-3 short:py-2 border-b border-gray-200 bg-surface-subtle rounded-t-card">
+    <div className="px-4 py-3 short:py-2 border-b border-surface-line-soft bg-surface-subtle rounded-t-card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <label htmlFor="activityId" className="text-sm font-semibold text-ink-soft">
           Inscription pour
         </label>
         <span
-          className="h-3 w-3 rounded-full shrink-0 border border-gray-500"
+          className="h-3 w-3 rounded-full shrink-0 border border-swatch-ring"
           style={{ backgroundColor: selected?.color ?? '#9CA3AF' }}
           aria-hidden="true"
         />

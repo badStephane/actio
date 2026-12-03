@@ -22,16 +22,16 @@ interface RegistrationListToolbarProps {
 const RegistrationListToolbar: React.FC<RegistrationListToolbarProps> = ({
   filters, selectedActivity, shownCount, totalCount, onChangeList, onFilterChange, onExport,
 }) => (
-  <div className="border-b border-gray-200 bg-surface-subtle rounded-t-card">
+  <div className="border-b border-surface-line-soft bg-surface-subtle rounded-t-card">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2">
       <button type="button" onClick={onChangeList} className="btn btn-default btn-sm">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Changer de liste
       </button>
-      <h2 className="inline-flex items-center gap-1.5 min-w-0 text-base font-semibold text-ink" aria-live="polite">
+      <h2 className="inline-flex items-center gap-1.5 min-w-0 title-2" aria-live="polite">
         {filters.activity ? (
           <>
-            <span className="h-2.5 w-2.5 rounded-full shrink-0 border border-gray-500" style={{ backgroundColor: selectedActivity?.color ?? '#9CA3AF' }} aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full shrink-0 border border-swatch-ring" style={{ backgroundColor: selectedActivity?.color ?? '#9CA3AF' }} aria-hidden="true" />
             <span className="truncate">{selectedActivity?.name ?? 'Activité supprimée'}</span>
           </>
         ) : (

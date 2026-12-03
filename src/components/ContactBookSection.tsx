@@ -127,17 +127,17 @@ const ContactBookSection: React.FC = () => {
 
   return (
     <>
-      <div className="border-t border-gray-200 pt-4">
+      <div className="border-t border-surface-line-soft pt-4">
         <div className="flex items-center gap-2 mb-1">
-          <BookUser className="h-3.5 w-3.5 text-gray-500" />
-          <span className="text-xs font-medium text-gray-700">Carnet d'adresses</span>
+          <BookUser className="h-3.5 w-3.5 text-ink-muted" />
+          <span className="text-xs font-medium text-ink-soft">Carnet d'adresses</span>
         </div>
-        <p className="text-xs text-gray-500 mb-3">
+        <p className="text-xs text-ink-muted mb-3">
           Source d'autocomplétion utilisée par le formulaire d'inscription. Importez une
           liste pour proposer des suggestions sur Nom, Prénom et Téléphone.
         </p>
 
-        <div className="panel bg-gray-50 px-3 py-2 mb-3">
+        <div className="panel bg-surface-subtle px-3 py-2 mb-3">
           {contactsLoadError && (
             <p role="alert" className="text-xs text-red-700 mb-1">
               Impossible de lire le carnet.{' '}
@@ -147,17 +147,17 @@ const ContactBookSection: React.FC = () => {
             </p>
           )}
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-600">Total</span>
-            <span className="text-sm font-semibold text-gray-900 tabular-nums">
+            <span className="text-xs text-ink-muted">Total</span>
+            <span className="text-sm font-semibold text-ink tabular-nums">
               {contactCount === null ? '…' : contactCount}
             </span>
           </div>
           {sources.length > 0 && (
-            <ul className="mt-2 space-y-1 border-t border-gray-200 pt-2">
+            <ul className="mt-2 space-y-1 border-t border-surface-line-soft pt-2">
               {sources.map(s => (
                 <li
                   key={s.source}
-                  className="flex items-center justify-between text-xs text-gray-600"
+                  className="flex items-center justify-between text-xs text-ink-muted"
                 >
                   <span className="truncate" title={s.source}>{s.source}</span>
                   <div className="flex items-center gap-2 shrink-0">
@@ -183,7 +183,7 @@ const ContactBookSection: React.FC = () => {
           <>
             <label
               htmlFor="contact-source-label"
-              className="block text-xs font-medium text-gray-600 mb-1"
+              className="block text-xs font-medium text-ink-muted mb-1"
             >
               Étiquette de la source
             </label>
@@ -195,7 +195,7 @@ const ContactBookSection: React.FC = () => {
               placeholder="Ex. Liste 2024"
               className="input-field mb-2"
             />
-            <p className="text-xs text-gray-600 mb-2">
+            <p className="text-xs text-ink-muted mb-2">
               Format attendu (sans en-tête possible) : <b>N</b>, <b>Nom</b>, <b>Prénom</b>,{' '}
               <b>Adresse</b>, <b>Téléphone</b>, séparés par tabulation, virgule ou Excel.
             </p>
@@ -241,25 +241,25 @@ const ContactBookSection: React.FC = () => {
         {/* Preview */}
         {importResult && (
           <div className="panel border-brand-100 bg-brand-50/40 p-3">
-            <p className="text-xs font-medium text-gray-800 mb-2">
+            <p className="text-xs font-medium text-ink mb-2">
               Aperçu de l'import {pendingFile && `« ${pendingFile.name} »`}
             </p>
             <div className="grid grid-cols-3 gap-2 mb-3">
-              <div className="panel px-2 py-1.5 border-l-2 border-l-emerald-500 bg-white">
+              <div className="panel px-2 py-1.5 border-l-2 border-l-emerald-500 bg-surface">
                 <div className="text-xs text-emerald-700">À ajouter</div>
-                <div className="text-sm font-semibold text-gray-900 tabular-nums">
+                <div className="text-sm font-semibold text-ink tabular-nums">
                   {importResult.valid.length}
                 </div>
               </div>
-              <div className="panel px-2 py-1.5 border-l-2 border-l-amber-400 bg-white">
+              <div className="panel px-2 py-1.5 border-l-2 border-l-amber-400 bg-surface">
                 <div className="text-xs text-amber-700">Doublons</div>
-                <div className="text-sm font-semibold text-gray-900 tabular-nums">
+                <div className="text-sm font-semibold text-ink tabular-nums">
                   {importResult.duplicates.length}
                 </div>
               </div>
-              <div className="panel px-2 py-1.5 border-l-2 border-l-red-500 bg-white">
+              <div className="panel px-2 py-1.5 border-l-2 border-l-red-500 bg-surface">
                 <div className="text-xs text-red-700">Erreurs</div>
-                <div className="text-sm font-semibold text-gray-900 tabular-nums">
+                <div className="text-sm font-semibold text-ink tabular-nums">
                   {importResult.invalid.length}
                 </div>
               </div>
@@ -272,13 +272,13 @@ const ContactBookSection: React.FC = () => {
                 </summary>
                 <ul className="mt-1.5 space-y-0.5 max-h-32 overflow-auto">
                   {importResult.invalid.slice(0, 30).map(r => (
-                    <li key={r.rowNumber} className="flex gap-2 text-gray-700">
+                    <li key={r.rowNumber} className="flex gap-2 text-ink-soft">
                       <span className="text-ink-muted tabular-nums">L.{r.rowNumber}</span>
                       <span>{r.error}</span>
                     </li>
                   ))}
                   {importResult.invalid.length > 30 && (
-                    <li className="text-gray-500 italic">…et plus</li>
+                    <li className="text-ink-muted italic">…et plus</li>
                   )}
                 </ul>
               </details>

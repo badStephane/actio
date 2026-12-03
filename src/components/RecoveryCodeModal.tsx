@@ -93,7 +93,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
       return (
         <div className="p-6 text-center" role="status">
           <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-2" aria-hidden="true" />
-          <p className="text-sm text-gray-800">{success}</p>
+          <p className="text-sm text-ink">{success}</p>
         </div>
       );
     }
@@ -107,7 +107,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
     if (loadState === 'error') {
       return (
         <div className="p-4 space-y-3" role="alert">
-          <p className="text-sm text-gray-800">Impossible de lire l'état du code de récupération.</p>
+          <p className="text-sm text-ink">Impossible de lire l'état du code de récupération.</p>
           <button type="button" onClick={() => void load()} className="btn btn-primary">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Réessayer
@@ -124,7 +124,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
     }
     return (
       <div className="p-4 space-y-3">
-        <p className="text-xs text-gray-700">
+        <p className="text-xs text-ink-soft">
           {hasCode
             ? 'Un code de récupération est configuré. Générer un nouveau code rend l\'ancien inutilisable.'
             : 'Aucun code de récupération. Générez-en un : il permet de retrouver l\'accès si vous oubliez le mot de passe.'}
@@ -145,15 +145,15 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
         aria-labelledby="recovery-code-title"
       >
         <div className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+          <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
             <div className="flex items-center gap-2">
               <LifeBuoy className="h-4 w-4 text-brand-600" aria-hidden="true" />
-              <h3 id="recovery-code-title" className="text-sm font-semibold text-gray-800">
+              <h3 id="recovery-code-title" className="title-3">
                 Code de récupération
               </h3>
             </div>
             {canClose && (
-              <button onClick={onClose} className="text-gray-500 hover:text-gray-700 transition-colors" aria-label="Fermer">
+              <button onClick={onClose} className="text-ink-muted hover:text-ink-soft transition-colors" aria-label="Fermer">
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -168,7 +168,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 bg-gray-50">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-surface-line-soft bg-surface-subtle">
             {isMainView && hasCode ? (
               <button
                 type="button"

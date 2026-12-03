@@ -155,15 +155,15 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
       aria-labelledby="recovery-unlock-title"
     >
       <div className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+        <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
             <LifeBuoy className="h-4 w-4 text-brand-600" aria-hidden="true" />
-            <h3 id="recovery-unlock-title" className="text-sm font-semibold text-gray-800">
+            <h3 id="recovery-unlock-title" className="title-3">
               {STEP_TITLE[step]}
             </h3>
           </div>
           {canClose && (
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700 transition-colors" aria-label="Fermer">
+            <button onClick={onClose} className="text-ink-muted hover:text-ink-soft transition-colors" aria-label="Fermer">
               <X className="h-4 w-4" />
             </button>
           )}
@@ -171,11 +171,11 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
 
         {step === 'code' && (
           <form onSubmit={handleCodeSubmit} className="p-4 space-y-3">
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-ink-muted">
               Entrez votre code de récupération (format ABCD-EFGH-...). Il ne servira qu'une fois.
             </p>
             <div>
-              <label htmlFor="rec-code" className="block text-xs font-medium text-gray-700 mb-1">
+              <label htmlFor="rec-code" className="block text-xs font-medium text-ink-soft mb-1">
                 Code de récupération
               </label>
               <input
@@ -195,8 +195,8 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
                 message={isWaiting ? `${error} Nouvel essai possible dans ${formatWait(secondsLeft)}.` : error}
               />
             )}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-200">
-              <button type="button" onClick={onLostCode} className="text-xs text-gray-600 hover:text-gray-800 hover:underline">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-line-soft">
+              <button type="button" onClick={onLostCode} className="text-xs text-ink-muted hover:text-ink-hover hover:underline">
                 Code perdu ?
               </button>
               <div className="flex gap-2">
@@ -217,12 +217,12 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
 
         {step === 'new-password' && (
           <form onSubmit={handlePasswordSubmit} className="p-4 space-y-3">
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-ink-muted">
               Code accepté ; il est maintenant utilisé et ne fonctionnera plus. Définissez un nouveau
               mot de passe (au moins {MIN_PASSWORD_LENGTH} caractères).
             </p>
             <div>
-              <label htmlFor="rec-new-pwd" className="block text-xs font-medium text-gray-700 mb-1">
+              <label htmlFor="rec-new-pwd" className="block text-xs font-medium text-ink-soft mb-1">
                 Nouveau mot de passe
               </label>
               <input
@@ -237,7 +237,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
               />
             </div>
             <div>
-              <label htmlFor="rec-new-pwd2" className="block text-xs font-medium text-gray-700 mb-1">
+              <label htmlFor="rec-new-pwd2" className="block text-xs font-medium text-ink-soft mb-1">
                 Confirmer
               </label>
               <input
@@ -254,13 +254,13 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
               type="button"
               onClick={() => setShowPasswords(s => !s)}
               aria-pressed={showPasswords}
-              className="flex items-center gap-1 text-xs text-gray-600 hover:text-gray-800"
+              className="flex items-center gap-1 text-xs text-ink-muted hover:text-ink-hover"
             >
               {showPasswords ? <EyeOff className="h-3 w-3" aria-hidden="true" /> : <Eye className="h-3 w-3" aria-hidden="true" />}
               {showPasswords ? 'Masquer' : 'Afficher'} les mots de passe
             </button>
             {error && <ErrorBox message={error} />}
-            <div className="flex justify-end pt-2 border-t border-gray-200">
+            <div className="flex justify-end pt-2 border-t border-surface-line-soft">
               <button
                 type="submit"
                 disabled={busy || !pwd1 || !pwd2}
@@ -275,19 +275,19 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
         {step === 'new-code' && (
           <div className="p-4 space-y-3">
             <p className="text-xs text-emerald-800 font-medium">Nouveau mot de passe enregistré.</p>
-            {busy && <p className="text-xs text-gray-600" aria-live="polite">Création du nouveau code...</p>}
+            {busy && <p className="text-xs text-ink-muted" aria-live="polite">Création du nouveau code...</p>}
             {newCode && (
               <RecoveryCodeDisplay code={newCode} acknowledged={acknowledged} onAcknowledgedChange={setAcknowledged} />
             )}
             {error && !newCode && (
               <>
                 <ErrorBox message={error} />
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-ink-muted">
                   Vous pourrez créer un code plus tard depuis le menu « Code de récupération ».
                 </p>
               </>
             )}
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-200">
+            <div className="flex justify-end gap-2 pt-2 border-t border-surface-line-soft">
               {error && !newCode && (
                 <>
                   <button type="button" onClick={generateNewCode} className="btn btn-default" disabled={busy}>
