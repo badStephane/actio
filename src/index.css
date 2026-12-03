@@ -62,6 +62,12 @@
     Un thème sombre doit l'arbitrer contre ces couleurs, pas contre le système de contrôles.
   */
   --color-swatch-ring: #6B7280;
+  /*
+    Marqueur de sélection d'une pastille, posé par-dessus la couleur elle-même : il lui faut
+    la valeur la plus sombre pour se lire sur toute la palette. Même valeur qu'`ink`, mais
+    `ink` est un token de texte, qu'un thème sombre éclaircira — ce marqueur, non.
+  */
+  --color-swatch-selected: #111827;
 
   --color-cash: #047857;
   --color-cash-fill: #059669;
