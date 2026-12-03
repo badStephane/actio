@@ -26,5 +26,12 @@ updates:
         update-types: [minor, patch]
       npm-majeures:
         update-types: [major]
+    ignore:
+      # typescript-eslint plafonne son pair a `typescript >=4.8.4 <6.1.0`, et aucune
+      # version publiee (8.74.0 comprise, verifiee le 2026-12-03) n'accepte TypeScript 7.
+      # La montee en 7 rend l'arbre insoluble : `npm ci` echoue en ERESOLVE et bloque toute
+      # la CI. A lever quand typescript-eslint annoncera le support de TS 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: chore
