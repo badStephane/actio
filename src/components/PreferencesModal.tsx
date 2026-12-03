@@ -55,7 +55,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
         className="panel shadow-xl max-w-lg w-full mx-4 overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+        <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
             <Settings className="h-4 w-4 text-brand-600" aria-hidden="true" />
             <h3 id="preferences-title" className="title-3">
@@ -96,7 +96,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
             </select>
           </div>
 
-          <div className="border-t border-gray-200 pt-4">
+          <div className="border-t border-surface-line-soft pt-4">
             <div className="flex items-center gap-2 mb-1">
               <ListChecks className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
               <h4 className="title-4">Contrôle des imports</h4>
@@ -115,7 +115,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
           <UpdateCheckSection />
         </div>
 
-        <div className="flex justify-end px-4 py-3 bg-surface-subtle border-t border-gray-200">
+        <div className="flex justify-end px-4 py-3 bg-surface-subtle border-t border-surface-line-soft">
           <button onClick={onClose} className="btn btn-default">
             Fermer
           </button>

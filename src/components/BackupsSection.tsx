@@ -38,7 +38,7 @@ const BackupsSection: React.FC = () => {
   };
 
   return (
-    <section aria-labelledby="backups-title" className="border-t border-gray-200 pt-4 space-y-3">
+    <section aria-labelledby="backups-title" className="border-t border-surface-line-soft pt-4 space-y-3">
       <div>
         <div className="flex items-center gap-2 mb-1">
           <HardDrive className="h-4 w-4 text-ink-muted" aria-hidden="true" />

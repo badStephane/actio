@@ -26,7 +26,7 @@ const EntryTimingSection: React.FC = () => {
   };
 
   return (
-    <section aria-labelledby="timing-title" className="border-t border-gray-200 pt-4">
+    <section aria-labelledby="timing-title" className="border-t border-surface-line-soft pt-4">
       <div className="flex items-center gap-2 mb-1">
         <Timer className="h-4 w-4 text-ink-muted" aria-hidden="true" />
         <h4 id="timing-title" className="title-4">Temps de saisie</h4>

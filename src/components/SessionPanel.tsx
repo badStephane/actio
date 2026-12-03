@@ -29,7 +29,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
 
   return (
     <aside aria-labelledby="session-title" className="panel rounded-card shadow-card w-full xl:w-84 shrink-0">
-      <h2 id="session-title" className="px-4 py-3 border-b border-gray-200 title-3">
+      <h2 id="session-title" className="px-4 py-3 border-b border-surface-line-soft title-3">
         Saisies de cette session{activityName ? ` · ${activityName}` : ''}
       </h2>
 
@@ -40,7 +40,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
         </p>
       ) : (
         <>
-          <div className="px-4 py-3 border-b border-gray-200">
+          <div className="px-4 py-3 border-b border-surface-line-soft">
             <p className="text-sm text-ink">
               <b className="text-2xl font-semibold tabular-nums">{totals.count}</b> {plural(totals.count, 'inscription')} ·{' '}
               <b className="text-lg font-semibold tabular-nums">{formatAmount(totals.amount)}</b>

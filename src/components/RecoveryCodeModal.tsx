@@ -145,7 +145,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
         aria-labelledby="recovery-code-title"
       >
         <div className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+          <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
             <div className="flex items-center gap-2">
               <LifeBuoy className="h-4 w-4 text-brand-600" aria-hidden="true" />
               <h3 id="recovery-code-title" className="title-3">
@@ -168,7 +168,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-gray-200 bg-surface-subtle">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-surface-line-soft bg-surface-subtle">
             {isMainView && hasCode ? (
               <button
                 type="button"

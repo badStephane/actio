@@ -193,7 +193,7 @@ interface FormActionsProps {
 export const FormActions: React.FC<FormActionsProps> = ({
   isEditMode, isSubmitting, isSubmitDisabled, listHref, onClear, onCancel,
 }) => (
-  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 short:py-2 border-t border-gray-200 bg-surface-subtle rounded-b-card">
+  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 short:py-2 border-t border-surface-line-soft bg-surface-subtle rounded-b-card">
     {isEditMode ? (
       <span />
     ) : (

@@ -54,7 +54,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
   onMissingConfirmedChange,
 }) => (
   <div className="flex-1 overflow-auto">
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-b border-gray-200 bg-surface-subtle">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-b border-surface-line-soft bg-surface-subtle">
       <SummaryCard label="À importer" value={String(result.valid.length)} tone="border-l-emerald-500" />
       <SummaryCard label="Total lu" value={formatAmount(result.totalAmount)} tone="border-l-brand-500" />
       <SummaryCard label="Doublons" value={String(result.duplicates.length)} tone="border-l-amber-500" />
@@ -113,9 +113,9 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
           <summary className="cursor-pointer text-emerald-800 font-medium mb-1">
             Aperçu des inscriptions valides ({result.valid.length})
           </summary>
-          <div className="overflow-x-auto mt-2 border border-gray-200 rounded-sm max-h-64">
+          <div className="overflow-x-auto mt-2 border border-surface-line-soft rounded-sm max-h-64">
             <table className="w-full text-xs">
-              <thead className="bg-surface-subtle border-b border-gray-200 sticky top-0">
+              <thead className="bg-surface-subtle border-b border-surface-line-soft sticky top-0">
                 <tr>
                   <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Ligne</th>
                   <th className="text-left px-2 py-1.5 font-medium text-ink-soft">Nom Prénoms</th>

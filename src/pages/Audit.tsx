@@ -203,7 +203,7 @@ const Audit: React.FC = () => {
           </div>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-surface-subtle border-b border-gray-200 sticky top-0">
+            <thead className="bg-surface-subtle border-b border-surface-line-soft sticky top-0">
               <tr>
                 <th className="text-left px-3 py-2 font-semibold text-ink-soft w-44">Date</th>
                 <th className="text-left px-3 py-2 font-semibold text-ink-soft w-32">Action</th>

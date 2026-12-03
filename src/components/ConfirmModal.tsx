@@ -109,7 +109,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+        <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2 min-w-0">
             {variant === 'danger' && (
               <TriangleExclamationPoint className="h-4 w-4 text-red-600 shrink-0" aria-hidden="true" />
@@ -151,7 +151,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </div>
         )}
 
-        <div className="flex justify-end gap-2 px-4 py-3 bg-surface-subtle border-t border-gray-200">
+        <div className="flex justify-end gap-2 px-4 py-3 bg-surface-subtle border-t border-surface-line-soft">
           <button ref={cancelRef} onClick={onCancel} disabled={busy} className="btn btn-default">
             {cancelLabel}
           </button>

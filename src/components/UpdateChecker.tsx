@@ -96,7 +96,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
           aria-label="Mise à jour de l'application"
           className="fixed bottom-4 right-4 z-40 panel shadow-lg max-w-sm w-full mx-4"
         >
-          <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+          <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
             <div className="flex items-center gap-2 min-w-0" aria-live="polite">
               {isError ? (
                 <CircleExclamationPoint className="h-4 w-4 text-red-600 shrink-0" aria-hidden="true" />

@@ -22,7 +22,7 @@ interface RegistrationListToolbarProps {
 const RegistrationListToolbar: React.FC<RegistrationListToolbarProps> = ({
   filters, selectedActivity, shownCount, totalCount, onChangeList, onFilterChange, onExport,
 }) => (
-  <div className="border-b border-gray-200 bg-surface-subtle rounded-t-card">
+  <div className="border-b border-surface-line-soft bg-surface-subtle rounded-t-card">
     <div className="flex flex-wrap items-center gap-2 px-3 py-2">
       <button type="button" onClick={onChangeList} className="btn btn-default btn-sm">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />

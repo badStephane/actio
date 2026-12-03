@@ -31,7 +31,7 @@ const AuthErrorScreen: React.FC<AuthErrorScreenProps> = ({ detail, onRetry }) =>
           fenêtres d'Actio puis réessayez.
         </p>
         {detail && (
-          <p className="text-xs text-ink-muted font-mono wrap-break-word bg-surface-subtle border border-gray-200 rounded-sm px-2 py-1 mb-3">
+          <p className="text-xs text-ink-muted font-mono wrap-break-word bg-surface-subtle border border-surface-line-soft rounded-sm px-2 py-1 mb-3">
             {detail}
           </p>
         )}

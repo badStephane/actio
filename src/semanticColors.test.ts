@@ -27,6 +27,8 @@ const BANNED: Record<string, string> = {
   'text-gray-900': 'text-ink',
   'bg-gray-50': 'bg-surface-subtle, ou hover:bg-surface-hover pour un survol',
   'bg-gray-100': 'bg-surface-app, bg-surface-muted, ou hover:bg-surface-muted pour un survol',
+  'border-gray-200': 'border-surface-line-soft',
+  'divide-gray-200': 'divide-surface-line-soft',
 };
 
 const CSS = fs.readFileSync(new URL('./index.css', SRC), 'utf8');

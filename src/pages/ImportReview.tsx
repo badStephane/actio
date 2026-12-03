@@ -188,7 +188,7 @@ const ImportReview: React.FC = () => {
 
       <div className="panel overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-surface-subtle border-b border-gray-200">
+          <thead className="bg-surface-subtle border-b border-surface-line-soft">
             <tr>
               <th className="text-left px-3 py-2 font-medium text-ink-soft">Inscription</th>
               <th className="text-left px-3 py-2 font-medium text-ink-soft">Raison</th>

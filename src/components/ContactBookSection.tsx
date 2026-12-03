@@ -127,7 +127,7 @@ const ContactBookSection: React.FC = () => {
 
   return (
     <>
-      <div className="border-t border-gray-200 pt-4">
+      <div className="border-t border-surface-line-soft pt-4">
         <div className="flex items-center gap-2 mb-1">
           <BookUser className="h-3.5 w-3.5 text-gray-500" />
           <span className="text-xs font-medium text-ink-soft">Carnet d'adresses</span>
@@ -153,7 +153,7 @@ const ContactBookSection: React.FC = () => {
             </span>
           </div>
           {sources.length > 0 && (
-            <ul className="mt-2 space-y-1 border-t border-gray-200 pt-2">
+            <ul className="mt-2 space-y-1 border-t border-surface-line-soft pt-2">
               {sources.map(s => (
                 <li
                   key={s.source}

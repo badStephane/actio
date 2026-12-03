@@ -76,7 +76,7 @@ const AutoBackupsSection: React.FC = () => {
       )}
 
       {!DEMO_MODE && state === 'ready' && backups.length > 0 && (
-        <ul className="panel bg-surface-subtle divide-y divide-gray-200 max-h-36 overflow-auto">
+        <ul className="panel bg-surface-subtle divide-y divide-surface-line-soft max-h-36 overflow-auto">
           {backups.map(b => (
             <li key={b.name} className="px-3 py-1.5 text-xs flex items-center justify-between gap-2">
               <span className="min-w-0">

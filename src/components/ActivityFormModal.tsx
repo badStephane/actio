@@ -121,7 +121,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
         className="panel shadow-xl max-w-md w-full mx-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+        <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-brand-600" />
             <h3 id="activity-form-title" className="title-3">
@@ -220,7 +220,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-200">
+            <div className="flex justify-end gap-2 pt-2 border-t border-surface-line-soft">
               <button type="button" onClick={onClose} className="btn btn-default" disabled={busy}>
                 Annuler
               </button>

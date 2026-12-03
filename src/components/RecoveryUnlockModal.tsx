@@ -155,7 +155,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
       aria-labelledby="recovery-unlock-title"
     >
       <div className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
+        <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
             <LifeBuoy className="h-4 w-4 text-brand-600" aria-hidden="true" />
             <h3 id="recovery-unlock-title" className="title-3">
@@ -195,7 +195,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
                 message={isWaiting ? `${error} Nouvel essai possible dans ${formatWait(secondsLeft)}.` : error}
               />
             )}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-200">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-line-soft">
               <button type="button" onClick={onLostCode} className="text-xs text-ink-muted hover:text-gray-800 hover:underline">
                 Code perdu ?
               </button>
@@ -260,7 +260,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
               {showPasswords ? 'Masquer' : 'Afficher'} les mots de passe
             </button>
             {error && <ErrorBox message={error} />}
-            <div className="flex justify-end pt-2 border-t border-gray-200">
+            <div className="flex justify-end pt-2 border-t border-surface-line-soft">
               <button
                 type="submit"
                 disabled={busy || !pwd1 || !pwd2}
@@ -287,7 +287,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
                 </p>
               </>
             )}
-            <div className="flex justify-end gap-2 pt-2 border-t border-gray-200">
+            <div className="flex justify-end gap-2 pt-2 border-t border-surface-line-soft">
               {error && !newCode && (
                 <>
                   <button type="button" onClick={generateNewCode} className="btn btn-default" disabled={busy}>
