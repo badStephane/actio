@@ -180,7 +180,7 @@ const Audit: React.FC = () => {
         </span>
 
         {/* U20 : action destructive séparée des filtres, poussée à droite, sans fond plein. */}
-        <div className="ml-auto pl-3 border-l border-gray-300">
+        <div className="ml-auto pl-3 border-l border-surface-line">
           <button
             type="button"
             onClick={() => setClearOpen(true)}

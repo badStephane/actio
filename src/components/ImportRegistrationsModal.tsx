@@ -170,7 +170,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
 
               <button
                 onClick={handlePickClick}
-                className="w-full border-2 border-dashed border-gray-300 hover:border-brand-400 hover:bg-brand-50/30 rounded-sm p-6 text-center transition-colors"
+                className="w-full border-2 border-dashed border-surface-line hover:border-brand-400 hover:bg-brand-50/30 rounded-sm p-6 text-center transition-colors"
               >
                 <FileSpreadsheet className="h-8 w-8 text-gray-500 mx-auto mb-2" aria-hidden="true" />
                 <p className="text-sm font-medium text-ink-soft">Sélectionner un fichier</p>

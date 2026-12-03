@@ -55,7 +55,7 @@ const BackupsSection: React.FC = () => {
       </div>
       {DEMO_MODE && <p className="text-sm text-ink-muted">Indisponible en mode démonstration.</p>}
 
-      <div className="rounded-control border border-gray-300 bg-surface-subtle p-3">
+      <div className="rounded-control border border-surface-line bg-surface-subtle p-3">
         <p className="text-sm font-semibold text-ink-soft">Où sont les sauvegardes automatiques ?</p>
         <p className="mt-1 break-all font-mono text-sm text-ink select-all">{path}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
