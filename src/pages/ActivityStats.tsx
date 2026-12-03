@@ -138,7 +138,7 @@ const ActivityStats: React.FC = () => {
       <div className="p-6">
         <div className="panel p-8 text-center max-w-md mx-auto">
           <CircleExclamationPoint className="h-10 w-10 text-danger mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-ink mb-1">Activité introuvable</h2>
+          <h2 className="title-2 mb-1">Activité introuvable</h2>
           <button type="button" onClick={() => navigate('/activities')} className="btn btn-primary mt-4">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Retour aux activités
@@ -162,7 +162,7 @@ const ActivityStats: React.FC = () => {
         </button>
         <div className="flex items-center gap-2 min-w-0">
           <span className="inline-block w-3 h-3 rounded-full shrink-0 border border-gray-500" style={{ backgroundColor: activity.color }} aria-hidden="true" />
-          <h1 className="text-xl font-semibold text-ink truncate">Statistiques · {activity.name}</h1>
+          <h1 className="title-1 truncate">Statistiques · {activity.name}</h1>
           {activity.eventDate && (
             <span className="text-sm text-ink-muted tabular-nums">· {formatDateShort(activity.eventDate)}</span>
           )}

@@ -112,7 +112,7 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
         <div className="flex items-start gap-2 mb-2">
           <span className="h-3 w-3 rounded-full shrink-0 mt-1" style={{ backgroundColor: a.color }} aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm font-semibold text-ink truncate group-hover:text-brand-700">{a.name}</h3>
+            <h3 className="title-3 truncate group-hover:text-brand-700">{a.name}</h3>
             {isArchived && (
               <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-gray-200 text-xs font-semibold text-ink-soft">Archivée</span>
             )}
@@ -132,7 +132,7 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
   return (
     <div className="page">
       <div className="mb-4">
-        <h2 className="text-base font-semibold text-ink mb-1">Sélectionnez une liste à consulter</h2>
+        <h2 className="title-2 mb-1">Sélectionnez une liste à consulter</h2>
         <p className="text-sm text-ink-muted">
           Choisissez une activité pour afficher ses inscriptions, ou consultez toutes les inscriptions.
         </p>
@@ -146,7 +146,7 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
           <div className="flex items-start gap-2 mb-2">
             <Layers className="h-3.5 w-3.5 text-brand-600 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-semibold text-ink group-hover:text-brand-700">Toutes les inscriptions</h3>
+              <h3 className="title-3 group-hover:text-brand-700">Toutes les inscriptions</h3>
               <p className="text-xs text-ink-muted mt-0.5">Vue globale, toutes activités confondues</p>
             </div>
           </div>
@@ -156,7 +156,7 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
       </div>
       {archivedActivities.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-sm font-semibold text-ink-soft mb-2">
+          <h3 className="title-4 mb-2">
             Archivées ({archivedActivities.length})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

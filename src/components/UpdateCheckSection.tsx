@@ -22,7 +22,7 @@ const UpdateCheckSection: React.FC = () => {
     <div className="border-t border-gray-200 pt-4">
       <div className="flex items-center gap-2 mb-2">
         <CircleArrowDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-        <h4 className="text-xs font-medium text-ink-soft">Mises à jour</h4>
+        <h4 className="title-4">Mises à jour</h4>
       </div>
       <button
         type="button"

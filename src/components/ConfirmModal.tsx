@@ -114,7 +114,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             {variant === 'danger' && (
               <TriangleExclamationPoint className="h-4 w-4 text-red-600 shrink-0" aria-hidden="true" />
             )}
-            <h3 id="confirm-modal-title" className="text-sm font-semibold text-gray-800 truncate">
+            <h3 id="confirm-modal-title" className="title-3 truncate">
               {title}
             </h3>
           </div>

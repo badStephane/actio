@@ -112,7 +112,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
       <div className="flex items-center gap-2 min-w-0">
         <FileUp className="h-4 w-4 text-brand-600 shrink-0" aria-hidden="true" />
         <div className="min-w-0">
-          <h3 id="import-modal-title" className="text-sm font-semibold text-gray-800 truncate">
+          <h3 id="import-modal-title" className="title-3 truncate">
             Importer dans « {activity.name} »
           </h3>
           {subtitle && <p className="text-xs text-ink-muted truncate mt-0.5">{subtitle}</p>}

@@ -48,7 +48,7 @@ const AutoBackupsSection: React.FC = () => {
     <div>
       <div className="flex items-center gap-2 mb-1">
         <Archive className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-        <h5 className="text-sm font-semibold text-ink-soft">Sauvegardes automatiques</h5>
+        <h5 className="title-4">Sauvegardes automatiques</h5>
       </div>
       <p className="text-xs text-ink-muted mb-2">
         Une copie de la base est faite à chaque démarrage, avant chaque mise à jour, avant chaque

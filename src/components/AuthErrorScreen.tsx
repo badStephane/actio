@@ -23,7 +23,7 @@ const AuthErrorScreen: React.FC<AuthErrorScreenProps> = ({ detail, onRetry }) =>
       <div role="alert" className="panel shadow-2xl w-full max-w-md mx-4 p-6 text-center">
         <img src={actioLogo} alt="Actio" className="h-9 w-auto mx-auto mb-4" />
         <DatabaseZap className="h-10 w-10 text-red-600 mx-auto mb-3" aria-hidden="true" />
-        <h1 className="text-base font-semibold text-ink mb-1">
+        <h1 className="title-1 mb-1">
           Impossible d'ouvrir la base de données
         </h1>
         <p className="text-sm text-ink-muted mb-2">

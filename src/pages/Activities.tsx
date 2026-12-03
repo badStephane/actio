@@ -177,7 +177,7 @@ const Activities: React.FC = () => {
 
           {archived.length > 0 && (
             <div>
-              <h2 className="text-sm font-semibold text-ink-soft mb-2 mt-4">
+              <h2 className="title-4 mb-2 mt-4">
                 Archivées ({archived.length})
               </h2>
               <div className="space-y-2">

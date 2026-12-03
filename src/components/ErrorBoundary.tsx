@@ -53,7 +53,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
       >
         <div role="alert" className="panel p-8 text-center max-w-md w-full">
           <TriangleExclamationPoint className="h-10 w-10 text-amber-700 mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-gray-800 mb-1">
+          <h2 className="title-2 mb-1">
             Une erreur inattendue est survenue
           </h2>
           <p className="text-sm text-ink-muted mb-4">

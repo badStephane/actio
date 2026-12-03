@@ -148,7 +148,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
           <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <LifeBuoy className="h-4 w-4 text-brand-600" aria-hidden="true" />
-              <h3 id="recovery-code-title" className="text-sm font-semibold text-gray-800">
+              <h3 id="recovery-code-title" className="title-3">
                 Code de récupération
               </h3>
             </div>

@@ -113,7 +113,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <Lock className="h-6 w-6 text-brand-600" aria-hidden="true" />
             )}
           </div>
-          <h1 id="lock-title" className="text-base font-semibold text-ink">
+          <h1 id="lock-title" className="title-1">
             {isSetup ? 'Configurer l\'accès' : 'Accès protégé'}
           </h1>
           <p className="text-xs text-ink-muted mt-1">

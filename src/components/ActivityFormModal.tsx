@@ -124,7 +124,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
         <div className="flex items-start justify-between px-4 py-3 border-b border-gray-200">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-brand-600" />
-            <h3 id="activity-form-title" className="text-sm font-semibold text-gray-800">
+            <h3 id="activity-form-title" className="title-3">
               {isEdit ? "Modifier l'activité" : 'Nouvelle activité'}
             </h3>
           </div>

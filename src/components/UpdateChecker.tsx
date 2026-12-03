@@ -103,7 +103,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
               ) : (
                 <CircleArrowDown className="h-4 w-4 text-brand-600 shrink-0" aria-hidden="true" />
               )}
-              <h3 className="text-sm font-semibold text-gray-800 truncate">
+              <h3 className="title-3 truncate">
                 {installPhase === 'none' && `Mise à jour ${update?.version ?? ''} disponible`}
                 {installPhase === 'downloading' && 'Téléchargement...'}
                 {installPhase === 'ready' && 'Redémarrage en cours...'}

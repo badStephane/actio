@@ -42,7 +42,7 @@ const BackupsSection: React.FC = () => {
       <div>
         <div className="flex items-center gap-2 mb-1">
           <HardDrive className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-          <h4 id="backups-title" className="text-sm font-semibold text-ink">Sauvegardes</h4>
+          <h4 id="backups-title" className="title-4">Sauvegardes</h4>
         </div>
         <p className="text-sm text-ink-muted">
           Une sauvegarde est une copie complète de vos données (inscriptions, activités, contacts, historique,

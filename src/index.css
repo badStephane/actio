@@ -237,6 +237,26 @@
     @apply inline-flex items-center px-1 rounded-sm border text-xs font-normal leading-4;
   }
 
+  /*
+    Échelle des titres : 20 / 18 / 16 / 14 px, chaque niveau séparé du suivant par la taille.
+    Tous les titres sont en `ink` quand le contenu est en `ink-soft` ou `ink-muted` : la couleur
+    double la taille au lieu de la remplacer.
+    Le niveau visuel est découplé du niveau sémantique — un <h2> qui titre une carte prend
+    .title-3 sans cesser d'être un h2 pour la structure du document.
+  */
+  .title-1 {
+    @apply text-xl font-semibold text-ink;
+  }
+  .title-2 {
+    @apply text-lg font-semibold text-ink;
+  }
+  .title-3 {
+    @apply text-base font-semibold text-ink;
+  }
+  .title-4 {
+    @apply text-sm font-semibold text-ink;
+  }
+
   /* 3.2 : cartes et modales en 8 px avec un léger relief. */
   .panel {
     @apply bg-surface border border-surface-line-soft rounded-card shadow-card;
