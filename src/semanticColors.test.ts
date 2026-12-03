@@ -79,13 +79,20 @@ describe('couche sémantique des couleurs', () => {
     (`bg-<teinte>-100 text-<teinte>-700/800`) ; convertir la seule ligne grise la
     desaccorderait de ses 9 soeurs. Elle releve du chantier des couleurs de statut.
   */
-  const INK_EXEMPT = ['pages/Audit.tsx'];
+  const AUDIT_BADGE_EXEMPT = ['pages/Audit.tsx'];
 
   it('text-gray-800 est remplacée par text-ink sur les textes mis en valeur', () => {
     const guilty = SCREENS.filter(
-      file => !INK_EXEMPT.includes(file) && /\btext-gray-800\b/.test(fs.readFileSync(new URL(file, SRC), 'utf8')),
+      file => !AUDIT_BADGE_EXEMPT.includes(file) && /\btext-gray-800\b/.test(fs.readFileSync(new URL(file, SRC), 'utf8')),
     );
     expect(guilty, 'text-gray-800 -> text-ink').toEqual([]);
+  });
+
+  it('bg-gray-200 est remplacée par un rôle, aplat ou survol', () => {
+    const guilty = SCREENS.filter(
+      file => !AUDIT_BADGE_EXEMPT.includes(file) && /\bbg-gray-200\b/.test(fs.readFileSync(new URL(file, SRC), 'utf8')),
+    );
+    expect(guilty, 'bg-gray-200 -> bg-fill-neutral pour un aplat, hover:bg-surface-muted pour un survol').toEqual([]);
   });
 
   it('bg-white est remplacée par bg-surface sur les vraies surfaces', () => {

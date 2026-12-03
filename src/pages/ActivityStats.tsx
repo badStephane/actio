@@ -154,7 +154,7 @@ const ActivityStats: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/activities')}
-          className="btn-icon text-ink-soft hover:bg-gray-200"
+          className="btn-icon text-ink-soft hover:bg-surface-muted"
           aria-label="Retour aux activités"
           title="Retour"
         >

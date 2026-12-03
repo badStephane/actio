@@ -164,7 +164,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           disabled={page <= 1}
           aria-label="Page précédente"
           title="Page précédente"
-          className="btn-icon hover:bg-gray-200 disabled:opacity-30 disabled:pointer-events-none"
+          className="btn-icon hover:bg-surface-muted disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -173,7 +173,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           disabled={page >= totalPages}
           aria-label="Page suivante"
           title="Page suivante"
-          className="btn-icon hover:bg-gray-200 disabled:opacity-30 disabled:pointer-events-none"
+          className="btn-icon hover:bg-surface-muted disabled:opacity-30 disabled:pointer-events-none"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
