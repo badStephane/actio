@@ -82,6 +82,9 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
   it('anneau de focus U23 et compatibilité v3 (filet par défaut, curseur main) conservés', () => {
     expect(CSS).toMatch(/\*:focus-visible \{\s*@apply outline-hidden ring-2 ring-brand-600 ring-offset-2 ring-offset-surface;/);
     expect(CSS).toContain('border-color: var(--color-surface-line-soft, currentcolor);');
+    // Textes de substitution : valeur conforme WCAG AA des la couche base (4,83:1).
+    expect(CSS).toContain('color: var(--color-ink-hint);');
+    expect(CSS).not.toContain('color: var(--color-ink-faint);');
     expect(CSS).toMatch(/button:not\(:disabled\),\s*\[role='button'\]:not\(:disabled\) \{\s*cursor: pointer;/);
   });
 });

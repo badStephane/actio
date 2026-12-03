@@ -170,6 +170,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
                     key={c}
                     type="button"
                     onClick={() => setColor(c)}
+                    aria-pressed={color === c}
                     className={`h-7 w-7 rounded-full border-2 transition-all ${
                       color === c ? 'border-swatch-selected scale-110' : 'border-transparent hover:scale-105'
                     }`}

@@ -151,9 +151,14 @@
     border-color: var(--color-surface-line-soft, currentcolor);
   }
 
+  /*
+    4,83:1 sur blanc, conforme WCAG AA (4,5:1). `ink-faint` (#9CA3AF) n'atteint que 2,8:1 :
+    la couche base doit porter la valeur conforme, pour qu'un champ sans `.input-field`
+    le soit aussi. Deux en avaient besoin : la recherche de la liste et celle de l'historique.
+  */
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-ink-faint);
+    color: var(--color-ink-hint);
   }
 
   button:not(:disabled),
