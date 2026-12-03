@@ -175,6 +175,6 @@ const TotalsLine: React.FC<{ totals: Totals }> = ({ totals }) => (
       <span className="tabular-nums font-medium">{totals.count}</span>
       <span className="text-ink-muted">inscription{totals.count > 1 ? 's' : ''}</span>
     </span>
-    <span className="text-gray-800 font-medium tabular-nums">{formatAmount(totals.amount)}</span>
+    <span className="text-ink font-medium tabular-nums">{formatAmount(totals.amount)}</span>
   </div>
 );

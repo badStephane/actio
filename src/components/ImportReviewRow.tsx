@@ -37,11 +37,11 @@ const ImportReviewRow: React.FC<ImportReviewRowProps> = ({
         <div className="text-xs text-ink-muted">Lot importé de {item.batchSize} lignes</div>
       </td>
       <td className="px-3 py-2">
-        <ul className="space-y-0.5 text-gray-800">
+        <ul className="space-y-0.5 text-ink">
           {item.reasons.map(reason => <li key={reason}>{REASON_LABEL[reason]}</li>)}
         </ul>
       </td>
-      <td className="px-3 py-2 tabular-nums text-gray-800 whitespace-nowrap">
+      <td className="px-3 py-2 tabular-nums text-ink whitespace-nowrap">
         {showAmount && <div>{formatAmount(r.amount)}</div>}
         {item.originalAmount !== undefined && (
           <div className="text-xs text-ink-muted">lu à l'import : {formatRawAmount(item.originalAmount)}</div>

@@ -177,7 +177,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
           <summary className="cursor-pointer text-red-800 font-medium">
             Lignes en erreur, non importées ({result.invalid.length})
           </summary>
-          <ul className="mt-2 space-y-1 text-gray-800">
+          <ul className="mt-2 space-y-1 text-ink">
             {result.invalid.slice(0, ERROR_LIMIT).map(r => (
               <li key={r.rowNumber} className="flex gap-2">
                 <span className="text-ink-muted tabular-nums shrink-0">L.{r.rowNumber}</span>

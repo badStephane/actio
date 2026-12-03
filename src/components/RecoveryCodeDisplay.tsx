@@ -62,7 +62,7 @@ const RecoveryCodeDisplay: React.FC<RecoveryCodeDisplayProps> = ({
           Copie impossible : recopiez le code à la main.
         </p>
       )}
-      <label className="flex items-start gap-2 text-xs text-gray-800 cursor-pointer">
+      <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
         <input
           type="checkbox"
           checked={acknowledged}

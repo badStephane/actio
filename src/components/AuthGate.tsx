@@ -39,7 +39,7 @@ const RESET_MESSAGE = (
     </p>
     <p>
       Une sauvegarde automatique de l'état actuel est conservée avant l'effacement, dans :{' '}
-      <span className="font-medium text-gray-800">{BACKUP_DIR_LABEL}</span>. L'application
+      <span className="font-medium text-ink">{BACKUP_DIR_LABEL}</span>. L'application
       redémarrera ensuite.
     </p>
   </>

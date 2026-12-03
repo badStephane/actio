@@ -73,6 +73,20 @@ describe('couche sémantique des couleurs', () => {
   */
   const WHITE_EXEMPT = ['components/PaymentLogo.tsx'];
 
+  /*
+    La table de pastilles d'Audit suit la convention Tailwind sur ses 10 lignes
+    (`bg-<teinte>-100 text-<teinte>-700/800`) ; convertir la seule ligne grise la
+    desaccorderait de ses 9 soeurs. Elle releve du chantier des couleurs de statut.
+  */
+  const INK_EXEMPT = ['pages/Audit.tsx'];
+
+  it('text-gray-800 est remplacée par text-ink sur les textes mis en valeur', () => {
+    const guilty = SCREENS.filter(
+      file => !INK_EXEMPT.includes(file) && /\btext-gray-800\b/.test(fs.readFileSync(new URL(file, SRC), 'utf8')),
+    );
+    expect(guilty, 'text-gray-800 -> text-ink').toEqual([]);
+  });
+
   it('bg-white est remplacée par bg-surface sur les vraies surfaces', () => {
     const guilty = SCREENS.filter(
       file => !WHITE_EXEMPT.includes(file) && /\bbg-white\b(?!\/)/.test(fs.readFileSync(new URL(file, SRC), 'utf8')),

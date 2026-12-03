@@ -138,7 +138,7 @@ const ImportReview: React.FC = () => {
       <div className="page">
         <div className="panel p-8 text-center" role="status">
           <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-sm font-semibold text-gray-800">Aucune inscription à vérifier</p>
+          <p className="text-sm font-semibold text-ink">Aucune inscription à vérifier</p>
           {processedCount > 0 && (
             <p className="text-xs text-ink-muted mt-1">{processedCount} inscription(s) vérifiée(s) pendant cette session.</p>
           )}

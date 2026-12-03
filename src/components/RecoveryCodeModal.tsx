@@ -93,7 +93,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
       return (
         <div className="p-6 text-center" role="status">
           <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-2" aria-hidden="true" />
-          <p className="text-sm text-gray-800">{success}</p>
+          <p className="text-sm text-ink">{success}</p>
         </div>
       );
     }
@@ -107,7 +107,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
     if (loadState === 'error') {
       return (
         <div className="p-4 space-y-3" role="alert">
-          <p className="text-sm text-gray-800">Impossible de lire l'état du code de récupération.</p>
+          <p className="text-sm text-ink">Impossible de lire l'état du code de récupération.</p>
           <button type="button" onClick={() => void load()} className="btn btn-primary">
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Réessayer

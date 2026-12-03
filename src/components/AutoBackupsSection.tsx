@@ -80,7 +80,7 @@ const AutoBackupsSection: React.FC = () => {
           {backups.map(b => (
             <li key={b.name} className="px-3 py-1.5 text-xs flex items-center justify-between gap-2">
               <span className="min-w-0">
-                <span className="block truncate text-gray-800" title={b.name}>{b.name}</span>
+                <span className="block truncate text-ink" title={b.name}>{b.name}</span>
                 <span className="text-ink-muted tabular-nums">{formatDateTime(b.createdAt)}</span>
               </span>
               <span className="text-ink-muted tabular-nums shrink-0">{formatBytes(b.sizeBytes)}</span>
