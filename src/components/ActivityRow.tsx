@@ -54,7 +54,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
             </span>
           )}
           {isArchived && (
-            <span className="px-2 py-0.5 rounded-full bg-gray-200 text-xs font-semibold text-ink-soft">Archivée</span>
+            <span className="px-2 py-0.5 rounded-full bg-fill-neutral text-xs font-semibold text-ink-soft">Archivée</span>
           )}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted mt-0.5">

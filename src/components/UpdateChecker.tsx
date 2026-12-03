@@ -152,7 +152,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
 
             {installPhase === 'downloading' && (
               <>
-                <div className="h-2 bg-gray-200 rounded-sm overflow-hidden mb-2" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-2 bg-fill-neutral rounded-sm overflow-hidden mb-2" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
                   <div className="h-full bg-brand-600 transition-all duration-150" style={{ width: `${percent}%` }} />
                 </div>
                 <p className="text-xs text-ink-muted tabular-nums">

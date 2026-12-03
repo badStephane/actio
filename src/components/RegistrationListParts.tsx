@@ -114,7 +114,7 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
           <div className="min-w-0 flex-1">
             <h3 className="title-3 truncate group-hover:text-brand-700">{a.name}</h3>
             {isArchived && (
-              <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-gray-200 text-xs font-semibold text-ink-soft">Archivée</span>
+              <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-fill-neutral text-xs font-semibold text-ink-soft">Archivée</span>
             )}
           </div>
         </div>

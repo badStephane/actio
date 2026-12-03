@@ -55,6 +55,7 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(themeValue('color-field-line')).toBe('#6b7280'); // gray-500, 4,8:1 (U10)
     expect(themeValue('color-swatch-ring')).toBe('#6b7280'); // gray-500, cerclage de pastille
     expect(themeValue('color-swatch-selected')).toBe('#111827'); // gray-900, pastille sélectionnée
+    expect(themeValue('color-fill-neutral')).toBe('#e5e7eb'); // gray-200, aplat neutre
     expect(themeValue('color-ink-hover')).toBe('#1f2937'); // gray-800
     expect(themeValue('color-ink-hint')).toBe('#6b7280'); // gray-500
     expect(themeValue('color-ink-faint')).toBe('#9ca3af'); // gray-400

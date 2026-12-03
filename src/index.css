@@ -46,6 +46,14 @@
   --color-surface-muted: #F3F4F6;
   --color-surface-pressed: #E5E7EB;
   /*
+    Aplat qui doit se lire comme une forme sur la surface : pastille d'état, piste de
+    progression. Ni une surface de page, ni un état d'interaction — `surface-pressed`
+    partage sa valeur mais designe l'appui, `surface-muted` porte le nom de « remplissage
+    neutre » mais vaut #F3F4F6, soit 1,10:1 sur blanc contre 1,24:1 ici : trop pâle pour
+    délimiter une forme.
+  */
+  --color-fill-neutral: #E5E7EB;
+  /*
     Filets, du plus clair au plus marqué : ténu (gray-100), défaut (gray-200),
     contrôle (gray-300), appuyé (gray-400).
     `line-faint` vaut comme surface-app et surface-muted, mais sépare au lieu de remplir :
