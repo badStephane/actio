@@ -33,7 +33,7 @@ const ActivityBar: React.FC<ActivityBarProps> = ({
           Inscription pour
         </label>
         <span
-          className="h-3 w-3 rounded-full shrink-0 border border-gray-500"
+          className="h-3 w-3 rounded-full shrink-0 border border-swatch-ring"
           style={{ backgroundColor: selected?.color ?? '#9CA3AF' }}
           aria-hidden="true"
         />

@@ -50,6 +50,12 @@
   --color-surface-line-strong: #9CA3AF;
   /* Bordure de champ : 4,8:1 sur blanc, exigé par WCAG 1.4.11 (U10). */
   --color-field-line: #6B7280;
+  /*
+    Cerclage des pastilles de couleur. Même valeur que field-line aujourd'hui, mais autre
+    travail : détacher de la surface une couleur choisie par l'utilisateur, donc arbitraire.
+    Un thème sombre doit l'arbitrer contre ces couleurs, pas contre le système de contrôles.
+  */
+  --color-swatch-ring: #6B7280;
 
   --color-cash: #047857;
   --color-cash-fill: #059669;

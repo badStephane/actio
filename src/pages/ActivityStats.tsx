@@ -161,7 +161,7 @@ const ActivityStats: React.FC = () => {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-block w-3 h-3 rounded-full shrink-0 border border-gray-500" style={{ backgroundColor: activity.color }} aria-hidden="true" />
+          <span className="inline-block w-3 h-3 rounded-full shrink-0 border border-swatch-ring" style={{ backgroundColor: activity.color }} aria-hidden="true" />
           <h1 className="title-1 truncate">Statistiques · {activity.name}</h1>
           {activity.eventDate && (
             <span className="text-sm text-ink-muted tabular-nums">· {formatDateShort(activity.eventDate)}</span>

@@ -44,7 +44,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
 
   return (
     <div className="panel px-3 py-2.5 flex flex-wrap items-center gap-3">
-      <span className="h-3 w-3 rounded-full shrink-0 border border-gray-500" style={{ backgroundColor: a.color }} aria-hidden="true" />
+      <span className="h-3 w-3 rounded-full shrink-0 border border-swatch-ring" style={{ backgroundColor: a.color }} aria-hidden="true" />
       <div className="flex-1 min-w-48">
         <div className="flex items-center gap-2">
           <h3 className={`text-sm font-semibold truncate ${isArchived ? 'text-ink-muted' : 'text-ink'}`}>{a.name}</h3>

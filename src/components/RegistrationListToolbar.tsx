@@ -31,7 +31,7 @@ const RegistrationListToolbar: React.FC<RegistrationListToolbarProps> = ({
       <h2 className="inline-flex items-center gap-1.5 min-w-0 title-2" aria-live="polite">
         {filters.activity ? (
           <>
-            <span className="h-2.5 w-2.5 rounded-full shrink-0 border border-gray-500" style={{ backgroundColor: selectedActivity?.color ?? '#9CA3AF' }} aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-full shrink-0 border border-swatch-ring" style={{ backgroundColor: selectedActivity?.color ?? '#9CA3AF' }} aria-hidden="true" />
             <span className="truncate">{selectedActivity?.name ?? 'Activité supprimée'}</span>
           </>
         ) : (

@@ -58,7 +58,7 @@ export const PaymentBreakdownCard: React.FC<PaymentBreakdownCardProps> = ({ toda
       aria-pressed={scope === value}
       onClick={() => setScope(value)}
       className={`min-h-[32px] px-2.5 text-sm rounded-control border ${
-        scope === value ? 'bg-brand-600 border-brand-700 text-white font-semibold' : 'bg-surface border-gray-500 text-ink-soft hover:bg-surface-hover'
+        scope === value ? 'bg-brand-600 border-brand-700 text-white font-semibold' : 'bg-surface border-field-line text-ink-soft hover:bg-surface-hover'
       }`}
     >
       {label}

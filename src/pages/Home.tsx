@@ -139,7 +139,7 @@ const Home: React.FC = () => {
         <div className="flex items-center gap-x-4 gap-y-2 min-w-0 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className="inline-block h-3 w-3 rounded-full shrink-0 border border-gray-500"
+              className="inline-block h-3 w-3 rounded-full shrink-0 border border-swatch-ring"
               style={{ backgroundColor: heading.isNeutralDot ? '#E5E7EB' : currentActivity?.color ?? '#9CA3AF' }}
               aria-hidden="true"
             />

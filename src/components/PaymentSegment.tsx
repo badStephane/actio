@@ -50,7 +50,7 @@ const PaymentSegment: React.FC<PaymentSegmentProps> = ({ value, onChange }) => {
               />
               <span
                 className={`flex items-center gap-1.5 h-control-lg px-2.5 rounded-control border text-sm font-semibold select-none transition-colors duration-fast peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2 ${
-                  isChecked ? meta.selectedClass : 'bg-surface border-gray-500 text-ink hover:bg-surface-hover'
+                  isChecked ? meta.selectedClass : 'bg-surface border-field-line text-ink hover:bg-surface-hover'
                 }`}
               >
                 <PaymentLogo type={meta.type} sizeClass="h-3.5 w-3.5" onTile />
