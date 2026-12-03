@@ -214,7 +214,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <button
                 type="button"
                 onClick={onForgot}
-                className="text-xs text-ink-muted hover:text-gray-800 hover:underline"
+                className="text-xs text-ink-muted hover:text-ink-hover hover:underline"
               >
                 Mot de passe oublié ?
               </button>

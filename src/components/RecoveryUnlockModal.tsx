@@ -196,7 +196,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
               />
             )}
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-line-soft">
-              <button type="button" onClick={onLostCode} className="text-xs text-ink-muted hover:text-gray-800 hover:underline">
+              <button type="button" onClick={onLostCode} className="text-xs text-ink-muted hover:text-ink-hover hover:underline">
                 Code perdu ?
               </button>
               <div className="flex gap-2">
@@ -254,7 +254,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
               type="button"
               onClick={() => setShowPasswords(s => !s)}
               aria-pressed={showPasswords}
-              className="flex items-center gap-1 text-xs text-ink-muted hover:text-gray-800"
+              className="flex items-center gap-1 text-xs text-ink-muted hover:text-ink-hover"
             >
               {showPasswords ? <EyeOff className="h-3 w-3" aria-hidden="true" /> : <Eye className="h-3 w-3" aria-hidden="true" />}
               {showPasswords ? 'Masquer' : 'Afficher'} les mots de passe
