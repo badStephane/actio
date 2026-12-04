@@ -75,6 +75,9 @@
   --color-surface-line-faint: #F3F4F6;
   --color-surface-line-soft: #E5E7EB;
   --color-surface-line-strong: #9CA3AF;
+  /* Dégradé du squelette de chargement. */
+  --color-shimmer-a: #F1F5F9;
+  --color-shimmer-b: #E2E8F0;
   /* Bordure de champ : 4,8:1 sur blanc, exigé par WCAG 1.4.11 (U10). */
   --color-field-line: #6B7280;
   /*
@@ -165,6 +168,87 @@
 
 /* Écrans bas (900×600, portable avec barre des tâches) : espacements compacts (Lot 2, a). */
 @custom-variant short (@media (max-height: 699px));
+
+:root {
+  color-scheme: light;
+}
+
+/*
+  Thème sombre. Appliqué par src/utils/theme.ts (data-theme sur <html>, préférence
+  Système / Clair / Sombre dans les Préférences ; « le terrain est en plein jour »,
+  02-design-ux.md — le clair reste le défaut). Chaque valeur est validée par calcul
+  de contraste dans darkTheme.test.ts : 21 cibles WCAG, du texte principal (>= 12:1)
+  à l'anneau de focus (>= 3:1). Restent volontairement en clair : les fonds brand des
+  boutons, la pastille blanche de PaymentLogo, les remplissages vifs des graphiques
+  (cash/wave/om-fill), les puces de statut en paires autonomes et la table d'Audit.
+*/
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* encres */
+  --color-ink: #F9FAFB;
+  --color-ink-hover: #FFFFFF;
+  --color-ink-soft: #E2E8F0;
+  --color-ink-muted: #ABB8CB;
+  --color-ink-hint: #8B99AF;
+  --color-ink-faint: #64748B;
+
+  /* surfaces et filets */
+  --color-surface: #1F2937;
+  --color-surface-app: #111827;
+  --color-surface-subtle: #1A2332;
+  --color-surface-hover: #273345;
+  --color-surface-muted: #2B3850;
+  --color-surface-pressed: #35435E;
+  --color-surface-line-faint: #273040;
+  --color-surface-line-soft: #2F3B50;
+  --color-surface-line: #3E4D66;
+  --color-surface-line-strong: #64748B;
+  --color-field-line: #8B99AF;
+  --color-fill-neutral: #35435E;
+  --color-swatch-ring: #94A3B8;
+  --color-swatch-selected: #F9FAFB;
+  --color-shimmer-a: #273346;
+  --color-shimmer-b: #33415C;
+
+  /* accent de lecture : s'eclaircit quand les boutons brand ne bougent pas */
+  --color-accent: #6AA5E8;
+  --color-accent-strong: #93C2F2;
+  --color-accent-ink: #C7DEF8;
+  --color-accent-soft: #172A42;
+  --color-accent-muted: #1D3557;
+  --color-accent-line: #3E6FA8;
+  --color-accent-line-strong: #4E82C2;
+
+  /* statuts */
+  --color-danger: #F87171;
+  --color-danger-soft: #2C1519;
+  --color-danger-line: #7F3B3B;
+  --color-warning: #F2C14E;
+  --color-warning-soft: #2B2008;
+  --color-warning-line: #8A6425;
+  --color-success: #5BD6A1;
+  --color-success-soft: #0E2A20;
+  --color-success-line: #1F6B4E;
+
+  /* paiements (texte et puces ; les -fill des graphiques restent vifs) */
+  --color-cash: #43D9A3;
+  --color-cash-ink: #A7F3D0;
+  --color-cash-soft: #0B2E22;
+  --color-wave: #4FC3F7;
+  --color-wave-ink: #BAE6FD;
+  --color-wave-soft: #0A2F47;
+  --color-om: #FB923C;
+  --color-om-ink: #FED7AA;
+  --color-om-soft: #3B1A07;
+
+  /* elevations : plus denses, les ombres claires disparaissant sur fond sombre */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 10px 30px -5px rgb(0 0 0 / 0.6);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.55), 0 8px 10px -6px rgb(0 0 0 / 0.55);
+  --shadow-screen: 0 25px 50px -12px rgb(0 0 0 / 0.7);
+}
 
 /*
   Compatibilité Tailwind 3 (guide officiel de migration) : sans ces règles, les bordures
@@ -354,7 +438,7 @@
 
 @utility skeleton {
   border-radius: var(--radius-tight);
-  background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+  background: linear-gradient(90deg, var(--color-shimmer-a) 0%, var(--color-shimmer-b) 50%, var(--color-shimmer-a) 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }

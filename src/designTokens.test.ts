@@ -23,6 +23,7 @@ const V3_COLORS: Record<string, string> = {
   'accent': '#2563b8', 'accent-strong': '#1e4f94', 'accent-ink': '#192a49',
   'accent-soft': '#eef4fb', 'accent-muted': '#d9e6f6',
   'accent-line': '#6a9dda', 'accent-line-strong': '#4b85cd',
+  'shimmer-a': '#f1f5f9', 'shimmer-b': '#e2e8f0',
   ink: '#111827', 'ink-soft': '#374151', 'ink-muted': '#4b5563',
   surface: '#ffffff', 'surface-app': '#f3f4f6', 'surface-subtle': '#f9fafb', 'surface-line': '#d1d5db',
   cash: '#047857', 'cash-fill': '#059669', 'cash-soft': '#d1fae5', 'cash-ink': '#065f46',
