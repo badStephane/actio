@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { parseMigrations, parseStringConsts, compareMigrations } from './lib/migrations.mjs';
 import { compareSemver, isPrerelease } from './lib/semver.mjs';
 import { checkReleaseVersion } from './check-release-version.mjs';
+import { parseCargoLock, parseNpmLock, checkTauriVersions } from './lib/tauri-versions.mjs';
 
 const block = (version, sql, extra = '') => `
     Migration {
@@ -74,4 +75,51 @@ test('checkReleaseVersion exige un bump commité et une version supérieure', ()
   assert.match(notBumped.join('\n'), /commiter le bump/);
   const notGreater = checkReleaseVersion({ tag: 'v2.0.2', publishedTag: 'v2.0.2', fileVersions: { 'a.json': '2.0.2' } });
   assert.match(notGreater.join('\n'), /pas supérieur/);
+});
+
+// --- Cohérence des versions Tauri (npm <-> Cargo) ---
+
+const cargoLock = (...pairs) => pairs.map(([name, version]) => `[[package]]\nname = "${name}"\nversion = "${version}"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n`).join('\n');
+const npmLock = (...pairs) => JSON.stringify({ packages: Object.fromEntries([['', { name: 'app' }], ...pairs.map(([name, version]) => [`node_modules/${name}`, { version }])]) });
+
+test('parseCargoLock lit nom et version de chaque paquet', () => {
+  const parsed = parseCargoLock(cargoLock(['tauri', '2.12.5'], ['serde', '1.0.0']));
+  assert.equal(parsed.tauri, '2.12.5');
+  assert.equal(parsed.serde, '1.0.0');
+});
+
+test('parseNpmLock ne garde que les paquets @tauri-apps, sans les binaires de plateforme', () => {
+  const parsed = parseNpmLock(npmLock(['@tauri-apps/api', '2.12.5'], ['@tauri-apps/cli-linux-x64-gnu', '2.13.0'], ['react', '19.3.1']));
+  assert.deepEqual(Object.keys(parsed), ['@tauri-apps/api']);
+});
+
+test('checkTauriVersions accepte un mineur identique et ne dit rien sur un correctif identique', () => {
+  const result = checkTauriVersions({
+    npm: { '@tauri-apps/api': '2.12.5', '@tauri-apps/plugin-sql': '2.6.0' },
+    cargo: { tauri: '2.12.5', 'tauri-plugin-sql': '2.6.0', 'tauri-plugin-fs': '2.7.1' },
+  });
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings, []);
+});
+
+test('checkTauriVersions échoue quand le mineur de @tauri-apps/api et du crate tauri divergent', () => {
+  const result = checkTauriVersions({ npm: { '@tauri-apps/api': '2.13.0' }, cargo: { tauri: '2.12.5' } });
+  assert.match(result.errors.join('\n'), /@tauri-apps\/api 2\.13\.0.*tauri 2\.12\.5/);
+});
+
+test('checkTauriVersions échoue sur un greffon divergent et sur un greffon sans crate', () => {
+  const diverged = checkTauriVersions({ npm: { '@tauri-apps/plugin-sql': '2.7.0' }, cargo: { 'tauri-plugin-sql': '2.6.0' } });
+  assert.match(diverged.errors.join('\n'), /plugin-sql/);
+  const missing = checkTauriVersions({ npm: { '@tauri-apps/plugin-dialog': '2.8.4' }, cargo: {} });
+  assert.match(missing.errors.join('\n'), /tauri-plugin-dialog absent/);
+});
+
+test('checkTauriVersions avertit sans échouer sur un écart de correctif seulement', () => {
+  const result = checkTauriVersions({ npm: { '@tauri-apps/api': '2.12.6' }, cargo: { tauri: '2.12.5' } });
+  assert.deepEqual(result.errors, []);
+  assert.match(result.warnings.join('\n'), /correctif/);
+});
+
+test('checkTauriVersions échoue si aucune paire n est trouvée (format de lockfile changé)', () => {
+  assert.match(checkTauriVersions({ npm: {}, cargo: { tauri: '2.12.5' } }).errors.join('\n'), /aucun paquet @tauri-apps/);
 });

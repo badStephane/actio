@@ -67,6 +67,9 @@ jobs:
           PUBLISHED_TAG: ${{ steps.published.outputs.tag }}
         run: node scripts/check-release-version.mjs "$GITHUB_REF_NAME" "$PUBLISHED_TAG"
 
+      - name: Garde-fou de cohérence Tauri (npm <-> Cargo)
+        run: node scripts/check-tauri-versions.mjs
+
       - name: Tests des garde-fous
         run: node --test scripts/release-guards.test.mjs
 

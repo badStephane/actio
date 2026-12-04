@@ -36,6 +36,8 @@ updates:
       # Le CLI Tauri refuse de construire si le mineur de @tauri-apps/api ne suit pas
       # celui du crate Rust `tauri` (Cargo.toml). Dependabot ne voit pas Cargo.toml :
       # monter l'api seule casse le build des tags. Monter les deux ensemble, a la main.
+      # Depuis scripts/check-tauri-versions.mjs, une divergence introduite autrement
+      # (edition manuelle, resolution npm) echoue dans la porte qualite, pas au tag.
       - dependency-name: "@tauri-apps/api"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
     commit-message:
