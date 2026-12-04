@@ -18,7 +18,8 @@ export interface HomeStats {
   recent: Registration[];
 }
 
-const RECENT_COUNT = 5;
+/* 8 : la carte occupe desormais deux colonnes sur grand ecran (composition 2 zones). */
+const RECENT_COUNT = 8;
 
 const sumOf = (rows: readonly Registration[]): number => rows.reduce((acc, r) => acc + r.amount, 0);
 

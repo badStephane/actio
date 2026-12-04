@@ -66,7 +66,7 @@ export const PaymentBreakdownCard: React.FC<PaymentBreakdownCardProps> = ({ toda
   );
 
   return (
-    <section className="panel p-4 lg:col-span-1" aria-labelledby="payment-card-title">
+    <section className="panel p-4" aria-labelledby="payment-card-title">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 id="payment-card-title" className={CARD_TITLE}>Modes de paiement</h2>
         <div className="flex gap-1" role="group" aria-label="Période">
@@ -122,7 +122,7 @@ export const PaymentBreakdownCard: React.FC<PaymentBreakdownCardProps> = ({ toda
 
 /** Cinq dernières inscriptions de l'activité affichée (accueil). */
 export const RecentRegistrationsCard: React.FC<{ recent: Registration[]; listHref: string }> = ({ recent, listHref }) => (
-  <section className="panel p-4 lg:col-span-1">
+  <section className="panel p-4 lg:col-span-2">
     <div className="flex items-center justify-between mb-3">
       <h2 className={`${CARD_TITLE} flex items-center gap-1.5`}>
         <Clock className="h-4 w-4 text-ink-muted" aria-hidden="true" />
@@ -172,7 +172,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({ icon, iconClass, label, value,
 
 /** Détails de l'activité affichée (accueil). Plus de « Temps restant » ni de code couleur (U11, U12). */
 export const ActivityDetailsCard: React.FC<{ activity: Activity | null }> = ({ activity }) => (
-  <section className="panel p-4 lg:col-span-1">
+  <section className="panel p-4">
     <h2 className={`${CARD_TITLE} mb-3 flex items-center gap-1.5`}>
       <CalendarDays className="h-4 w-4 text-ink-muted" aria-hidden="true" />
       Détails de l'activité

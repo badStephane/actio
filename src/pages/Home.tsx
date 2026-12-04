@@ -41,9 +41,11 @@ const HomeSkeleton: React.FC = () => (
       ))}
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-      <div className="panel p-4 skeleton h-48" />
-      <div className="panel p-4 skeleton h-48" />
-      <div className="panel p-4 skeleton h-48" />
+      <div className="space-y-3">
+        <div className="panel p-4 skeleton h-48" />
+        <div className="panel p-4 skeleton h-48" />
+      </div>
+      <div className="panel p-4 skeleton h-48 lg:col-span-2" />
     </div>
     <span className="sr-only">Chargement du tableau de bord...</span>
   </div>
@@ -229,8 +231,12 @@ const Home: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
-          <PaymentBreakdownCard today={stats.todayBreakdown} all={stats.breakdown} addHref={addHref} />
-          <ActivityDetailsCard activity={currentActivity} />
+          {/* Composition 2 zones : les deux cartes d'information empilées à gauche,
+              les dernières saisies — le contenu vivant — sur les deux colonnes de droite. */}
+          <div className="space-y-3">
+            <PaymentBreakdownCard today={stats.todayBreakdown} all={stats.breakdown} addHref={addHref} />
+            <ActivityDetailsCard activity={currentActivity} />
+          </div>
           <RecentRegistrationsCard recent={stats.recent} listHref={listHref} />
         </div>
       )}
