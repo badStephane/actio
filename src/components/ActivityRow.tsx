@@ -120,15 +120,15 @@ export default ActivityRow;
 /** Chargement des activités (U28) : 4 lignes en skeleton plutôt qu'un spinner. */
 export const ActivityListSkeleton: React.FC = () => (
   <div className="page space-y-2" aria-busy="true">
-    <div className="flex justify-end mb-4"><div className="skeleton h-8 w-40 rounded-sm" /></div>
+    <div className="flex justify-end mb-4"><div className="skeleton h-8 w-40" /></div>
     {Array.from({ length: 4 }).map((_, i) => (
       <div key={i} className="panel px-3 py-3 flex items-center gap-3">
         <div className="skeleton h-3 w-3 rounded-full" />
         <div className="flex-1 space-y-1.5">
-          <div className="skeleton h-3.5 w-48 rounded-sm" />
-          <div className="skeleton h-3 w-32 rounded-sm" />
+          <div className="skeleton h-3.5 w-48" />
+          <div className="skeleton h-3 w-32" />
         </div>
-        <div className="skeleton h-8 w-28 rounded-sm" />
+        <div className="skeleton h-8 w-28" />
       </div>
     ))}
     <span className="sr-only">Chargement des activités...</span>

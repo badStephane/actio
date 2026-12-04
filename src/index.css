@@ -104,6 +104,13 @@
   --color-success-soft: #ECFDF5;
   --color-success-line: #6EE7B7;
 
+  /*
+    Échelle des rayons : tight (4) < control (6) < card (8). Un rayon ne change pas en
+    thème sombre — le but est le vocabulaire, pas la theming. `tight` couvre les petits
+    éléments : étiquettes, alertes, touches, squelettes, conteneurs serrés.
+    À arbitrer un jour : les champs (tight, 4 px) côtoient les boutons (control, 6 px).
+  */
+  --radius-tight: 4px;
   --radius-control: 6px;
   --radius-card: 8px;
 
@@ -262,7 +269,7 @@
 
   /* U10 : bordure field-line (4,8:1, WCAG 1.4.11) ; focus 2 px sans décalage. */
   .input-field {
-    @apply w-full px-2.5 py-1.5 text-sm border border-field-line rounded-sm bg-surface placeholder-ink-hint
+    @apply w-full px-2.5 py-1.5 text-sm border border-field-line rounded-tight bg-surface placeholder-ink-hint
            focus:ring-2 focus:ring-brand-600 focus:ring-offset-0 focus:border-brand-600 transition-colors;
   }
   .input-field.has-error {
@@ -274,7 +281,7 @@
   }
 
   .kbd {
-    @apply inline-flex items-center px-1 rounded-sm border text-xs font-normal leading-4;
+    @apply inline-flex items-center px-1 rounded-tight border text-xs font-normal leading-4;
   }
 
   /*
@@ -333,6 +340,7 @@
 }
 
 @utility skeleton {
+  border-radius: var(--radius-tight);
   background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;

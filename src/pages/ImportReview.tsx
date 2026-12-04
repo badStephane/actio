@@ -123,7 +123,7 @@ const ImportReview: React.FC = () => {
   if (loadState === 'loading') {
     return (
       <div className="page space-y-2" aria-busy="true">
-        {Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-10 rounded-sm" />)}
+        {Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-10" />)}
         <span className="sr-only">Recherche des inscriptions à vérifier...</span>
       </div>
     );
