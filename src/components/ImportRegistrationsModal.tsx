@@ -162,7 +162,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
               </div>
 
               {error && (
-                <div role="alert" className="flex items-start gap-2 px-3 py-2 bg-red-50 border border-red-200 rounded-sm text-xs text-red-700">
+                <div role="alert" className="flex items-start gap-2 px-3 py-2 bg-red-50 border border-red-200 rounded-tight text-xs text-red-700">
                   <CircleExclamationPoint className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
@@ -170,7 +170,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
 
               <button
                 onClick={handlePickClick}
-                className="w-full border-2 border-dashed border-surface-line hover:border-brand-400 hover:bg-brand-50/30 rounded-sm p-6 text-center transition-colors"
+                className="w-full border-2 border-dashed border-surface-line hover:border-brand-400 hover:bg-brand-50/30 rounded-tight p-6 text-center transition-colors"
               >
                 <FileSpreadsheet className="h-8 w-8 text-ink-muted mx-auto mb-2" aria-hidden="true" />
                 <p className="text-sm font-medium text-ink-soft">Sélectionner un fichier</p>

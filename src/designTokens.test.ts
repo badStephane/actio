@@ -90,6 +90,8 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(CSS).toContain('--shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);');
     expect(CSS).toContain('--shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);');
     expect(CSS).toContain('--shadow-screen: 0 25px 50px -12px rgb(0 0 0 / 0.25);');
+    // Échelle des rayons : tight (4) < control (6) < card (8).
+    expect(CSS).toContain('--radius-tight: 4px;');
     expect(CSS).not.toContain('color: var(--color-ink-faint);');
     expect(CSS).toMatch(/button:not\(:disabled\),\s*\[role='button'\]:not\(:disabled\) \{\s*cursor: pointer;/);
   });

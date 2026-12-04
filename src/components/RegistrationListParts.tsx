@@ -10,21 +10,21 @@ export const RegistrationListSkeleton: React.FC = () => (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={i} className="panel px-3 py-2">
-          <div className="skeleton h-2.5 w-16 rounded-sm mb-1.5" />
-          <div className="skeleton h-4 w-20 rounded-sm" />
+          <div className="skeleton h-2.5 w-16 mb-1.5" />
+          <div className="skeleton h-4 w-20" />
         </div>
       ))}
     </div>
     <div className="toolbar border rounded-card">
-      <div className="skeleton h-7 w-48 rounded-sm" />
-      <div className="skeleton h-7 w-36 rounded-sm" />
-      <div className="skeleton h-7 w-32 rounded-sm" />
-      <div className="skeleton h-7 w-20 rounded-sm ml-2" />
-      <div className="skeleton h-7 w-28 rounded-sm" />
+      <div className="skeleton h-7 w-48" />
+      <div className="skeleton h-7 w-36" />
+      <div className="skeleton h-7 w-32" />
+      <div className="skeleton h-7 w-20 ml-2" />
+      <div className="skeleton h-7 w-28" />
     </div>
     <div className="panel flex-1 overflow-hidden p-3 space-y-2">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="skeleton h-8 rounded-sm" />
+        <div key={i} className="skeleton h-8" />
       ))}
     </div>
     <span className="sr-only">Chargement des inscriptions...</span>
