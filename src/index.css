@@ -131,6 +131,14 @@
   --radius-card: 8px;
 
   /*
+    Seuil des deux zones de la Nouvelle inscription, en largeur de CONTENEUR et non de fenetre :
+    480 px de formulaire utilisable + 24 de gouttiere + 336 de panneau = 840, arrondi a 848.
+    La sidebar (208 px, dans le flux a partir de lg) rend tout palier `xl:` faux : a 1280 px de
+    fenetre il ne reste que 1024 px de contenu, et a 900 px il en reste 852.
+  */
+  --container-guichet: 53rem;
+
+  /*
     Échelle d'élévation, de la carte posée à l'écran bloquant. Chaque rôle est gelé à la
     valeur Tailwind qu'il portait en brut, pour un rattachement sans changement visuel :
     card < float (lg) < modal (xl) < screen (2xl) ; pop, plus dense, sert les surgissements
