@@ -274,7 +274,7 @@ const RecoveryUnlockModal: React.FC<RecoveryUnlockModalProps> = ({ open, onClose
 
         {step === 'new-code' && (
           <div className="p-4 space-y-3">
-            <p className="text-xs text-emerald-800 font-medium">Nouveau mot de passe enregistré.</p>
+            <p className="text-xs text-success font-medium">Nouveau mot de passe enregistré.</p>
             {busy && <p className="text-xs text-ink-muted" aria-live="polite">Création du nouveau code...</p>}
             {newCode && (
               <RecoveryCodeDisplay code={newCode} acknowledged={acknowledged} onAcknowledgedChange={setAcknowledged} />
