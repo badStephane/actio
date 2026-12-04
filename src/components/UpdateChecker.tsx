@@ -99,7 +99,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
           <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
             <div className="flex items-center gap-2 min-w-0" aria-live="polite">
               {isError ? (
-                <CircleExclamationPoint className="h-4 w-4 text-red-600 shrink-0" aria-hidden="true" />
+                <CircleExclamationPoint className="h-4 w-4 text-danger shrink-0" aria-hidden="true" />
               ) : (
                 <CircleArrowDown className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
               )}
@@ -169,7 +169,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
 
             {isError && (
               <>
-                <p role="alert" className="text-xs text-red-700 mb-3">{installError}</p>
+                <p role="alert" className="text-xs text-danger mb-3">{installError}</p>
                 <div className="flex justify-end">
                   <button onClick={() => setDismissed(true)} className="btn btn-default">
                     Fermer

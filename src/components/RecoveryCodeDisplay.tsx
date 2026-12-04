@@ -47,7 +47,7 @@ const RecoveryCodeDisplay: React.FC<RecoveryCodeDisplayProps> = ({
         </output>
         <button type="button" onClick={handleCopy} className="btn btn-default">
           {copyState === 'copied' ? (
-            <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
           ) : (
             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
           )}
@@ -58,7 +58,7 @@ const RecoveryCodeDisplay: React.FC<RecoveryCodeDisplayProps> = ({
         {copyState === 'copied' ? 'Code copié dans le presse-papiers.' : ''}
       </p>
       {copyState === 'failed' && (
-        <p role="alert" className="text-xs text-red-700">
+        <p role="alert" className="text-xs text-danger">
           Copie impossible : recopiez le code à la main.
         </p>
       )}

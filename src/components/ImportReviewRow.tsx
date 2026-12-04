@@ -79,7 +79,7 @@ const ImportReviewRow: React.FC<ImportReviewRowProps> = ({
           </button>
         </div>
         {status === 'error' && errorText && (
-          <p role="alert" className="mt-1 text-xs text-red-700 text-right">{errorText}</p>
+          <p role="alert" className="mt-1 text-xs text-danger text-right">{errorText}</p>
         )}
       </td>
     </tr>

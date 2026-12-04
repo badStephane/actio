@@ -248,7 +248,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
           <>
             {renderHeader('Terminé')}
             <div className="p-8 text-center" role="status">
-              <CircleCheckBig className="h-12 w-12 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
+              <CircleCheckBig className="h-12 w-12 text-success mx-auto mb-3" aria-hidden="true" />
               <p className="text-base font-semibold text-ink">
                 {importedCount} inscription{importedCount > 1 ? 's' : ''} importée{importedCount > 1 ? 's' : ''}
               </p>
