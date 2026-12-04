@@ -101,7 +101,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
               {isError ? (
                 <CircleExclamationPoint className="h-4 w-4 text-red-600 shrink-0" aria-hidden="true" />
               ) : (
-                <CircleArrowDown className="h-4 w-4 text-brand-600 shrink-0" aria-hidden="true" />
+                <CircleArrowDown className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
               )}
               <h3 className="title-3 truncate">
                 {installPhase === 'none' && `Mise à jour ${update?.version ?? ''} disponible`}
@@ -130,7 +130,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
                 </p>
                 {update.body && (
                   <details className="mb-3">
-                    <summary className="text-xs text-brand-700 cursor-pointer hover:underline">
+                    <summary className="text-xs text-accent-strong cursor-pointer hover:underline">
                       Voir les notes de version
                     </summary>
                     <pre className="text-xs text-ink-muted mt-2 whitespace-pre-wrap max-h-32 overflow-auto">

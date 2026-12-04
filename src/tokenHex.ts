@@ -8,7 +8,7 @@
  */
 export const TOKEN_HEX = {
   'ink-soft': '#374151',
-  'brand-600': '#2563B8',
+  'accent': '#2563B8',
   'surface-line-soft': '#E5E7EB',
   'cash-fill': '#059669',
   'wave-fill': '#0284C7',

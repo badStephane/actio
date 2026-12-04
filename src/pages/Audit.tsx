@@ -28,7 +28,7 @@ const EVENT_ORDER = Object.keys(EVENT_LABEL) as EventType[];
 
 const EVENT_BADGE: Record<EventType, string> = {
   created: 'bg-emerald-100 text-emerald-700',
-  updated: 'bg-brand-100 text-brand-700',
+  updated: 'bg-accent-muted text-accent-strong',
   deleted: 'bg-red-100 text-red-700',
   archived: 'bg-amber-100 text-amber-800',
   unarchived: 'bg-purple-100 text-purple-700',
@@ -213,7 +213,7 @@ const Audit: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-surface-line-faint">
               {filtered.map(e => (
-                <tr key={e.id} className="hover:bg-brand-50/50 transition-colors duration-75">
+                <tr key={e.id} className="hover:bg-accent-soft/50 transition-colors duration-75">
                   <td className="px-3 py-2 text-ink-soft tabular-nums whitespace-nowrap">
                     {formatDateTime(e.createdAt)}
                   </td>

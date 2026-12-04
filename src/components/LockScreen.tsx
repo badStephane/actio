@@ -106,11 +106,11 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
         <div className="px-5 pt-5 pb-3 text-center border-b border-surface-line-soft">
           {/* D24 : logo couleur sur fond clair */}
           <img src={actioLogo} alt="Actio" className="h-9 w-auto mx-auto mb-4" />
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-50 mb-2">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-accent-soft mb-2">
             {isSetup ? (
-              <ShieldCheck className="h-6 w-6 text-brand-600" aria-hidden="true" />
+              <ShieldCheck className="h-6 w-6 text-accent" aria-hidden="true" />
             ) : (
-              <Lock className="h-6 w-6 text-brand-600" aria-hidden="true" />
+              <Lock className="h-6 w-6 text-accent" aria-hidden="true" />
             )}
           </div>
           <h1 id="lock-title" className="title-1">

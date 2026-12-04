@@ -75,7 +75,7 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
           const activity = activitiesById[r.activityId];
           const fullName = `${r.lastName} ${r.firstName}`;
           return (
-            <tr key={r.id} className="hover:bg-brand-50 transition-colors duration-fast">
+            <tr key={r.id} className="hover:bg-accent-soft transition-colors duration-fast">
               <td className="px-3 py-2">
                 <div className="font-semibold text-ink">{fullName}</div>
                 <div className="text-ink-muted tabular-nums">{r.phone}</div>
@@ -108,7 +108,7 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
                     to={`/edit/${r.id}`}
                     aria-label={`Modifier l'inscription de ${fullName}`}
                     title="Modifier"
-                    className="btn-icon text-brand-700 hover:bg-brand-50"
+                    className="btn-icon text-accent-strong hover:bg-accent-soft"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </Link>

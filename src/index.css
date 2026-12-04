@@ -26,6 +26,19 @@
   --color-brand-700: #1E4F94;
   --color-brand-900: #192A49;
 
+  /*
+    Accent de lecture : liens, anneaux de focus, survols doux. Mêmes valeurs que brand
+    en clair, mais destin séparé — en sombre l'accent s'éclaircit pour rester lisible,
+    quand les boutons brand (fonds) ne bougent pas.
+  */
+  --color-accent: #2563B8;            /* = brand-600 */
+  --color-accent-strong: #1E4F94;     /* = brand-700 */
+  --color-accent-ink: #192A49;        /* = brand-900 */
+  --color-accent-soft: #EEF4FB;       /* = brand-50  */
+  --color-accent-muted: #D9E6F6;      /* = brand-100 */
+  --color-accent-line: #6A9DDA;       /* = brand-400 */
+  --color-accent-line-strong: #4B85CD;/* = brand-500 */
+
   --color-ink: #111827;
   --color-ink-soft: #374151;
   --color-ink-muted: #4B5563;
@@ -193,9 +206,9 @@
     @apply text-sm antialiased;
   }
 
-  /* U23 : anneau de focus 2 px brand-600 (>= 5,3:1 sur fonds clairs), visible en plein jour. */
+  /* U23 : anneau de focus 2 px accent (= brand-600 en clair, >= 5,3:1), visible en plein jour. */
   *:focus-visible {
-    @apply outline-hidden ring-2 ring-brand-600 ring-offset-2 ring-offset-surface;
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-surface;
   }
   /* Sur fond sombre (sidebar) : anneau blanc. */
   .on-dark :focus-visible {
@@ -270,7 +283,7 @@
   /* U10 : bordure field-line (4,8:1, WCAG 1.4.11) ; focus 2 px sans décalage. */
   .input-field {
     @apply w-full px-2.5 py-1.5 text-sm border border-field-line rounded-tight bg-surface placeholder-ink-hint
-           focus:ring-2 focus:ring-brand-600 focus:ring-offset-0 focus:border-brand-600 transition-colors;
+           focus:ring-2 focus:ring-accent focus:ring-offset-0 focus:border-accent transition-colors;
   }
   .input-field.has-error {
     @apply border-danger focus:ring-danger focus:border-danger;

@@ -88,7 +88,7 @@ const ActivityRow: React.FC<ActivityRowProps> = ({
           </>
         )}
         {!isArchived && (
-          <IconAction label={`Importer une liste d'inscriptions dans ${a.name}`} tooltip="Importer une liste" className="text-brand-700 hover:bg-brand-50" onClick={() => onImport(a)}>
+          <IconAction label={`Importer une liste d'inscriptions dans ${a.name}`} tooltip="Importer une liste" className="text-accent-strong hover:bg-accent-soft" onClick={() => onImport(a)}>
             <FileUp className="h-4 w-4" aria-hidden="true" />
           </IconAction>
         )}

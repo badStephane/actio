@@ -27,7 +27,7 @@ interface StatsChartsProps {
 }
 
 const INK_SOFT = TOKEN_HEX['ink-soft'];
-const BRAND_600 = TOKEN_HEX['brand-600'];
+const BRAND_600 = TOKEN_HEX['accent'];
 const GRID = TOKEN_HEX['surface-line-soft'];
 const AXIS_TICK = { fontSize: 12, fill: INK_SOFT };
 const CARD_TITLE = 'title-3 mb-3';

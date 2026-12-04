@@ -83,7 +83,7 @@ export const DateField: React.FC<DateFieldProps> = ({ value, today, isOpen, isEd
         <button
           type="button"
           onClick={onOpen}
-          className="inline-flex items-center min-h-[24px] px-0.5 font-semibold text-brand-700 underline hover:text-brand-900 rounded-control"
+          className="inline-flex items-center min-h-[24px] px-0.5 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
         >
           Changer la date
         </button>
@@ -141,7 +141,7 @@ export const SavedBanner: React.FC<SavedBannerProps> = ({ saved }) => (
         {saved.id && (
           <Link
             to={`/edit/${encodeURIComponent(saved.id)}?retour=saisie`}
-            className="ml-auto inline-flex items-center min-h-[24px] px-1 font-semibold text-brand-700 underline hover:text-brand-900 rounded-control"
+            className="ml-auto inline-flex items-center min-h-[24px] px-1 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
           >
             Modifier{' '}<span className="sr-only">l'inscription de {displayName(saved)}</span>
           </Link>
