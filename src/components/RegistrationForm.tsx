@@ -304,82 +304,86 @@ const RegistrationForm: React.FC = () => {
 
   return (
     <div className="page short:py-3">
-      <div className="flex flex-col xl:flex-row xl:items-start gap-6">
-        <form onSubmit={handleSubmit} className="panel rounded-card shadow-card w-full max-w-180" noValidate>
-          <ActivityBar
-            value={formData.activityId}
-            activities={selectableActivities}
-            isLoading={activitiesState === 'loading'}
-            hasLoadError={activitiesState === 'error'}
-            error={errors.activityId}
-            onChange={handleActivityChange}
-            onRetry={() => void loadActivities()}
-          />
-
-          <SavedBanner saved={isEditMode ? null : lastSaved} />
-
-          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 short:py-3 short:gap-3">
-            <IdentityFields
-              form={formData}
-              errors={errors}
-              isEditMode={isEditMode}
-              contactNote={contactNote}
-              onContactFieldChange={handleContactFieldChange}
-              onAddressChange={(value) => setFieldValue('address', value)}
-              onContactSelect={fillFromContact}
+      {/* Le conteneur n'enveloppe que la ligne a deux zones : Toast et ConfirmModal sont en
+          position fixed, et un container-type en ferait leur bloc englobant. */}
+      <div className="@container">
+        <div className="flex flex-col @guichet:flex-row @guichet:items-start gap-6">
+          <form onSubmit={handleSubmit} className="panel rounded-card shadow-card w-full max-w-180" noValidate>
+            <ActivityBar
+              value={formData.activityId}
+              activities={selectableActivities}
+              isLoading={activitiesState === 'loading'}
+              hasLoadError={activitiesState === 'error'}
+              error={errors.activityId}
+              onChange={handleActivityChange}
+              onRetry={() => void loadActivities()}
             />
 
-            <div className="sm:col-span-2 flex flex-wrap items-start gap-4">
-              <PaymentSegment
-                value={formData.paymentType}
-                onChange={(type) => setFormData(prev => ({ ...prev, paymentType: type }))}
-              />
-              <AmountField
-                value={formData.amount}
+            <SavedBanner saved={isEditMode ? null : lastSaved} />
+
+            <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 short:py-3 short:gap-3">
+              <IdentityFields
+                form={formData}
                 errors={errors}
-                onChange={(value) => setFieldValue('amount', value)}
-                onBlur={() => setFormData(prev => ({ ...prev, amount: formatAmountInput(prev.amount) }))}
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <DateField
-                value={formData.registrationDate}
-                today={today}
-                isOpen={isDateOpen}
                 isEditMode={isEditMode}
-                error={errors.registrationDate}
-                onOpen={() => setIsDateOpen(true)}
-                onChange={(value) => setFieldValue('registrationDate', value)}
+                contactNote={contactNote}
+                onContactFieldChange={handleContactFieldChange}
+                onAddressChange={(value) => setFieldValue('address', value)}
+                onContactSelect={fillFromContact}
               />
-            </div>
-          </div>
 
-          {submitError && (
-            <div role="alert" className="mx-4 mb-4 flex items-start gap-2 px-3 py-2 rounded-control border border-danger-line bg-danger-soft text-sm text-danger">
-              <CircleExclamationPoint className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{submitError}</span>
+              <div className="sm:col-span-2 flex flex-wrap items-start gap-4">
+                <PaymentSegment
+                  value={formData.paymentType}
+                  onChange={(type) => setFormData(prev => ({ ...prev, paymentType: type }))}
+                />
+                <AmountField
+                  value={formData.amount}
+                  errors={errors}
+                  onChange={(value) => setFieldValue('amount', value)}
+                  onBlur={() => setFormData(prev => ({ ...prev, amount: formatAmountInput(prev.amount) }))}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <DateField
+                  value={formData.registrationDate}
+                  today={today}
+                  isOpen={isDateOpen}
+                  isEditMode={isEditMode}
+                  error={errors.registrationDate}
+                  onOpen={() => setIsDateOpen(true)}
+                  onChange={(value) => setFieldValue('registrationDate', value)}
+                />
+              </div>
             </div>
+
+            {submitError && (
+              <div role="alert" className="mx-4 mb-4 flex items-start gap-2 px-3 py-2 rounded-control border border-danger-line bg-danger-soft text-sm text-danger">
+                <CircleExclamationPoint className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
+            <FormActions
+              isEditMode={isEditMode}
+              isSubmitting={isSubmitting}
+              isSubmitDisabled={isSubmitDisabled}
+              listHref={listHrefOf(formData.activityId)}
+              onClear={handleClearEntry}
+              onCancel={() => navigate(returnPath)}
+            />
+          </form>
+
+          {!isEditMode && (
+            <SessionPanel
+              entries={entriesForActivity(entries, formData.activityId)}
+              activityName={currentActivity?.name}
+              listHref={listHrefOf(formData.activityId)}
+              listLabel={currentActivity ? `Voir la liste de ${currentActivity.name}` : 'Voir la liste'}
+            />
           )}
-
-          <FormActions
-            isEditMode={isEditMode}
-            isSubmitting={isSubmitting}
-            isSubmitDisabled={isSubmitDisabled}
-            listHref={listHrefOf(formData.activityId)}
-            onClear={handleClearEntry}
-            onCancel={() => navigate(returnPath)}
-          />
-        </form>
-
-        {!isEditMode && (
-          <SessionPanel
-            entries={entriesForActivity(entries, formData.activityId)}
-            activityName={currentActivity?.name}
-            listHref={listHrefOf(formData.activityId)}
-            listLabel={currentActivity ? `Voir la liste de ${currentActivity.name}` : 'Voir la liste'}
-          />
-        )}
+        </div>
       </div>
 
       <ConfirmModal
