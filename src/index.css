@@ -293,9 +293,14 @@
     @apply bg-surface border border-surface-line-soft rounded-card shadow-card;
   }
 
-  /* 3.2 : conteneur unique de toutes les pages ; le contenu commence à 232 px (sidebar 208 + 24). */
+  /*
+    3.2 : conteneur unique de toutes les pages ; le contenu commence à 232 px (sidebar 208 + 24).
+    Largeur échelonnée : 1152 px, puis 1280 (xl) et 1536 (2xl) — l'audit relevait un tiers
+    de l'écran inutilisé sur moniteur de bureau. Les lignes ne dépassent jamais 1536 px,
+    même sur ultrawide. La barre de titre d'App.tsx porte les mêmes paliers.
+  */
   .page {
-    @apply w-full max-w-6xl px-6 py-5;
+    @apply w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem] px-6 py-5;
   }
 
   .toolbar {
