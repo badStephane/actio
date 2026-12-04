@@ -168,7 +168,7 @@ const ContactAutocomplete: React.FC<ContactAutocompleteProps> = ({
                 }}
                 onMouseEnter={() => setHighlight(idx)}
                 className={`px-3 py-2 text-sm cursor-pointer ${
-                  active ? 'bg-brand-50' : 'hover:bg-surface-hover'
+                  active ? 'bg-accent-soft' : 'hover:bg-surface-hover'
                 }`}
               >
                 <div className="flex items-center gap-1.5">

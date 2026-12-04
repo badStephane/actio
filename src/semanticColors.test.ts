@@ -34,6 +34,16 @@ const BANNED: Record<string, string> = {
   'border-gray-100': 'border-surface-line-faint',
   'divide-gray-100': 'divide-surface-line-faint',
   'border-gray-900': 'border-swatch-selected',
+  'text-brand-600': 'text-accent',
+  'text-brand-700': 'text-accent-strong',
+  'bg-brand-50': 'bg-accent-soft',
+  'bg-brand-100': 'bg-accent-muted',
+  'border-brand-100': 'border-accent-muted',
+  'border-brand-400': 'border-accent-line',
+  'border-brand-500': 'border-accent-line-strong',
+  'border-l-brand-400': 'border-l-accent-line',
+  'border-l-brand-500': 'border-l-accent-line-strong',
+  'ring-brand-600': 'ring-accent',
   'text-gray-500': 'text-ink-muted',
 };
 

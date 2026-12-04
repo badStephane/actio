@@ -83,7 +83,7 @@ export const DateField: React.FC<DateFieldProps> = ({ value, today, isOpen, isEd
         <button
           type="button"
           onClick={onOpen}
-          className="inline-flex items-center min-h-[24px] px-0.5 font-semibold text-brand-700 underline hover:text-brand-900 rounded-control"
+          className="inline-flex items-center min-h-[24px] px-0.5 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
         >
           Changer la date
         </button>
@@ -141,7 +141,7 @@ export const SavedBanner: React.FC<SavedBannerProps> = ({ saved }) => (
         {saved.id && (
           <Link
             to={`/edit/${encodeURIComponent(saved.id)}?retour=saisie`}
-            className="ml-auto inline-flex items-center min-h-[24px] px-1 font-semibold text-brand-700 underline hover:text-brand-900 rounded-control"
+            className="ml-auto inline-flex items-center min-h-[24px] px-1 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
           >
             Modifier{' '}<span className="sr-only">l'inscription de {displayName(saved)}</span>
           </Link>
@@ -154,14 +154,14 @@ export const SavedBanner: React.FC<SavedBannerProps> = ({ saved }) => (
 export const RegistrationFormSkeleton: React.FC = () => (
   <div className="px-6 py-5 max-w-180" aria-busy="true">
     <div className="panel p-4 space-y-4">
-      <div className="skeleton h-10 w-72 rounded-sm" />
+      <div className="skeleton h-10 w-72" />
       <div className="grid grid-cols-2 gap-4">
-        <div className="skeleton h-11 rounded-sm" />
-        <div className="skeleton h-11 rounded-sm" />
-        <div className="skeleton h-11 rounded-sm" />
-        <div className="skeleton h-11 rounded-sm" />
+        <div className="skeleton h-11" />
+        <div className="skeleton h-11" />
+        <div className="skeleton h-11" />
+        <div className="skeleton h-11" />
       </div>
-      <div className="skeleton h-11 w-2/3 rounded-sm" />
+      <div className="skeleton h-11 w-2/3" />
     </div>
     <span className="sr-only">Chargement de l'inscription...</span>
   </div>

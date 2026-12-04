@@ -30,7 +30,7 @@ import { NEW_REGISTRATION_SHORTCUT_LABEL } from './components/shortcuts';
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-2 pl-2.5 pr-2 py-2.5 min-h-[44px] rounded-control text-sm text-left transition-colors duration-fast border-l-[3px] ${
     isActive
-      ? 'bg-white/10 text-white font-semibold border-brand-400'
+      ? 'bg-white/10 text-white font-semibold border-accent-line'
       : 'text-slate-300 hover:bg-white/5 hover:text-white border-transparent'
   }`;
 

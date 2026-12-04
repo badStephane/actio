@@ -94,14 +94,14 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
       {isBannerVisible && (
         <section
           aria-label="Mise à jour de l'application"
-          className="fixed bottom-4 right-4 z-40 panel shadow-lg max-w-sm w-full mx-4"
+          className="fixed bottom-4 right-4 z-40 panel shadow-float max-w-sm w-full mx-4"
         >
           <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
             <div className="flex items-center gap-2 min-w-0" aria-live="polite">
               {isError ? (
                 <CircleExclamationPoint className="h-4 w-4 text-red-600 shrink-0" aria-hidden="true" />
               ) : (
-                <CircleArrowDown className="h-4 w-4 text-brand-600 shrink-0" aria-hidden="true" />
+                <CircleArrowDown className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
               )}
               <h3 className="title-3 truncate">
                 {installPhase === 'none' && `Mise à jour ${update?.version ?? ''} disponible`}
@@ -130,7 +130,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
                 </p>
                 {update.body && (
                   <details className="mb-3">
-                    <summary className="text-xs text-brand-700 cursor-pointer hover:underline">
+                    <summary className="text-xs text-accent-strong cursor-pointer hover:underline">
                       Voir les notes de version
                     </summary>
                     <pre className="text-xs text-ink-muted mt-2 whitespace-pre-wrap max-h-32 overflow-auto">
@@ -152,7 +152,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ children }) => {
 
             {installPhase === 'downloading' && (
               <>
-                <div className="h-2 bg-fill-neutral rounded-sm overflow-hidden mb-2" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-2 bg-fill-neutral rounded-tight overflow-hidden mb-2" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
                   <div className="h-full bg-brand-600 transition-all duration-150" style={{ width: `${percent}%` }} />
                 </div>
                 <p className="text-xs text-ink-muted tabular-nums">

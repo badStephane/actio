@@ -28,7 +28,7 @@ const EVENT_ORDER = Object.keys(EVENT_LABEL) as EventType[];
 
 const EVENT_BADGE: Record<EventType, string> = {
   created: 'bg-emerald-100 text-emerald-700',
-  updated: 'bg-brand-100 text-brand-700',
+  updated: 'bg-accent-muted text-accent-strong',
   deleted: 'bg-red-100 text-red-700',
   archived: 'bg-amber-100 text-amber-800',
   unarchived: 'bg-purple-100 text-purple-700',
@@ -113,14 +113,14 @@ const Audit: React.FC = () => {
     return (
       <div className="page h-full flex flex-col" aria-busy="true">
         <div className="toolbar border rounded-card">
-          <div className="skeleton h-7 w-40 rounded-sm" />
-          <div className="skeleton h-7 w-32 rounded-sm" />
-          <div className="skeleton h-7 w-48 rounded-sm" />
+          <div className="skeleton h-7 w-40" />
+          <div className="skeleton h-7 w-32" />
+          <div className="skeleton h-7 w-48" />
         </div>
         <div className="flex-1 overflow-hidden">
           <div className="space-y-2 p-3">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="skeleton h-10 rounded-sm" />
+              <div key={i} className="skeleton h-10" />
             ))}
           </div>
         </div>
@@ -213,12 +213,12 @@ const Audit: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-surface-line-faint">
               {filtered.map(e => (
-                <tr key={e.id} className="hover:bg-brand-50/50 transition-colors duration-75">
+                <tr key={e.id} className="hover:bg-accent-soft/50 transition-colors duration-75">
                   <td className="px-3 py-2 text-ink-soft tabular-nums whitespace-nowrap">
                     {formatDateTime(e.createdAt)}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-sm text-xs font-semibold ${EVENT_BADGE[e.eventType] ?? 'bg-surface-muted text-ink-soft'}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-tight text-xs font-semibold ${EVENT_BADGE[e.eventType] ?? 'bg-surface-muted text-ink-soft'}`}>
                       {EVENT_LABEL[e.eventType] ?? e.eventType}
                     </span>
                   </td>

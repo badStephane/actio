@@ -118,12 +118,12 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
       aria-labelledby="activity-form-title"
     >
       <div
-        className="panel shadow-xl max-w-md w-full mx-4 overflow-hidden"
+        className="panel shadow-modal max-w-md w-full mx-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-brand-600" />
+            <CalendarDays className="h-4 w-4 text-accent" />
             <h3 id="activity-form-title" className="title-3">
               {isEdit ? "Modifier l'activité" : 'Nouvelle activité'}
             </h3>
@@ -215,7 +215,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 px-2 py-1.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-700">
+              <div className="flex items-start gap-2 px-2 py-1.5 bg-red-50 border border-red-200 rounded-tight text-xs text-red-700">
                 <CircleExclamationPoint className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>

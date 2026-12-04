@@ -19,6 +19,11 @@ const themeValue = (name: string): string | undefined =>
 const V3_COLORS: Record<string, string> = {
   'brand-50': '#eef4fb', 'brand-100': '#d9e6f6', 'brand-400': '#6a9dda', 'brand-500': '#4b85cd',
   'brand-600': '#2563b8', 'brand-700': '#1e4f94', 'brand-900': '#192a49',
+  // Accent de lecture : memes valeurs que brand en clair, redefinies en sombre.
+  'accent': '#2563b8', 'accent-strong': '#1e4f94', 'accent-ink': '#192a49',
+  'accent-soft': '#eef4fb', 'accent-muted': '#d9e6f6',
+  'accent-line': '#6a9dda', 'accent-line-strong': '#4b85cd',
+  'shimmer-a': '#f1f5f9', 'shimmer-b': '#e2e8f0',
   ink: '#111827', 'ink-soft': '#374151', 'ink-muted': '#4b5563',
   surface: '#ffffff', 'surface-app': '#f3f4f6', 'surface-subtle': '#f9fafb', 'surface-line': '#d1d5db',
   cash: '#047857', 'cash-fill': '#059669', 'cash-soft': '#d1fae5', 'cash-ink': '#065f46',
@@ -80,12 +85,18 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
   });
 
   it('anneau de focus U23 et compatibilité v3 (filet par défaut, curseur main) conservés', () => {
-    expect(CSS).toMatch(/\*:focus-visible \{\s*@apply outline-hidden ring-2 ring-brand-600 ring-offset-2 ring-offset-surface;/);
+    expect(CSS).toMatch(/\*:focus-visible \{\s*@apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-surface;/);
     expect(CSS).toContain('border-color: var(--color-surface-line-soft, currentcolor);');
     // Textes de substitution : valeur conforme WCAG AA des la couche base (4,83:1).
     expect(CSS).toContain('color: var(--color-ink-hint);');
     // Largeur de page echelonnee : 1152 -> 1280 (xl) -> 1536 (2xl), jamais plus.
     expect(CSS).toContain('@apply w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem] px-6 py-5;');
+    // Échelle d'élévation : chaque rôle gelé à la valeur brute qu'il remplace.
+    expect(CSS).toContain('--shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);');
+    expect(CSS).toContain('--shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);');
+    expect(CSS).toContain('--shadow-screen: 0 25px 50px -12px rgb(0 0 0 / 0.25);');
+    // Échelle des rayons : tight (4) < control (6) < card (8).
+    expect(CSS).toContain('--radius-tight: 4px;');
     expect(CSS).not.toContain('color: var(--color-ink-faint);');
     expect(CSS).toMatch(/button:not\(:disabled\),\s*\[role='button'\]:not\(:disabled\) \{\s*cursor: pointer;/);
   });

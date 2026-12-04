@@ -90,12 +90,12 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
       aria-labelledby="change-password-title"
     >
       <div
-        className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden"
+        className="panel shadow-modal max-w-sm w-full mx-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-brand-600" />
+            <KeyRound className="h-4 w-4 text-accent" />
             <h3 id="change-password-title" className="title-3">
               Changer le mot de passe
             </h3>
@@ -178,7 +178,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
             </button>
 
             {error && (
-              <div role="alert" className="flex items-start gap-2 px-2 py-1.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-700">
+              <div role="alert" className="flex items-start gap-2 px-2 py-1.5 bg-red-50 border border-red-200 rounded-tight text-xs text-red-700">
                 <CircleExclamationPoint className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
                   {error}

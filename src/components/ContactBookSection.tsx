@@ -201,7 +201,7 @@ const ContactBookSection: React.FC = () => {
             </p>
 
             {importError && (
-              <div className="flex items-start gap-2 px-2 py-1.5 mb-2 bg-red-50 border border-red-200 rounded-sm text-xs text-red-700">
+              <div className="flex items-start gap-2 px-2 py-1.5 mb-2 bg-red-50 border border-red-200 rounded-tight text-xs text-red-700">
                 <CircleExclamationPoint className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                 <span>{importError}</span>
               </div>
@@ -240,7 +240,7 @@ const ContactBookSection: React.FC = () => {
 
         {/* Preview */}
         {importResult && (
-          <div className="panel border-brand-100 bg-brand-50/40 p-3">
+          <div className="panel border-accent-muted bg-accent-soft/40 p-3">
             <p className="text-xs font-medium text-ink mb-2">
               Aperçu de l'import {pendingFile && `« ${pendingFile.name} »`}
             </p>

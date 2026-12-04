@@ -102,15 +102,15 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
 
   return (
     <div className={containerClass} role="dialog" aria-modal="true" aria-labelledby="lock-title">
-      <div className={`panel shadow-2xl w-full max-w-sm mx-4 ${shake ? 'animate-shake' : ''}`}>
+      <div className={`panel shadow-screen w-full max-w-sm mx-4 ${shake ? 'animate-shake' : ''}`}>
         <div className="px-5 pt-5 pb-3 text-center border-b border-surface-line-soft">
           {/* D24 : logo couleur sur fond clair */}
           <img src={actioLogo} alt="Actio" className="h-9 w-auto mx-auto mb-4" />
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-50 mb-2">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-accent-soft mb-2">
             {isSetup ? (
-              <ShieldCheck className="h-6 w-6 text-brand-600" aria-hidden="true" />
+              <ShieldCheck className="h-6 w-6 text-accent" aria-hidden="true" />
             ) : (
-              <Lock className="h-6 w-6 text-brand-600" aria-hidden="true" />
+              <Lock className="h-6 w-6 text-accent" aria-hidden="true" />
             )}
           </div>
           <h1 id="lock-title" className="title-1">
@@ -144,7 +144,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
               <button
                 type="button"
                 onClick={() => setShowPassword(s => !s)}
-                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-sm text-ink-muted hover:text-ink-soft"
+                className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-tight text-ink-muted hover:text-ink-soft"
                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                 aria-pressed={showPassword}
               >
@@ -179,7 +179,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
             <div
               id="lock-error"
               role="alert"
-              className="flex items-start gap-2 px-2 py-1.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-700"
+              className="flex items-start gap-2 px-2 py-1.5 bg-red-50 border border-red-200 rounded-tight text-xs text-red-700"
             >
               <CircleExclamationPoint className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
