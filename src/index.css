@@ -107,8 +107,17 @@
   --radius-control: 6px;
   --radius-card: 8px;
 
+  /*
+    Échelle d'élévation, de la carte posée à l'écran bloquant. Chaque rôle est gelé à la
+    valeur Tailwind qu'il portait en brut, pour un rattachement sans changement visuel :
+    card < float (lg) < modal (xl) < screen (2xl) ; pop, plus dense, sert les surgissements
+    près du pointeur (autocomplétion).
+  */
   --shadow-card: 0 1px 2px 0 rgb(17 24 39 / 0.06);
+  --shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --shadow-pop: 0 10px 30px -5px rgb(17 24 39 / 0.25);
+  --shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-screen: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 
   /* h-control et min-h-control (min-h-* retombe sur --height-*). */
   --height-control: 2.25rem;

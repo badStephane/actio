@@ -102,7 +102,7 @@ const LockScreen: React.FC<LockScreenProps> = ({ mode, overlay = false, onUnlock
 
   return (
     <div className={containerClass} role="dialog" aria-modal="true" aria-labelledby="lock-title">
-      <div className={`panel shadow-2xl w-full max-w-sm mx-4 ${shake ? 'animate-shake' : ''}`}>
+      <div className={`panel shadow-screen w-full max-w-sm mx-4 ${shake ? 'animate-shake' : ''}`}>
         <div className="px-5 pt-5 pb-3 text-center border-b border-surface-line-soft">
           {/* D24 : logo couleur sur fond clair */}
           <img src={actioLogo} alt="Actio" className="h-9 w-auto mx-auto mb-4" />

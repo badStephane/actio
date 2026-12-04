@@ -118,7 +118,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
       aria-labelledby="activity-form-title"
     >
       <div
-        className="panel shadow-xl max-w-md w-full mx-4 overflow-hidden"
+        className="panel shadow-modal max-w-md w-full mx-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">

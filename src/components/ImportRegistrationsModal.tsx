@@ -138,7 +138,7 @@ const ImportRegistrationsModal: React.FC<ImportRegistrationsModalProps> = ({
       aria-labelledby="import-modal-title"
     >
       <div
-        className="panel shadow-xl max-w-3xl w-full mx-4 overflow-hidden flex flex-col max-h-[85vh]"
+        className="panel shadow-modal max-w-3xl w-full mx-4 overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {phase === 'pick' && (

@@ -52,7 +52,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
       aria-labelledby="preferences-title"
     >
       <div
-        className="panel shadow-xl max-w-lg w-full mx-4 overflow-hidden flex flex-col max-h-[85vh]"
+        className="panel shadow-modal max-w-lg w-full mx-4 overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">

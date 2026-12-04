@@ -104,7 +104,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     >
       <div
         ref={dialogRef}
-        className={`panel shadow-xl max-w-md w-full mx-4 overflow-hidden transition-all duration-150 ${
+        className={`panel shadow-modal max-w-md w-full mx-4 overflow-hidden transition-all duration-150 ${
           visible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
         onClick={(e) => e.stopPropagation()}
