@@ -3,9 +3,9 @@
 Chaîne : tag `v*` → `CI et release` (porte qualité, garde-fous migrations et version, build signé) → release **brouillon** avec `latest.json` validé → smoke test Windows → `Publier une release`. Le parc ne voit rien avant la publication. Jamais le vendredi soir.
 
 ## 1. Préparer et taguer
-1. PR « bump » : même version `X.Y.Z` dans `src-tauri/tauri.conf.json`, `package.json`, `src-tauri/Cargo.toml`. CI verte, merge dans `main`.
+1. PR « bump » : même version `X.Y.Z` dans `src-tauri/tauri.conf.json`, `package.json`, `src-tauri/Cargo.toml` **et `src-tauri/Cargo.lock`**. Le verrou se régénère par cargo (`cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null`), jamais à la main : la CI lance `cargo test --locked`, qui échoue dès que le verrou diverge de `Cargo.toml` (vécu sur la 2.2.0-rc.2). CI verte, merge dans `main`.
 2. `git switch main && git pull && node scripts/check-migrations.mjs` : doit afficher `OK`. Aucune migration publiée ne se modifie, même d'un espace.
-3. `git tag vX.Y.Z && git push origin vX.Y.Z`. Candidat : `vX.Y.Z-rc.N`, publié en pre-release, ignoré par l'updater.
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`. Avant de pousser, dix secondes qui évitent un tag mal posé : `git show vX.Y.Z:package.json | grep '"version"'` doit afficher `X.Y.Z` — sinon le tag pointe sur un commit d'avant le bump (tag posé avant le `git pull` de l'étape 2 ; vécu deux fois sur la 2.2.0-rc.2) et le garde-fou de version fera échouer le build. Candidat : `vX.Y.Z-rc.N`, publié en pre-release, ignoré par l'updater.
 4. Échec CI : rien n'est publié. Corriger, supprimer le brouillon éventuel (onglet Releases), taguer `vX.Y.(Z+1)`.
 
 ## 2. Vérifier le brouillon
@@ -39,6 +39,7 @@ Un seul KO = NO-GO : ne pas publier (ou, pour le 13, appliquer le §5), ouvrir u
 
 ## 4. Publier
 7. `gh workflow run publish-release.yml -f tag=vX.Y.Z` (ou Actions > Publier une release). Le job revalide le brouillon, publie (`--latest`, ou pre-release si `-`) et vérifie que les deux endpoints updater servent `X.Y.Z`.
+   **Jamais par le bouton « Publish release » de la page GitHub** : il publie sans revalider le brouillon ni vérifier les endpoints, et le workflow lancé ensuite échoue sur « n'est pas un brouillon » (vécu deux fois sur le cycle 2.2.0). Le bouton ne sert qu'une chose : rien.
 8. Poste pilote : parcours 13 du §3 (mise à jour par l'updater). Puis prévenir les opérateurs.
 
 ## 5. Rollback
