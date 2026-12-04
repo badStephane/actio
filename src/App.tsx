@@ -58,7 +58,7 @@ function PageHeader() {
 
   // 3.2 : même conteneur que les pages (bord gauche à 232 px) ; 3.4 : badge démo à droite.
   return (
-    <div className="w-full max-w-6xl px-6 pt-5 short:pt-3 pb-0 flex items-center justify-between gap-4">
+    <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem] px-6 pt-5 short:pt-3 pb-0 flex items-center justify-between gap-4">
       {title ? <h1 className="title-1">{title}</h1> : <span />}
       <DemoBanner />
     </div>

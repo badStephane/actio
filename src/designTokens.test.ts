@@ -84,6 +84,8 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(CSS).toContain('border-color: var(--color-surface-line-soft, currentcolor);');
     // Textes de substitution : valeur conforme WCAG AA des la couche base (4,83:1).
     expect(CSS).toContain('color: var(--color-ink-hint);');
+    // Largeur de page echelonnee : 1152 -> 1280 (xl) -> 1536 (2xl), jamais plus.
+    expect(CSS).toContain('@apply w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem] px-6 py-5;');
     expect(CSS).not.toContain('color: var(--color-ink-faint);');
     expect(CSS).toMatch(/button:not\(:disabled\),\s*\[role='button'\]:not\(:disabled\) \{\s*cursor: pointer;/);
   });
