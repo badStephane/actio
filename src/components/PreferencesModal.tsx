@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, {useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Settings, X, Clock, ListChecks } from 'lucide-react';
+import { Settings, X, Clock, ListChecks, SunMoon } from 'lucide-react';
 import { useAuth } from './authContext';
+import { ThemePreference, getThemePreference, setThemePreference } from '../utils/theme';
 import ContactBookSection from './ContactBookSection';
 import BackupsSection from './BackupsSection';
 import EntryTimingSection from './EntryTimingSection';
@@ -22,6 +23,7 @@ const AUTO_LOCK_OPTIONS: { value: number; label: string }[] = [
 
 const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) => {
   const { autoLockMinutes, setAutoLockMinutes } = useAuth();
+  const [themePref, setThemePref] = useState<ThemePreference>(getThemePreference);
   const navigate = useNavigate();
 
   const openImportReview = () => {
@@ -93,6 +95,32 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
               {AUTO_LOCK_OPTIONS.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
+            </select>
+          </div>
+
+          <div className="border-t border-surface-line-soft pt-4">
+            <div className="flex items-center gap-2 mb-1">
+              <SunMoon className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <label htmlFor="theme-preference" className="text-xs font-medium text-ink-soft">
+                Apparence
+              </label>
+            </div>
+            <p className="text-xs text-ink-muted mb-2">
+              « Système » suit le réglage de l'ordinateur. Le clair reste le mieux lisible en plein jour.
+            </p>
+            <select
+              id="theme-preference"
+              value={themePref}
+              onChange={(e) => {
+                const next = e.target.value as ThemePreference;
+                setThemePref(next);
+                setThemePreference(next);
+              }}
+              className="input-field"
+            >
+              <option value="system">Système</option>
+              <option value="light">Clair</option>
+              <option value="dark">Sombre</option>
             </select>
           </div>
 

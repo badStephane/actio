@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ResponsiveContainer, LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts';
@@ -6,6 +6,7 @@ import { PAYMENT_METAS, PaymentType } from './paymentMeta';
 import PaymentLogo from './PaymentLogo';
 import { formatAmount, formatAxisAmount, formatDateShort } from './uiFormat';
 import { TOKEN_HEX } from '../tokenHex';
+import { THEME_EVENT } from '../utils/theme';
 
 export interface PaymentSlice {
   name: string;
@@ -26,10 +27,30 @@ interface StatsChartsProps {
   timeline: TimelinePoint[];
 }
 
-const INK_SOFT = TOKEN_HEX['ink-soft'];
-const BRAND_600 = TOKEN_HEX['accent'];
-const GRID = TOKEN_HEX['surface-line-soft'];
-const AXIS_TICK = { fontSize: 12, fill: INK_SOFT };
+/*
+ * Recharts reçoit ses couleurs en props : les classes ne suffisent pas. Les tokens sont
+ * relus sur <html> à chaque bascule de thème (signal actio:theme), TOKEN_HEX servant de
+ * repli hors navigateur (tests).
+ */
+const readToken = (name: keyof typeof TOKEN_HEX): string => {
+  if (typeof window === 'undefined') return TOKEN_HEX[name];
+  const v = getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+  return v || TOKEN_HEX[name];
+};
+const readChartTokens = () => ({
+  inkSoft: readToken('ink-soft'),
+  accent: readToken('accent'),
+  grid: readToken('surface-line-soft'),
+});
+const useChartTokens = () => {
+  const [tokens, setTokens] = useState(readChartTokens);
+  useEffect(() => {
+    const refresh = () => setTokens(readChartTokens());
+    window.addEventListener(THEME_EVENT, refresh);
+    return () => window.removeEventListener(THEME_EVENT, refresh);
+  }, []);
+  return tokens;
+};
 const CARD_TITLE = 'title-3 mb-3';
 /** Largeur de l'axe des montants : « 1 500 000 » doit tenir sans être coupé. */
 const AMOUNT_AXIS_WIDTH = 80;
@@ -46,19 +67,21 @@ const dayMonth = (iso: string): string => formatDateShort(iso).slice(0, 5);
 
 const TYPE_BY_LABEL = new Map(PAYMENT_METAS.map(m => [m.label, m.type]));
 
-/** Légende en encre lisible (U18) ; les modes de paiement ajoutent leur logo (D25), libellé toujours affiché. */
-const legendText = (value: string) => {
-  const type = TYPE_BY_LABEL.get(value);
-  return (
-    <span style={{ color: INK_SOFT, display: 'inline-flex', alignItems: 'center', gap: 4, verticalAlign: 'middle' }}>
-      {type && <PaymentLogo type={type} sizeClass="h-4 w-4" />}
-      {value}
-    </span>
-  );
-};
-
 /** Graphiques de la page Statistiques (Lot 2, 2.4) + alternative texte pour lecteurs d'écran (m22). */
-const StatsCharts: React.FC<StatsChartsProps> = ({ byPayment, timeline }) => (
+const StatsCharts: React.FC<StatsChartsProps> = ({ byPayment, timeline }) => {
+  const { inkSoft, accent, grid } = useChartTokens();
+  const axisTick = { fontSize: 12, fill: inkSoft };
+  /** Légende en encre lisible (U18) ; les modes de paiement ajoutent leur logo (D25), libellé toujours affiché. */
+  const legendText = (value: string) => {
+    const type = TYPE_BY_LABEL.get(value);
+    return (
+      <span style={{ color: inkSoft, display: 'inline-flex', alignItems: 'center', gap: 4, verticalAlign: 'middle' }}>
+        {type && <PaymentLogo type={type} sizeClass="h-4 w-4" />}
+        {value}
+      </span>
+    );
+  };
+  return (
   <>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
       <section className="panel p-4" aria-labelledby="chart-pie-title">
@@ -81,9 +104,9 @@ const StatsCharts: React.FC<StatsChartsProps> = ({ byPayment, timeline }) => (
         <div className="h-64" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={byPayment}>
-              <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-              <XAxis dataKey="name" tick={AXIS_TICK} />
-              <YAxis tick={AXIS_TICK} width={AMOUNT_AXIS_WIDTH} tickFormatter={(v: number) => formatAxisAmount(v)} />
+              <CartesianGrid strokeDasharray="3 3" stroke={grid} />
+              <XAxis dataKey="name" tick={axisTick} />
+              <YAxis tick={axisTick} width={AMOUNT_AXIS_WIDTH} tickFormatter={(v: number) => formatAxisAmount(v)} />
               <Tooltip formatter={(value) => [formatAmount(Number(value)), 'Montant']} contentStyle={{ fontSize: '14px' }} />
               <Bar dataKey="amount" radius={[4, 4, 0, 0]} isAnimationActive={isAnimationActive}>
                 {byPayment.map(p => <Cell key={p.type} fill={p.color} />)}
@@ -99,16 +122,16 @@ const StatsCharts: React.FC<StatsChartsProps> = ({ byPayment, timeline }) => (
       <div className="h-64" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={timeline}>
-            <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-            <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={dayMonth} />
-            <YAxis tick={AXIS_TICK} allowDecimals={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke={grid} />
+            <XAxis dataKey="date" tick={axisTick} tickFormatter={dayMonth} />
+            <YAxis tick={axisTick} allowDecimals={false} />
             <Tooltip
               formatter={(value) => [String(value), 'Inscriptions']}
               labelFormatter={(label) => formatDateShort(String(label))}
               contentStyle={{ fontSize: '14px' }}
             />
             <Legend formatter={legendText} wrapperStyle={{ fontSize: '14px' }} />
-            <Line type="monotone" dataKey="count" name="Inscriptions" stroke={BRAND_600} strokeWidth={2} dot={{ r: 3 }} isAnimationActive={isAnimationActive} />
+            <Line type="monotone" dataKey="count" name="Inscriptions" stroke={accent} strokeWidth={2} dot={{ r: 3 }} isAnimationActive={isAnimationActive} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -129,6 +152,7 @@ const StatsCharts: React.FC<StatsChartsProps> = ({ byPayment, timeline }) => (
       </tbody>
     </table>
   </>
-);
+  );
+};
 
 export default StatsCharts;
