@@ -201,7 +201,7 @@ const Home: React.FC = () => {
         />
         <KpiCard
           icon={<CalendarClock className="h-4 w-4" />}
-          iconClass="bg-brand-100 text-brand-700"
+          iconClass="bg-accent-muted text-accent-strong"
           label="Aujourd'hui"
           value={(stats?.todayCount ?? 0).toLocaleString('fr-FR')}
           hint={stats && stats.todayCount > 0 ? formatAmount(stats.todayAmount) : 'Aucune aujourd’hui'}

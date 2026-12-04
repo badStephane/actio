@@ -67,7 +67,7 @@ const ActivityBar: React.FC<ActivityBarProps> = ({
           </span>
         )}
         {hasOnlyDefault && !hasLoadError && (
-          <Link to="/activities" className="inline-flex items-center min-h-[24px] text-sm font-semibold text-brand-700 underline">
+          <Link to="/activities" className="inline-flex items-center min-h-[24px] text-sm font-semibold text-accent-strong underline">
             Créer une activité
           </Link>
         )}

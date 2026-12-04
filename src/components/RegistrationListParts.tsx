@@ -107,12 +107,12 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
         key={a.id}
         type="button"
         onClick={() => onSelect(a.id)}
-        className="panel p-4 text-left hover:border-brand-500 hover:shadow-xs transition-all duration-fast group"
+        className="panel p-4 text-left hover:border-accent-line-strong hover:shadow-xs transition-all duration-fast group"
       >
         <div className="flex items-start gap-2 mb-2">
           <span className="h-3 w-3 rounded-full shrink-0 mt-1" style={{ backgroundColor: a.color }} aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <h3 className="title-3 truncate group-hover:text-brand-700">{a.name}</h3>
+            <h3 className="title-3 truncate group-hover:text-accent-strong">{a.name}</h3>
             {isArchived && (
               <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-fill-neutral text-xs font-semibold text-ink-soft">Archivée</span>
             )}
@@ -141,12 +141,12 @@ export const ActivityPicker: React.FC<ActivityPickerProps> = ({ activities, regi
         <button
           type="button"
           onClick={() => onSelect('')}
-          className="panel p-4 text-left hover:border-brand-400 hover:shadow-xs transition-all duration-100 group border-l-2 border-l-brand-400"
+          className="panel p-4 text-left hover:border-accent-line hover:shadow-xs transition-all duration-100 group border-l-2 border-l-accent-line"
         >
           <div className="flex items-start gap-2 mb-2">
-            <Layers className="h-3.5 w-3.5 text-brand-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <h3 className="title-3 group-hover:text-brand-700">Toutes les inscriptions</h3>
+              <h3 className="title-3 group-hover:text-accent-strong">Toutes les inscriptions</h3>
               <p className="text-xs text-ink-muted mt-0.5">Vue globale, toutes activités confondues</p>
             </div>
           </div>

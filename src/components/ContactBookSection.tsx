@@ -240,7 +240,7 @@ const ContactBookSection: React.FC = () => {
 
         {/* Preview */}
         {importResult && (
-          <div className="panel border-brand-100 bg-brand-50/40 p-3">
+          <div className="panel border-accent-muted bg-accent-soft/40 p-3">
             <p className="text-xs font-medium text-ink mb-2">
               Aperçu de l'import {pendingFile && `« ${pendingFile.name} »`}
             </p>

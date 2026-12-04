@@ -80,7 +80,7 @@ export const PaymentBreakdownCard: React.FC<PaymentBreakdownCardProps> = ({ toda
           <p className="text-sm text-ink-muted mb-2">
             {scope === 'today' ? 'Aucune inscription aujourd’hui.' : 'Aucune inscription pour cette activité.'}
           </p>
-          <Link to={addHref} className="inline-flex items-center gap-1 min-h-[24px] text-sm font-semibold text-brand-700 underline">
+          <Link to={addHref} className="inline-flex items-center gap-1 min-h-[24px] text-sm font-semibold text-accent-strong underline">
             <CirclePlus className="h-4 w-4" aria-hidden="true" />
             Nouvelle inscription
           </Link>
@@ -128,7 +128,7 @@ export const RecentRegistrationsCard: React.FC<{ recent: Registration[]; listHre
         <Clock className="h-4 w-4 text-ink-muted" aria-hidden="true" />
         Dernières inscriptions
       </h2>
-      <Link to={listHref} className="inline-flex items-center min-h-[24px] text-sm font-semibold text-brand-700 underline">
+      <Link to={listHref} className="inline-flex items-center min-h-[24px] text-sm font-semibold text-accent-strong underline">
         Tout voir
       </Link>
     </div>

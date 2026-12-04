@@ -95,7 +95,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
       >
         <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-brand-600" />
+            <KeyRound className="h-4 w-4 text-accent" />
             <h3 id="change-password-title" className="title-3">
               Changer le mot de passe
             </h3>

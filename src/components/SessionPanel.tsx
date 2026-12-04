@@ -66,7 +66,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
                     <span className="block text-sm font-semibold text-ink tabular-nums">{formatAmount(entry.amount)}</span>
                     <Link
                       to={`/edit/${encodeURIComponent(entry.id)}?retour=saisie`}
-                      className="inline-flex items-center min-h-[24px] px-1 text-sm font-semibold text-brand-700 underline hover:text-brand-900 rounded-control"
+                      className="inline-flex items-center min-h-[24px] px-1 text-sm font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
                     >
                       Modifier{' '}<span className="sr-only">l'inscription de {name}</span>
                     </Link>
@@ -79,7 +79,7 @@ const SessionPanel: React.FC<SessionPanelProps> = ({ entries, activityName, list
           {olderCount > 0 && (
             <p className="px-4 py-2.5 text-sm text-ink-muted">
               et {olderCount} {plural(olderCount, 'plus ancienne')} ·{' '}
-              <Link to={listHref} className="inline-flex items-center min-h-[24px] font-semibold text-brand-700 underline">
+              <Link to={listHref} className="inline-flex items-center min-h-[24px] font-semibold text-accent-strong underline">
                 {listLabel}
               </Link>
             </p>
