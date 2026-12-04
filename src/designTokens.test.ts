@@ -86,6 +86,10 @@ describe('tokens design en Tailwind 4 (2.2.0)', () => {
     expect(CSS).toContain('color: var(--color-ink-hint);');
     // Largeur de page echelonnee : 1152 -> 1280 (xl) -> 1536 (2xl), jamais plus.
     expect(CSS).toContain('@apply w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[96rem] px-6 py-5;');
+    // Échelle d'élévation : chaque rôle gelé à la valeur brute qu'il remplace.
+    expect(CSS).toContain('--shadow-float: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);');
+    expect(CSS).toContain('--shadow-modal: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);');
+    expect(CSS).toContain('--shadow-screen: 0 25px 50px -12px rgb(0 0 0 / 0.25);');
     expect(CSS).not.toContain('color: var(--color-ink-faint);');
     expect(CSS).toMatch(/button:not\(:disabled\),\s*\[role='button'\]:not\(:disabled\) \{\s*cursor: pointer;/);
   });

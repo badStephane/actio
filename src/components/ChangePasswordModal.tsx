@@ -90,7 +90,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
       aria-labelledby="change-password-title"
     >
       <div
-        className="panel shadow-xl max-w-sm w-full mx-4 overflow-hidden"
+        className="panel shadow-modal max-w-sm w-full mx-4 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between px-4 py-3 border-b border-surface-line-soft">

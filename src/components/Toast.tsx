@@ -62,7 +62,7 @@ const Toast: React.FC<ToastProps> = ({
     <div
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? 'assertive' : 'polite'}
-      className={`fixed top-4 right-4 z-50 panel shadow-lg ${accent} flex items-start gap-2 pl-3 pr-2 py-2 min-w-[260px] max-w-sm transition-all duration-150 ${
+      className={`fixed top-4 right-4 z-50 panel shadow-float ${accent} flex items-start gap-2 pl-3 pr-2 py-2 min-w-[260px] max-w-sm transition-all duration-150 ${
         visible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
       }`}
     >
