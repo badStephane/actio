@@ -1,0 +1,92 @@
+import { Receipt } from '../utils/receipts';
+import { formatReceiptNumber } from '../utils/receipts';
+import { ReceiptTemplate, receiptQrPayload } from '../utils/receiptTemplate';
+import { formatAmount, formatDateShort } from './uiFormat';
+import { paymentLabel } from './paymentMeta';
+
+interface ReceiptTicketProps {
+  receipt: Receipt;
+  template: ReceiptTemplate;
+  /** SVG du QR déjà généré : l'impression ne peut pas attendre un rendu asynchrone. */
+  qrSvg?: string;
+  /** Vrai dès la deuxième impression : le papier doit le dire. */
+  isDuplicate: boolean;
+}
+
+const Separator = () => <div className="receipt-sep" aria-hidden="true" />;
+
+const Line = ({ label, value }: { label: string; value: string }) => (
+  <div className="receipt-line">
+    <span className="receipt-line-label">{label}</span>
+    <span className="receipt-line-value">{value}</span>
+  </div>
+);
+
+/**
+ * Le ticket tel qu'il sort de l'imprimante.
+ *
+ * Tout ce qui s'affiche vient de `receipt.snapshot`, jamais de l'inscription : le reçu montre
+ * ce qui a été encaissé, pas l'état actuel de la fiche. Ce composant sert AUSSI d'aperçu dans
+ * les réglages (lot 2) : une seule source de vérité, sinon l'aperçu mentirait sur le papier.
+ */
+export default function ReceiptTicket({ receipt, template, qrSvg, isDuplicate }: ReceiptTicketProps) {
+  const { snapshot } = receipt;
+  const fullName = `${snapshot.lastName} ${snapshot.firstName}`.trim();
+
+  return (
+    <div className="receipt" style={{ width: `${template.widthMm}mm` }}>
+      <div className="receipt-body">
+        {isDuplicate && <div className="receipt-duplicata">DUPLICATA</div>}
+
+        {template.headerLines.map((line, i) => (
+          <div key={i} className="receipt-header">
+            {line}
+          </div>
+        ))}
+
+        <Separator />
+
+        <div className="receipt-number">N° {formatReceiptNumber(receipt.number)}</div>
+        <div className="receipt-date">{formatDateShort(snapshot.registrationDate)}</div>
+
+        <Separator />
+
+        <div className="receipt-name">{fullName}</div>
+        {snapshot.phone && <div className="receipt-sub">{snapshot.phone}</div>}
+        {snapshot.address && <div className="receipt-sub">{snapshot.address}</div>}
+
+        <Separator />
+
+        <Line label="Activité" value={snapshot.activityName} />
+        <Line label="Paiement" value={paymentLabel(snapshot.paymentType)} />
+
+        <Separator />
+
+        <div className="receipt-total">
+          <span>MONTANT</span>
+          <span>{formatAmount(snapshot.amount)}</span>
+        </div>
+
+        {template.showQr && qrSvg && (
+          <>
+            <Separator />
+            {/*
+              SVG injecté : il sort de la bibliothèque qrcode, pas d'une saisie ni de la base.
+              Un QR en <img src="data:..."> peut arriver après l'ordre d'impression ; en SVG
+              inline, il est dans le document au moment où window.print() part.
+            */}
+            <div className="receipt-qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+            <div className="receipt-qr-text">{receiptQrPayload(receipt)}</div>
+          </>
+        )}
+
+        {template.footerLines.length > 0 && <Separator />}
+        {template.footerLines.map((line, i) => (
+          <div key={i} className="receipt-footer">
+            {line}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

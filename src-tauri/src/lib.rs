@@ -151,6 +151,12 @@ pub fn migrations() -> Vec<Migration> {
       sql: schema::MIGRATION_12_AUTH_BACKOFF,
       kind: MigrationKind::Up,
     },
+    Migration {
+      version: 13,
+      description: "receipts_and_print_audit_types",
+      sql: schema::MIGRATION_13_RECEIPTS,
+      kind: MigrationKind::Up,
+    },
   ]
 }
 

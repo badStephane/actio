@@ -31,6 +31,7 @@ vi.mock('../utils/contacts', () => ({ searchContacts: mocks.searchContacts }));
 import RegistrationForm from './RegistrationForm';
 import GlobalShortcuts from './GlobalShortcuts';
 import { CURRENT_ACTIVITY_KEY } from './currentActivity';
+import ReceiptPrintProvider from './ReceiptPrintProvider';
 
 const el = <T extends HTMLElement = HTMLInputElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -42,15 +43,17 @@ const radio = (type: string) => el(`paymentType-${type}`);
 
 const renderApp = async (path = '/add') => {
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <GlobalShortcuts />
-      <Routes>
-        <Route path="/" element={<p>Accueil</p>} />
-        <Route path="/add" element={<RegistrationForm />} />
-        <Route path="/edit/:id" element={<RegistrationForm />} />
-        <Route path="/registrations" element={<p>Liste</p>} />
-      </Routes>
-    </MemoryRouter>
+    <ReceiptPrintProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <GlobalShortcuts />
+        <Routes>
+          <Route path="/" element={<p>Accueil</p>} />
+          <Route path="/add" element={<RegistrationForm />} />
+          <Route path="/edit/:id" element={<RegistrationForm />} />
+          <Route path="/registrations" element={<p>Liste</p>} />
+        </Routes>
+      </MemoryRouter>
+    </ReceiptPrintProvider>
   );
   if (path.startsWith('/add')) await screen.findByRole('option', { name: /Sortie Plage/ });
 };

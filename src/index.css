@@ -460,3 +460,141 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+  ---------------------------------------------------------------------------
+  Reçu imprimé (lot 1 « tickets »).
+
+  Toujours noir sur blanc, et JAMAIS un jeton de thème : une imprimante thermique ne connaît
+  qu'un point chauffé ou non, et le thème sombre n'a rien à faire sur du papier. Pour la même
+  raison, aucun fond gris, aucune ombre, aucune opacité, aucune bordure adoucie — le thermique
+  les tramerait en pointillés sales. Les filets sont des tirets pleins.
+
+  Les tailles sont en millimètres et en points, pas en rem : la cible est une largeur physique
+  (48 mm imprimables sur un papier de 58, 72 sur un papier de 80), pas une fenêtre.
+*/
+.receipt {
+  background: #fff;
+  color: #000;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 9pt;
+  line-height: 1.35;
+  /* La zone imprimable est plus étroite que le papier : 5 mm de marge de chaque côté. */
+  padding: 3mm 5mm;
+  box-sizing: border-box;
+}
+
+.receipt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8mm;
+  text-align: center;
+}
+
+.receipt-duplicata {
+  font-size: 13pt;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  border: 2px solid #000;
+  padding: 1mm 0;
+  margin-bottom: 1.5mm;
+}
+
+.receipt-header {
+  font-size: 11pt;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.receipt-sep {
+  border-top: 1px dashed #000;
+  margin: 1.2mm 0;
+}
+
+.receipt-number {
+  font-size: 12pt;
+  font-weight: 800;
+}
+
+.receipt-date,
+.receipt-sub,
+.receipt-qr-text {
+  font-size: 8pt;
+}
+
+.receipt-qr-text {
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+
+.receipt-name {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  text-align: left;
+}
+
+.receipt-line-label {
+  font-weight: 600;
+}
+
+.receipt-line-value {
+  text-align: right;
+}
+
+.receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13pt;
+  font-weight: 800;
+  margin: 1mm 0;
+}
+
+.receipt-qr {
+  display: flex;
+  justify-content: center;
+}
+
+/* Le QR doit rester carré et net : pas d'interpolation, pas de mise à l'échelle fractionnaire. */
+.receipt-qr svg {
+  width: 25mm;
+  height: 25mm;
+  shape-rendering: crispEdges;
+}
+
+.receipt-footer {
+  font-size: 8pt;
+}
+
+/*
+  Hôte du ticket : hors écran en temps normal, seul visible à l'impression.
+  Il est monté en portail SUR document.body, à côté de #root et non dedans : un ancêtre en
+  `container-type` ou en `overflow` ne doit pas pouvoir le rogner.
+*/
+#receipt-print-root {
+  display: none;
+}
+
+@media print {
+  /* La règle `@page` (largeur du papier) est injectée par printReceipt.ts. */
+  html,
+  body {
+    background: #fff;
+    height: auto;
+  }
+
+  /* Seul le ticket part à l'imprimante : l'application entière disparaît. */
+  body > #root {
+    display: none !important;
+  }
+
+  #receipt-print-root {
+    display: block !important;
+  }
+}

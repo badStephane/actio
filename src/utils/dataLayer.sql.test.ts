@@ -1,5 +1,5 @@
 /**
- * Intégration de la couche données sur le VRAI schéma : les migrations 1 à 12 sont lues dans
+ * Intégration de la couche données sur le VRAI schéma : les migrations 1 à 13 sont lues dans
  * src-tauri (lib.rs, schema.rs) et appliquées à une base SQLite en mémoire (node:sqlite),
  * avec foreign_keys = ON comme sqlx. getDb() est remplacé par un adaptateur qui imite
  * l'API de @tauri-apps/plugin-sql (select / execute, paramètres $1..$n).
@@ -57,6 +57,7 @@ import {
   verifyRecoveryCode,
 } from './auth';
 import { findSuspiciousRegistrations, markReviewed } from './importReview';
+import { getReceiptByRegistration, issueReceipt, markPrinted } from './receipts';
 
 // ---------- Migrations lues dans le code Rust ----------
 
@@ -108,7 +109,7 @@ const adapter = {
 const rows = <T = Record<string, unknown>>(sql: string, ...params: unknown[]): T[] =>
   raw.prepare(sql).all(...params) as T[];
 
-const openDb = (upTo = 12): void => {
+const openDb = (upTo = 13): void => {
   raw = new DatabaseSync(':memory:');
   raw.exec('PRAGMA foreign_keys = ON');
   applyMigrations(1, upTo);
@@ -134,8 +135,8 @@ beforeEach(() => openDb());
 afterEach(() => raw.close());
 
 describe('schéma réel', () => {
-  it('lit les 12 migrations, versions continues', () => {
-    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it('lit les 13 migrations, versions continues', () => {
+    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   });
 
   it('migration 11 : un montant texte non numérique devient 0, la valeur reste dans l’historique', () => {
@@ -320,5 +321,73 @@ describe('contrôle des imports (Avenant A1, D15)', () => {
   it('ignore un lot créé après la migration 11', async () => {
     seedOldBatch(5, MIGRATION_11_MS + 60_000);
     expect(await findSuspiciousRegistrations()).toEqual([]);
+  });
+});
+
+describe('reçus de paiement', () => {
+  const issueFor = async (overrides: Record<string, unknown> = {}) =>
+    issueReceipt(await addRegistration(newReg(overrides)), 'Inscriptions générales');
+
+  it('numérote les reçus en série, sans trou ni réutilisation', async () => {
+    const first = await issueFor({ lastName: 'Diop' });
+    const second = await issueFor({ lastName: 'Ndiaye' });
+    const third = await issueFor({ lastName: 'Sarr' });
+    expect([first.number, second.number, third.number]).toEqual([1, 2, 3]);
+
+    // Détacher un reçu (inscription supprimée) ne libère pas son numéro.
+    await deleteRegistration(second.registrationId as string);
+    const fourth = await issueFor({ lastName: 'Fall' });
+    expect(fourth.number).toBe(4);
+    expect(rows('SELECT COUNT(*) AS n FROM receipts')[0].n).toBe(4);
+  });
+
+  it('un paiement, un reçu : réémettre rend le même numéro', async () => {
+    const reg = await addRegistration(newReg());
+    const first = await issueReceipt(reg, 'Inscriptions générales');
+    const again = await issueReceipt(reg, 'Inscriptions générales');
+    expect(again).toEqual(first);
+    expect(rows('SELECT COUNT(*) AS n FROM receipts')[0].n).toBe(1);
+  });
+
+  it("gèle l'instantané : corriger l'inscription ne réécrit pas le reçu remis", async () => {
+    const reg = await addRegistration(newReg({ amount: 5000, lastName: 'Diop' }));
+    const receipt = await issueReceipt(reg, 'Tournoi de Gala');
+    await updateRegistration({ ...reg, amount: 9999, lastName: 'Falsifie' });
+
+    const reread = await getReceiptByRegistration(reg.id);
+    expect(reread?.snapshot.amount).toBe(5000);
+    expect(reread?.snapshot.lastName).toBe('Diop');
+    expect(reread?.snapshot.activityName).toBe('Tournoi de Gala');
+    expect(reread?.number).toBe(receipt.number);
+  });
+
+  it('compte les impressions et distingue le duplicata dans l\'historique', async () => {
+    const receipt = await issueFor();
+    const once = await markPrinted(receipt);
+    expect(once.printCount).toBe(1);
+    const twice = await markPrinted(once);
+    expect(twice.printCount).toBe(2);
+    // Immuabilité : markPrinted rend un nouvel objet, l'ancien est inchangé.
+    expect(receipt.printCount).toBe(0);
+
+    const events = rows<{ event_type: string }>(
+      "SELECT event_type FROM audit_events WHERE entity_type = 'receipt' ORDER BY created_at, event_type"
+    ).map((e) => e.event_type);
+    expect(events).toEqual(['printed', 'reprinted']);
+  });
+
+  it('survit à la suppression de son inscription, numéro et instantané intacts', async () => {
+    const reg = await addRegistration(newReg({ amount: 2500 }));
+    const receipt = await issueReceipt(reg, 'Inscriptions générales');
+    await deleteRegistration(reg.id);
+
+    expect(await getReceiptByRegistration(reg.id)).toBeNull();
+    const detached = rows<{ number: number; registration_id: string | null; snapshot: string }>(
+      'SELECT number, registration_id, snapshot FROM receipts'
+    );
+    expect(detached).toHaveLength(1);
+    expect(detached[0].registration_id).toBeNull();
+    expect(detached[0].number).toBe(receipt.number);
+    expect(JSON.parse(detached[0].snapshot).amount).toBe(2500);
   });
 });

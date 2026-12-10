@@ -2,6 +2,7 @@ import { Registration, Activity, DEFAULT_ACTIVITY_ID } from '../types';
 import { todayLocalIso } from './dates';
 import type { AuditEvent } from './audit';
 import type { Contact } from './contacts';
+import type { Receipt } from './receipts';
 
 /**
  * Mode démonstration.
@@ -108,6 +109,10 @@ export const demoContacts: Contact[] = [
   { id: 'demo-contact-3', lastName: 'Sarr', firstName: 'Fatou', phone: '77 000 00 03', address: 'Yoff, Dakar', source: 'Liste démo', createdAt: base - 60 * DAY },
   { id: 'demo-contact-4', lastName: 'Kane', firstName: 'Abdou', phone: '77 000 00 13', address: 'Rufisque', createdAt: base - 30 * DAY },
 ];
+
+// --- Reçus de paiement -----------------------------------------------------
+/** Vide au démarrage : la démo émet ses reçus à la demande, comme l'application. */
+export const demoReceipts: Receipt[] = [];
 
 // --- Journal d'audit -------------------------------------------------------
 export const demoAudit: AuditEvent[] = [

@@ -23,6 +23,7 @@ vi.mock('../utils/activities', () => ({
 vi.mock('../utils/contacts', () => ({ searchContacts: async () => [] }));
 
 import RegistrationForm from './RegistrationForm';
+import ReceiptPrintProvider from './ReceiptPrintProvider';
 
 const fill = (id: string, value: string) => {
   const el = document.getElementById(id);
@@ -32,9 +33,11 @@ const fill = (id: string, value: string) => {
 
 const renderFilledForm = async () => {
   render(
-    <MemoryRouter initialEntries={['/add']}>
-      <RegistrationForm />
-    </MemoryRouter>
+    <ReceiptPrintProvider>
+      <MemoryRouter initialEntries={['/add']}>
+        <RegistrationForm />
+      </MemoryRouter>
+    </ReceiptPrintProvider>
   );
   await screen.findByRole('option', { name: 'Inscriptions générales' });
   fill('lastName', 'Diop');

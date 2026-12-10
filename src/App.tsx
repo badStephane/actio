@@ -21,6 +21,7 @@ import { DEMO_MODE } from './utils/demo';
 import actioLogo from './assets/brand/actio-logo.svg';
 import actioLogoDark from './assets/brand/actio-logo-dark.svg';
 import GlobalShortcuts from './components/GlobalShortcuts';
+import ReceiptPrintProvider from './components/ReceiptPrintProvider';
 import { NEW_REGISTRATION_SHORTCUT_LABEL } from './components/shortcuts';
 
 /*
@@ -236,7 +237,9 @@ function AppShell() {
 function App() {
   return (
     <AuthGate>
-      <AppShell />
+      <ReceiptPrintProvider>
+        <AppShell />
+      </ReceiptPrintProvider>
     </AuthGate>
   );
 }

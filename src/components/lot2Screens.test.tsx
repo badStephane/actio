@@ -27,15 +27,18 @@ vi.mock('../utils/excelExport', () => ({ exportToExcel: vi.fn() }));
 
 import Home from '../pages/Home';
 import RegistrationList from './RegistrationList';
+import ReceiptPrintProvider from './ReceiptPrintProvider';
 
 const renderAt = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/registrations" element={<RegistrationList />} />
-      </Routes>
-    </MemoryRouter>
+    <ReceiptPrintProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/registrations" element={<RegistrationList />} />
+        </Routes>
+      </MemoryRouter>
+    </ReceiptPrintProvider>
   );
 
 beforeEach(() => {

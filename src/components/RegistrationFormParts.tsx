@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { CircleExclamationPoint, TriangleExclamationPoint, CircleCheck, Eraser, List, Save, X } from 'lucide-react';
+import { CircleExclamationPoint, TriangleExclamationPoint, CircleCheck, Eraser, List, Printer, Save, X } from 'lucide-react';
 import { Registration } from '../types';
 import { RegistrationFormErrors, displayName, fieldA11y } from './registrationFormModel';
 import { formatIsoDate } from './importReviewModel';
@@ -123,13 +123,16 @@ export const DateField: React.FC<DateFieldProps> = ({ value, today, isOpen, isEd
 
 interface SavedBannerProps {
   saved: Registration | null;
+  /** Imprime le reçu de l'inscription qui vient d'être enregistrée (geste du guichet). */
+  onPrintReceipt: () => void;
+  isPrinting: boolean;
 }
 
 /**
  * Confirmation après enregistrement (Lot 1, 1.2). La zone `role="status"` existe toujours
  * pour que le lecteur d'écran annonce chaque nouveau contenu.
  */
-export const SavedBanner: React.FC<SavedBannerProps> = ({ saved }) => (
+export const SavedBanner: React.FC<SavedBannerProps> = ({ saved, onPrintReceipt, isPrinting }) => (
   <div role="status" className={saved ? 'mx-4 mt-4 short:mt-2' : 'sr-only'}>
     {saved && (
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 short:py-1 rounded-control border border-success-line bg-success-soft text-sm text-success">
@@ -139,12 +142,23 @@ export const SavedBanner: React.FC<SavedBannerProps> = ({ saved }) => (
           <b className="tabular-nums">{formatAmount(saved.amount)}</b> · {paymentLabel(saved.paymentType)}.
         </span>
         {saved.id && (
-          <Link
-            to={`/edit/${encodeURIComponent(saved.id)}?retour=saisie`}
-            className="ml-auto inline-flex items-center min-h-[24px] px-1 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
-          >
-            Modifier{' '}<span className="sr-only">l'inscription de {displayName(saved)}</span>
-          </Link>
+          <span className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onPrintReceipt}
+              disabled={isPrinting}
+              className="inline-flex items-center gap-1 min-h-[24px] px-1 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control disabled:opacity-50"
+            >
+              <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Imprimer le reçu{' '}<span className="sr-only">de {displayName(saved)}</span>
+            </button>
+            <Link
+              to={`/edit/${encodeURIComponent(saved.id)}?retour=saisie`}
+              className="inline-flex items-center min-h-[24px] px-1 font-semibold text-accent-strong underline hover:text-accent-ink rounded-control"
+            >
+              Modifier{' '}<span className="sr-only">l'inscription de {displayName(saved)}</span>
+            </Link>
+          </span>
         )}
       </div>
     )}
