@@ -51,18 +51,26 @@ function PrintOrchestrator({ children }: { children: ReactNode }) {
         if (template.logoDataUrl) await preloadPrintImage(template.logoDataUrl);
 
         flushSync(() => setPending({ receipt, qrSvg, isDuplicate }));
-        try {
-          // Attendu : sur macOS c'est un invoke, et son refus doit remonter à l'opérateur.
-          await printReceipt(template.widthMm);
-          /*
-           * On compte la tentative, pas la feuille sortie : le dialogue système ne dit pas si
-           * l'utilisateur a annulé. Pour une pièce comptable, mieux vaut marquer un DUPLICATA
-           * de trop que de remettre deux originaux du même paiement.
-           */
-          return await markPrinted(receipt);
-        } finally {
-          setPending(null);
-        }
+        /*
+         * Le ticket RESTE monté après l'ordre d'impression, et n'est remplacé qu'au tirage
+         * suivant. Ce n'est pas une négligence : sur macOS, wry appelle
+         * `setCanSpawnSeparateThread(true)` puis `runOperationModalForWindow…`
+         * (wry 0.57.1, `src/wkwebview/mod.rs`), donc l'invoke rend la main AVANT que
+         * l'opérateur ait validé le dialogue. Démonter ici vidait le document pendant que le
+         * dialogue était encore ouvert : page blanche, observée sur un Mac réel. Sur Windows
+         * `window.print()` est bloquant, ce qui rendait le défaut invisible.
+         *
+         * Le ticket laissé en place est en `display: none` hors impression : il ne coûte qu'un
+         * nœud caché, et aucun minuteur n'a à devenir l'arbitre de l'impression.
+         */
+        // Attendu : sur macOS c'est un invoke, et son refus doit remonter à l'opérateur.
+        await printReceipt(template.widthMm);
+        /*
+         * On compte la tentative, pas la feuille sortie : le dialogue système ne dit pas si
+         * l'utilisateur a annulé. Pour une pièce comptable, mieux vaut marquer un DUPLICATA
+         * de trop que de remettre deux originaux du même paiement.
+         */
+        return await markPrinted(receipt);
       } finally {
         setIsPrinting(false);
       }
