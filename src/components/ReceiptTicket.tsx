@@ -38,6 +38,17 @@ export default function ReceiptTicket({ receipt, template, qrSvg, isDuplicate }:
       <div className="receipt-body">
         {isDuplicate && <div className="receipt-duplicata">DUPLICATA</div>}
 
+        {template.logoDataUrl && (
+          /*
+            Logo : chargé et décodé AVANT l'ordre d'impression (voir preloadPrintImage).
+            `<img>` et non fond CSS : les fonds d'impression sont désactivés par défaut dans
+            les navigateurs, le logo partirait au blanc.
+          */
+          <div className="receipt-logo">
+            <img src={template.logoDataUrl} alt="" />
+          </div>
+        )}
+
         {template.headerLines.map((line, i) => (
           <div key={i} className="receipt-header">
             {line}
@@ -52,13 +63,13 @@ export default function ReceiptTicket({ receipt, template, qrSvg, isDuplicate }:
         <Separator />
 
         <div className="receipt-name">{fullName}</div>
-        {snapshot.phone && <div className="receipt-sub">{snapshot.phone}</div>}
-        {snapshot.address && <div className="receipt-sub">{snapshot.address}</div>}
+        {template.showPhone && snapshot.phone && <div className="receipt-sub">{snapshot.phone}</div>}
+        {template.showAddress && snapshot.address && <div className="receipt-sub">{snapshot.address}</div>}
 
         <Separator />
 
         <Line label="Activité" value={snapshot.activityName} />
-        <Line label="Paiement" value={paymentLabel(snapshot.paymentType)} />
+        {template.showPayment && <Line label="Paiement" value={paymentLabel(snapshot.paymentType)} />}
 
         <Separator />
 

@@ -34,7 +34,7 @@ fn vacuum_into_bound_path_copies_migrated_database() {
       .into_iter()
       .map(|m| Migration::new(m.version, m.description.into(), MigrationType::ReversibleUp, m.sql.into(), false))
       .collect();
-    assert_eq!(list.iter().map(|m| m.version).collect::<Vec<_>>(), (1..=13).collect::<Vec<i64>>());
+    assert_eq!(list.iter().map(|m| m.version).collect::<Vec<_>>(), (1..=14).collect::<Vec<i64>>());
     let migrator = Migrator { migrations: std::borrow::Cow::Owned(list), ..Migrator::DEFAULT };
     migrator.run_direct(&mut conn).await.unwrap();
     conn
@@ -57,7 +57,7 @@ fn vacuum_into_bound_path_copies_migrated_database() {
     .fetch_one(&mut copy)
     .await
     .unwrap();
-    assert_eq!((n, version), (1, 13));
+    assert_eq!((n, version), (1, 14));
     // La copie se rouvre avec le même migrateur sans VersionMismatch (sommes de contrôle identiques).
     migrator.run_direct(&mut copy).await.unwrap();
     copy.close().await.unwrap();

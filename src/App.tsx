@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, NavLink, useLocation } from 'react-router';
 import { getVersion } from '@tauri-apps/api/app';
-import { ClipboardList, CirclePlus, House as HomeIcon, Lock, KeyRound, LifeBuoy, CalendarDays, Menu, X, Settings, RotateCcwClock } from 'lucide-react';
+import { ClipboardList, CirclePlus, House as HomeIcon, Lock, KeyRound, LifeBuoy, CalendarDays, Menu, X, Settings, RotateCcwClock, Printer } from 'lucide-react';
 import Home from './pages/Home';
 import Activities from './pages/Activities';
 import ActivityStats from './pages/ActivityStats';
 import Audit from './pages/Audit';
+import ReceiptSettings from './pages/ReceiptSettings';
 import ImportReview from './pages/ImportReview';
 import RegistrationForm from './components/RegistrationForm';
 import RegistrationList from './components/RegistrationList';
@@ -44,6 +45,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/registrations': 'Liste des inscriptions',
   '/activities': 'Activités',
   '/audit': 'Historique',
+  '/receipts': 'Réglages du reçu',
   '/imports/review': 'Contrôle des imports',
 };
 
@@ -79,6 +81,7 @@ function RoutesWithBoundary() {
         <Route path="/activities" element={<Activities />} />
         <Route path="/activities/:id/stats" element={<ActivityStats />} />
         <Route path="/audit" element={<Audit />} />
+        <Route path="/receipts" element={<ReceiptSettings />} />
         <Route path="/imports/review" element={<ImportReview />} />
       </Routes>
     </ErrorBoundary>
@@ -161,6 +164,10 @@ function AppShell() {
               <NavLink to="/audit" className={navLinkClass} onClick={() => setSidebarOpen(false)}>
                 <RotateCcwClock className="h-4 w-4" />
                 Historique
+              </NavLink>
+              <NavLink to="/receipts" className={navLinkClass} onClick={() => setSidebarOpen(false)}>
+                <Printer className="h-4 w-4" />
+                Reçus
               </NavLink>
             </nav>
 

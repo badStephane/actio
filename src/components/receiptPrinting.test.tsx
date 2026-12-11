@@ -140,7 +140,13 @@ describe('garde du CSS d’impression', () => {
     const block = /\.receipt\s*\{[\s\S]*?\n\}/.exec(CSS)?.[0] ?? '';
     expect(block).toContain('background: #fff');
     expect(block).toContain('color: #000');
-    const ticketCss = CSS.slice(CSS.indexOf('.receipt {'));
+    /*
+      La zone gardée s'arrête à l'hôte d'impression : au-delà vivent des styles d'ÉCRAN (le
+      cadre de l'aperçu dans les réglages), qui ont le droit d'utiliser les jetons du thème.
+      Toute classe du ticket lui-même doit donc rester au-dessus de `#receipt-print-root`.
+    */
+    const ticketCss = CSS.slice(CSS.indexOf('.receipt {'), CSS.indexOf('#receipt-print-root'));
+    expect(ticketCss).toContain('.receipt-logo');
     for (const banned of ['var(--color-surface', 'var(--color-ink', 'box-shadow', 'opacity:', 'rgba(']) {
       expect(ticketCss, `${banned} est illisible en thermique`).not.toContain(banned);
     }

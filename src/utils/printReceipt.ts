@@ -20,3 +20,23 @@ export const printReceipt = (widthMm: ReceiptWidthMm): void => {
   if (!existing) document.head.appendChild(style);
   window.print();
 };
+
+/**
+ * Attend que l'image soit décodée, avant de rendre la main.
+ *
+ * Une image en URL de données se décode de façon ASYNCHRONE, même sans réseau, alors que
+ * `window.print()` est un appel synchrone du système : sans cette attente, l'imprimante sort un
+ * rectangle vide à la place du logo. Même piège que le QR, résolu là par un SVG en ligne.
+ *
+ * L'échec rejette plutôt que de laisser passer un blanc : rien n'est perdu, le reçu garde son
+ * numéro et son compteur d'impressions à zéro, donc la prochaine tentative reste un original.
+ */
+export const preloadPrintImage = async (dataUrl: string): Promise<void> => {
+  const image = new Image();
+  image.src = dataUrl;
+  try {
+    await image.decode();
+  } catch {
+    throw new Error('Logo illisible : impression interrompue. Remplacez-le dans les réglages du reçu.');
+  }
+};

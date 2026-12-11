@@ -375,3 +375,100 @@ fn migration_13_adds_receipts_and_widens_audit_types() {
     let _ = std::fs::remove_file(path);
   });
 }
+
+#[test]
+fn migration_14_seeds_one_receipt_template_and_guards_its_fields() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr14");
+    let mut conn = build_v9(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    // Une ligne, et une seule : le gabarit est la papeterie du poste, pas une collection.
+    assert_eq!(count(&mut conn, "receipt_template").await, 1);
+    let row: (i64, i64, String, String, Option<String>, i64, i64, i64, i64) = sqlx::query_as(
+      "SELECT id, width_mm, header_lines, footer_lines, logo_data_url,
+              show_qr, show_phone, show_address, show_payment
+       FROM receipt_template",
+    )
+    .fetch_one(&mut conn)
+    .await
+    .unwrap();
+    assert_eq!(row.0, 1);
+    assert_eq!(row.1, 58);
+    assert_eq!(row.2, "[\"REÇU DE PAIEMENT\"]");
+    assert_eq!(row.3, "[\"Merci de conserver ce reçu.\"]");
+    assert_eq!(row.4, None);
+    assert_eq!((row.5, row.6, row.7, row.8), (1, 1, 1, 1));
+
+    // Relancer les migrations (chaque démarrage) ne réécrit pas un gabarit déjà réglé.
+    sqlx::query("UPDATE receipt_template SET width_mm = 80, header_lines = json_array('MAIRIE')")
+      .execute(&mut conn)
+      .await
+      .unwrap();
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+    let width: i64 = sqlx::query_scalar("SELECT width_mm FROM receipt_template")
+      .fetch_one(&mut conn)
+      .await
+      .unwrap();
+    assert_eq!(width, 80, "un gabarit existant ne doit pas être écrasé");
+
+    // Une deuxième ligne est impossible : la clé primaire est contrainte à 1.
+    let second = sqlx::query(
+      "INSERT INTO receipt_template (id, width_mm, header_lines, footer_lines,
+         show_qr, show_phone, show_address, show_payment, updated_at)
+       VALUES (2, 58, '[]', '[]', 1, 1, 1, 1, 1)",
+    )
+    .execute(&mut conn)
+    .await;
+    assert!(second.is_err(), "une seule ligne de gabarit doit exister");
+
+    // Chaque invariant du gabarit est tenu par le schéma, pas par l'appelant.
+    for sql in [
+      "UPDATE receipt_template SET width_mm = 57",
+      "UPDATE receipt_template SET header_lines = 'pas du json'",
+      "UPDATE receipt_template SET footer_lines = json_object('a', 1)",
+      "UPDATE receipt_template SET show_qr = 2",
+      "UPDATE receipt_template SET logo_data_url = 'javascript:alert(1)'",
+      "UPDATE receipt_template SET logo_data_url = 'data:image/svg+xml;base64,PHN2Zz4='",
+    ] {
+      assert!(
+        sqlx::query(sql).execute(&mut conn).await.is_err(),
+        "le schéma doit refuser : {sql}"
+      );
+    }
+
+    // Le plafond du logo double celui de receiptTemplate.ts (MAX_LOGO_DATA_URL_CHARS).
+    let too_big = format!("data:image/png;base64,{}", "A".repeat(262_200));
+    let over = sqlx::query("UPDATE receipt_template SET logo_data_url = ?1")
+      .bind(&too_big)
+      .execute(&mut conn)
+      .await;
+    assert!(over.is_err(), "un logo au-delà de 256 ko doit être refusé");
+
+    sqlx::query("UPDATE receipt_template SET logo_data_url = 'data:image/png;base64,iVBORw0KGgo='")
+      .execute(&mut conn)
+      .await
+      .unwrap();
+
+    conn.close().await.unwrap();
+
+    // La purge efface les données, pas la papeterie : réinitialiser un poste ne doit pas
+    // obliger l'opérateur à ressaisir l'en-tête de son organisation ni à recharger son logo.
+    let opts = SqliteConnectOptions::from_str("sqlite:").unwrap().filename(&path);
+    let pool = SqlitePoolOptions::new().connect_with(opts).await.unwrap();
+    purge_all(&pool, "avant-reinitialisation_test.db").await.unwrap();
+    let mut conn = pool.acquire().await.unwrap();
+    let kept: (i64, String, Option<String>) =
+      sqlx::query_as("SELECT width_mm, header_lines, logo_data_url FROM receipt_template")
+        .fetch_one(&mut *conn)
+        .await
+        .unwrap();
+    assert_eq!(kept.0, 80);
+    assert_eq!(kept.1, "[\"MAIRIE\"]");
+    assert!(kept.2.is_some(), "le logo doit survivre à la purge");
+    drop(conn);
+    pool.close().await;
+
+    let _ = std::fs::remove_file(path);
+  });
+}

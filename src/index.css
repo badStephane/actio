@@ -573,6 +573,24 @@
 }
 
 /*
+  Logo du reçu. Hauteur bornée et largeur contenue : la zone imprimable fait 48 mm sur un papier
+  de 58. `filter: grayscale(1) contrast(…)` est volontairement absent — le pilote thermique tramera
+  lui-même, et un filtre CSS n'est pas garanti à l'impression.
+*/
+.receipt-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5mm;
+}
+
+.receipt-logo img {
+  max-width: 100%;
+  max-height: 18mm;
+  width: auto;
+  height: auto;
+}
+
+/*
   Hôte du ticket : hors écran en temps normal, seul visible à l'impression.
   Il est monté en portail SUR document.body, à côté de #root et non dedans : un ancêtre en
   `container-type` ou en `overflow` ne doit pas pouvoir le rogner.
@@ -597,4 +615,19 @@
   #receipt-print-root {
     display: block !important;
   }
+}
+
+/*
+  Cadre de l'aperçu dans les réglages. Le ticket garde ses dimensions en millimètres : c'est tout
+  l'intérêt de l'aperçu. Le cadre ne fait que le poser sur un fond neutre et le laisser défiler
+  horizontalement sur une fenêtre étroite, sans jamais le mettre à l'échelle.
+*/
+.receipt-preview-frame {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-surface-line-soft);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
 }
