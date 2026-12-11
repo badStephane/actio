@@ -65,6 +65,27 @@ et l'opérateur le voit à la frappe, pas à l'enregistrement.
   descendants en `position: fixed`, et le Toast de l'écran cesserait d'être ancré à la fenêtre.
   Même piège que la Nouvelle inscription (`guichetLayout.test.ts`), gardé par un test de source.
 
+## Défaut du lot 1 corrigé ici : `window.print()` n'est pas la même chose selon la plateforme
+
+Vérifié dans **tauri 2.12.5** (`src/webview/plugin.rs` : « window.print works on Linux/Windows;
+need to use the API on macOS », et `src/webview/scripts/print.js`) :
+
+- **Windows et Linux** : `window.print()` est la fonction native de la WebView, synchrone.
+- **macOS et iOS** : Tauri la remplace par `invoke('plugin:webview|print')`. Elle rend donc une
+  **promesse**, et exige la permission `core:webview:allow-print` — **absente de
+  `core:default`**, dont la liste effective est
+  `allow-get-all-webviews`, `allow-webview-position`, `allow-webview-size`,
+  `allow-internal-toggle-devtools` (lu dans `gen/schemas/acl-manifests.json`).
+
+Conséquence : **l'impression échouait en silence sur Mac**, et le rejet partait en promesse non
+captée. Deux corrections :
+
+1. `src-tauri/capabilities/macos-print.json`, restreinte à `platforms: ["macOS"]`, accorde
+   `core:webview:allow-print`. Windows et Linux gardent leur surface de permissions minimale.
+2. `printReceipt` **rend** la promesse quand il y en a une, et le fournisseur l'attend : un refus
+   remonte à l'opérateur, et `markPrinted` n'est plus compté avant la fin du dialogue. La
+   validation de largeur, elle, lève toujours de façon synchrone — rien n'est injecté ni imprimé.
+
 ## Pas de greffon `fs`
 
 Le logo est choisi par un `<input type="file">` ordinaire : il ouvre le sélecteur natif dans la

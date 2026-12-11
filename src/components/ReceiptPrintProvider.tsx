@@ -52,7 +52,8 @@ function PrintOrchestrator({ children }: { children: ReactNode }) {
 
         flushSync(() => setPending({ receipt, qrSvg, isDuplicate }));
         try {
-          printReceipt(template.widthMm);
+          // Attendu : sur macOS c'est un invoke, et son refus doit remonter à l'opérateur.
+          await printReceipt(template.widthMm);
           /*
            * On compte la tentative, pas la feuille sortie : le dialogue système ne dit pas si
            * l'utilisateur a annulé. Pour une pièce comptable, mieux vaut marquer un DUPLICATA

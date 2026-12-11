@@ -8,8 +8,20 @@ const PAGE_RULE_ID = 'receipt-page-rule';
  * La règle est injectée et non écrite dans index.css parce qu'`@page` ne peut pas être
  * conditionnée par une classe : la largeur du papier est un réglage, pas une feuille de style.
  * `size: Xmm auto` laisse la hauteur libre — un reçu n'a pas de pagination.
+ *
+ * `window.print` n'est PAS la même chose selon la plateforme (vérifié dans tauri 2.12.5,
+ * `src/webview/plugin.rs` : « window.print works on Linux/Windows; need to use the API on
+ * macOS ») :
+ * - Windows et Linux : la fonction native de la WebView, synchrone, qui ouvre l'aperçu ;
+ * - macOS et iOS : Tauri la remplace par `invoke('plugin:webview|print')`, donc elle rend une
+ *   PROMESSE, et elle exige la permission `core:webview:allow-print` — absente de
+ *   `core:default`, d'où la capability `macos-print.json`.
+ *
+ * La promesse est donc rendue à l'appelant quand il y en a une : sans cela un refus de
+ * permission partirait en rejet non capté et l'impression échouerait en silence sur Mac.
+ * La validation, elle, lève de façon synchrone : rien n'est injecté ni imprimé.
  */
-export const printReceipt = (widthMm: ReceiptWidthMm): void => {
+export const printReceipt = (widthMm: ReceiptWidthMm): Promise<void> => {
   if (!isReceiptWidth(widthMm)) {
     throw new Error(`Largeur de papier non prise en charge : ${String(widthMm)} mm.`);
   }
@@ -18,7 +30,8 @@ export const printReceipt = (widthMm: ReceiptWidthMm): void => {
   style.id = PAGE_RULE_ID;
   style.textContent = `@page { size: ${widthMm}mm auto; margin: 0; }`;
   if (!existing) document.head.appendChild(style);
-  window.print();
+  const result: unknown = window.print();
+  return result instanceof Promise ? (result as Promise<void>) : Promise.resolve();
 };
 
 /**
