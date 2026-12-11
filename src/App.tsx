@@ -7,6 +7,7 @@ import Activities from './pages/Activities';
 import ActivityStats from './pages/ActivityStats';
 import Audit from './pages/Audit';
 import ReceiptSettings from './pages/ReceiptSettings';
+import ReceiptVerify from './pages/ReceiptVerify';
 import ImportReview from './pages/ImportReview';
 import RegistrationForm from './components/RegistrationForm';
 import RegistrationList from './components/RegistrationList';
@@ -46,6 +47,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/activities': 'Activités',
   '/audit': 'Historique',
   '/receipts': 'Réglages du reçu',
+  '/receipts/verify': 'Vérifier un reçu',
   '/imports/review': 'Contrôle des imports',
 };
 
@@ -82,6 +84,7 @@ function RoutesWithBoundary() {
         <Route path="/activities/:id/stats" element={<ActivityStats />} />
         <Route path="/audit" element={<Audit />} />
         <Route path="/receipts" element={<ReceiptSettings />} />
+        <Route path="/receipts/verify" element={<ReceiptVerify />} />
         <Route path="/imports/review" element={<ImportReview />} />
       </Routes>
     </ErrorBoundary>
@@ -165,7 +168,7 @@ function AppShell() {
                 <RotateCcwClock className="h-4 w-4" />
                 Historique
               </NavLink>
-              <NavLink to="/receipts" className={navLinkClass} onClick={() => setSidebarOpen(false)}>
+              <NavLink to="/receipts/verify" className={navLinkClass} onClick={() => setSidebarOpen(false)}>
                 <Printer className="h-4 w-4" />
                 Reçus
               </NavLink>

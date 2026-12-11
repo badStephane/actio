@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { Printer, RotateCcw, TriangleAlert } from 'lucide-react';
 import { DEFAULT_RECEIPT_TEMPLATE, receiptQrPayload, ReceiptTemplate } from '../utils/receiptTemplate';
 import { useReceiptTemplate } from '../components/receiptTemplateContext';
+import ReceiptTabs from '../components/ReceiptTabs';
 import ReceiptTemplateForm from '../components/ReceiptTemplateForm';
 import ReceiptTicket from '../components/ReceiptTicket';
 import { PREVIEW_RECEIPT } from '../components/receiptPreviewSample';
@@ -165,6 +166,7 @@ const ReceiptSettings: React.FC = () => {
 
   return (
     <div className="page short:py-3">
+      <ReceiptTabs />
       {isLoaded ? (
         <TemplateEditor
           initial={template}

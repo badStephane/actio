@@ -118,6 +118,18 @@ export const getReceiptById = async (id: string): Promise<Receipt | null> => {
   return rows.length > 0 ? rowToReceipt(rows[0]) : null;
 };
 
+/**
+ * Lecture par numéro : c'est l'entrée de la vérification au guichet (lot 3). L'index UNIQUE sur
+ * `number` sert la requête, donc aucune colonne ni migration en plus.
+ */
+export const getReceiptByNumber = async (number: number): Promise<Receipt | null> => {
+  if (!Number.isInteger(number) || number < 1) return null;
+  if (DEMO_MODE) return demoReceipts.find((r) => r.number === number) ?? null;
+  const db = await getDb();
+  const rows = await db.select<Row[]>(`SELECT ${COLUMNS} FROM receipts WHERE number = $1 LIMIT 1`, [number]);
+  return rows.length > 0 ? rowToReceipt(rows[0]) : null;
+};
+
 export const getReceiptByRegistration = async (registrationId: string): Promise<Receipt | null> => {
   if (DEMO_MODE) return demoReceipts.find((r) => r.registrationId === registrationId) ?? null;
   const db = await getDb();
