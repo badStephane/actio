@@ -86,6 +86,38 @@ captée. Deux corrections :
    remonte à l'opérateur, et `markPrinted` n'est plus compté avant la fin du dialogue. La
    validation de largeur, elle, lève toujours de façon synchrone — rien n'est injecté ni imprimé.
 
+## Deuxième défaut macOS, trouvé sur un Mac réel : la page blanche
+
+Le dialogue s'ouvrait (donc la capability ci-dessus faisait son travail) mais **l'imprimante
+sortait une page blanche**. Cause lue dans **wry 0.57.1** (`src/wkwebview/mod.rs`,
+`print_with_options`) :
+
+```rust
+// Allow the modal to detach from the current thread and be non-blocker
+print_operation.setCanSpawnSeparateThread(true);
+print_operation.runOperationModalForWindow_delegate_didRunSelector_contextInfo(…)
+```
+
+L'appel **rend la main avant que l'opérateur ait validé**. La séquence réelle était donc :
+
+```
+ticket monté → dialogue ouvert → l'invoke se résout → ticket DÉMONTÉ → l'opérateur valide → document vide
+```
+
+Sur Windows `window.print()` est bloquant et ne rend la main qu'une fois l'impression partie : le
+ticket y était encore présent, et le défaut restait **invisible**. Deuxième fois dans ce lot qu'un
+comportement Windows masque un défaut macOS.
+
+Correction : le ticket **reste monté** après l'ordre d'impression, et n'est remplacé qu'au tirage
+suivant. Pas de minuteur — aucune horloge ne doit devenir l'arbitre d'une impression. Hors
+impression le ticket est en `display: none`, donc le coût est un nœud caché. Deux tests de
+non-régression dans `receiptLogoPrint.test.tsx` : le ticket est encore dans le DOM après
+`markPrinted`, et deux tirages ne laissent qu'un seul `#receipt-print-root`.
+
+**Leçon de méthode** : les deux défauts macOS de ce chantier ont été trouvés l'un par la lecture
+des sources (tauri), l'autre par un essai sur la machine. Aucun test unitaire ne pouvait voir la
+page blanche : il fallait imprimer.
+
 ## Pas de greffon `fs`
 
 Le logo est choisi par un `<input type="file">` ordinaire : il ouvre le sélecteur natif dans la

@@ -153,6 +153,36 @@ describe('logo et impression', () => {
     expect(spies.calls).toEqual(['print', 'markPrinted']);
   });
 
+  /*
+    Défaut observé sur un Mac réel : le dialogue s'ouvrait, et l'imprimante sortait une page
+    BLANCHE. Cause, lue dans wry 0.57.1 (`src/wkwebview/mod.rs`) : `print_with_options` appelle
+    `setCanSpawnSeparateThread(true)` puis `runOperationModalForWindow…`, donc l'appel rend la
+    main AVANT que l'opérateur ait validé. L'invoke se résolvait aussitôt, le ticket était
+    démonté, et l'opération d'impression rendait un document vide. Sur Windows `window.print()`
+    est bloquant, d'où un défaut invisible là-bas.
+
+    Le ticket reste donc monté après l'ordre d'impression. Il n'est remplacé qu'au tirage
+    suivant — aucun minuteur, aucune course à arbitrer.
+  */
+  it('laisse le ticket en place après l’ordre d’impression : le dialogue macOS est asynchrone', async () => {
+    await renderAndPrint();
+    await waitFor(() => expect(spies.calls).toEqual(['preload', 'print', 'markPrinted']));
+
+    const root = document.getElementById('receipt-print-root');
+    expect(root).not.toBeNull();
+    expect(root?.textContent).toContain('0012');
+  });
+
+  it('n’empile pas les tickets : le tirage suivant remplace le précédent', async () => {
+    await renderAndPrint();
+    await waitFor(() => expect(spies.print).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Imprimer' }));
+    await waitFor(() => expect(spies.print).toHaveBeenCalledTimes(2));
+
+    expect(document.querySelectorAll('#receipt-print-root')).toHaveLength(1);
+  });
+
   it('imprime à la largeur du gabarit enregistré, pas à celle par défaut', async () => {
     spies.loadTemplate.mockResolvedValue({
       template: { ...DEFAULT_RECEIPT_TEMPLATE, widthMm: 80, logoDataUrl: null, showQr: false },
