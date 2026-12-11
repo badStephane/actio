@@ -75,3 +75,5 @@ originaux du même paiement.
 - **Calage physique sur l'imprimante réelle** : les pilotes thermiques Windows décalent souvent de
   3 à 5 mm, et cela ne se voit que sur le papier. Non vérifiable hors du matériel.
 - **Lot 2 : livré**, voir [06-build-recus-personnalisables.md](./06-build-recus-personnalisables.md).
+- **Lot 3 : livré** (vérifier un reçu présenté), voir
+  [07-build-recus-verification.md](./07-build-recus-verification.md).

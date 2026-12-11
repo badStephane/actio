@@ -25,6 +25,15 @@ const store = vi.hoisted(() => ({
   save: vi.fn(),
 }));
 
+/*
+  L'écran porte depuis le lot 3 la barre d'onglets « Vérifier / Gabarit », qui est faite de
+  NavLink : sans routeur autour, react-router lève. On le remplace ici plutôt que d'envelopper
+  chaque render, parce que les onglets ne sont pas l'objet de ces tests.
+*/
+vi.mock('react-router', () => ({
+  NavLink: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+}));
+
 vi.mock('../utils/receiptTemplateStore', () => ({
   loadReceiptTemplate: store.load,
   saveReceiptTemplate: store.save,

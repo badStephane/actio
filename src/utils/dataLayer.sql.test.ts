@@ -57,7 +57,8 @@ import {
   verifyRecoveryCode,
 } from './auth';
 import { findSuspiciousRegistrations, markReviewed } from './importReview';
-import { getReceiptByRegistration, issueReceipt, markPrinted } from './receipts';
+import { getReceiptByNumber, getReceiptByRegistration, issueReceipt, markPrinted } from './receipts';
+import { verifyReceipt } from './receiptVerifyStore';
 import { loadReceiptTemplate, saveReceiptTemplate } from './receiptTemplateStore';
 import { DEFAULT_RECEIPT_TEMPLATE, ReceiptTemplate } from './receiptTemplate';
 
@@ -391,6 +392,83 @@ describe('reçus de paiement', () => {
     expect(detached[0].registration_id).toBeNull();
     expect(detached[0].number).toBe(receipt.number);
     expect(JSON.parse(detached[0].snapshot).amount).toBe(2500);
+  });
+});
+
+describe('vérification d’un reçu (lot 3)', () => {
+  /** Nom réel de l'activité semée par la migration 1 : l'instantané doit le porter, sinon
+   *  l'activité ressortirait comme « modifiée » alors que rien n'a bougé. */
+  const ACT_NAME = 'Inscriptions générales';
+  const issueFor = async (overrides: Record<string, unknown> = {}, activityName = ACT_NAME) =>
+    issueReceipt(await addRegistration(newReg(overrides)), activityName);
+
+  it('retrouve un reçu par son numéro, et rend null pour un numéro libre', async () => {
+    const receipt = await issueFor({ lastName: 'Diop' });
+
+    const found = await getReceiptByNumber(receipt.number);
+    expect(found?.id).toBe(receipt.id);
+    expect(found?.snapshot.lastName).toBe('Diop');
+    expect(await getReceiptByNumber(receipt.number + 1)).toBeNull();
+  });
+
+  it('vérifie un numéro tapé à la main et ne signale aucune différence', async () => {
+    const receipt = await issueFor();
+
+    const result = await verifyReceipt('0001');
+    expect(result.status).toBe('verified');
+    if (result.status !== 'verified') return;
+    expect(result.receipt.number).toBe(receipt.number);
+    expect(result.changed).toEqual([]);
+    expect(result.registration?.id).toBe(receipt.registrationId);
+    expect(result.activityName).toBe(ACT_NAME);
+  });
+
+  it('montre ce qui a changé depuis l’émission, sans réécrire le reçu', async () => {
+    const reg = await addRegistration(newReg({ amount: 5000, lastName: 'Diop' }));
+    const receipt = await issueReceipt(reg, ACT_NAME);
+    await updateRegistration({ ...reg, amount: 9999, lastName: 'Corrige' });
+
+    const result = await verifyReceipt(`ACTIO:${receipt.number}:${receipt.id}`);
+    expect(result.status).toBe('verified');
+    if (result.status !== 'verified') return;
+    expect(result.changed).toEqual(['lastName', 'amount']);
+    expect(result.receipt.snapshot.amount).toBe(5000);
+    expect(result.registration?.amount).toBe(9999);
+  });
+
+  it('dit qu’un reçu est détaché quand son inscription a été supprimée', async () => {
+    const receipt = await issueFor({ amount: 2500 });
+    await deleteRegistration(receipt.registrationId as string);
+
+    const result = await verifyReceipt(String(receipt.number));
+    expect(result.status).toBe('verified');
+    if (result.status !== 'verified') return;
+    expect(result.registration).toBeNull();
+    expect(result.changed).toEqual([]);
+    expect(result.receipt.snapshot.amount).toBe(2500);
+  });
+
+  it('refuse un QR dont l’identifiant ne correspond pas au numéro imprimé', async () => {
+    const receipt = await issueFor();
+
+    const result = await verifyReceipt(`ACTIO:${receipt.number}:00000000-dead-beef`);
+    expect(result).toEqual({ status: 'mismatch', number: receipt.number });
+  });
+
+  it('distingue un numéro inconnu d’une saisie illisible', async () => {
+    await issueFor();
+
+    expect(await verifyReceipt('4242')).toEqual({ status: 'unknown', number: 4242 });
+    expect(await verifyReceipt('pas un numéro')).toEqual({ status: 'invalid' });
+  });
+
+  it('ne journalise rien : vérifier est une lecture', async () => {
+    const receipt = await issueFor();
+    const before = rows<{ n: number }>("SELECT COUNT(*) AS n FROM audit_events")[0].n;
+
+    await verifyReceipt(String(receipt.number));
+
+    expect(rows<{ n: number }>("SELECT COUNT(*) AS n FROM audit_events")[0].n).toBe(before);
   });
 });
 
