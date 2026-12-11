@@ -22,6 +22,8 @@ const EVENT_LABEL: Record<EventType, string> = {
   password_changed: 'Mot de passe modifié',
   recovery_used: 'Code de récupération utilisé',
   audit_cleared: 'Historique effacé',
+  printed: 'Reçu imprimé',
+  reprinted: 'Duplicata imprimé',
 };
 
 const EVENT_ORDER = Object.keys(EVENT_LABEL) as EventType[];
@@ -38,6 +40,9 @@ const EVENT_BADGE: Record<EventType, string> = {
   reset: 'bg-red-100 text-red-800',
   password_changed: 'bg-indigo-100 text-indigo-700',
   recovery_used: 'bg-indigo-100 text-indigo-700',
+  printed: 'bg-sky-100 text-sky-800',
+  // Ambre comme « archivée » : un duplicata n'est pas une erreur, mais il se remarque.
+  reprinted: 'bg-amber-100 text-amber-800',
   audit_cleared: 'bg-gray-200 text-gray-800',
 };
 
@@ -45,6 +50,7 @@ const ENTITY_LABEL: Record<EntityType, string> = {
   registration: 'Inscription',
   activity: 'Activité',
   system: 'Système',
+  receipt: 'Reçu',
 };
 
 const formatDateTime = (ts: number): string =>

@@ -369,6 +369,9 @@ pub async fn purge_all(pool: &Pool<Sqlite>, backup_name: &str) -> Result<(), Str
   let fail = |e: sqlx::Error| format!("Effacement impossible, rien n'a été modifié : {e}");
   let mut tx = pool.begin().await.map_err(fail)?;
   for sql in [
+    // Avant registrations : la purge efface aussi les reçus, pour que la numérotation
+    // reparte de 1 sur une base remise à zéro plutôt que de prolonger une série morte.
+    "DELETE FROM receipts",
     "DELETE FROM registrations",
     "DELETE FROM amount_review",
     "DELETE FROM contacts",

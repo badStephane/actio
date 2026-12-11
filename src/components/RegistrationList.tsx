@@ -13,6 +13,8 @@ import { ActivityPicker, RegistrationListSkeleton, RegistrationStatsStrip } from
 import { useToast } from './useToast';
 import { useFlashToast } from './useFlashToast';
 import { errorMessage } from './uiFormat';
+import { useReceiptPrint } from './receiptPrintContext';
+import { formatReceiptNumber } from '../utils/receipts';
 import RegistrationListToolbar from './RegistrationListToolbar';
 import {
   EMPTY_FILTERS,
@@ -39,6 +41,7 @@ const RegistrationList: React.FC = () => {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast, showToast, closeToast } = useToast();
+  const { printFor, isPrinting } = useReceiptPrint();
   useFlashToast(showToast);
   const { filters, sortKey, sortDirection, pageSize } = list;
   const deferredSearch = useDeferredValue(filters.search);
@@ -102,6 +105,17 @@ const RegistrationList: React.FC = () => {
       exportToExcel(filteredRegistrations, activities, buildExportFilename(filters, activitiesById[filters.activity]));
     } catch (err) {
       showToast('error', errorMessage(err, 'L\'export Excel a échoué.'));
+    }
+  };
+
+  const handlePrintReceipt = async (registration: Registration) => {
+    const activityName = activitiesById[registration.activityId]?.name ?? 'Activité inconnue';
+    try {
+      const receipt = await printFor(registration, activityName);
+      const copy = receipt.printCount > 1 ? ` (duplicata n° ${receipt.printCount})` : '';
+      showToast('success', `Reçu n° ${formatReceiptNumber(receipt.number)} envoyé à l'impression${copy}.`);
+    } catch (err) {
+      showToast('error', errorMessage(err, "L'impression du reçu a échoué."));
     }
   };
 
@@ -177,6 +191,8 @@ const RegistrationList: React.FC = () => {
             sortDirection={sortDirection}
             onToggleSort={toggleSort}
             onDelete={setDeleteTargetId}
+            onPrintReceipt={handlePrintReceipt}
+            isPrinting={isPrinting}
           />
         )}
       </div>

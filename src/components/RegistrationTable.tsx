@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
-import { Pencil, Trash, ChevronUp, ChevronDown, ChevronsUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Pencil, Trash, Printer, ChevronUp, ChevronDown, ChevronsUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Activity, Registration } from '../types';
 import { formatAmount, formatDateShort } from './uiFormat';
 import PaymentBadge from './PaymentBadge';
@@ -17,6 +17,10 @@ interface RegistrationTableProps {
   sortDirection: SortDirection;
   onToggleSort: (key: SortKey) => void;
   onDelete: (id: string) => void;
+  /** Imprime le reçu de paiement de la ligne (émis à la première impression). */
+  onPrintReceipt: (registration: Registration) => void;
+  /** Désarme les boutons pendant qu'une impression est en cours. */
+  isPrinting: boolean;
 }
 
 const SORTABLE_HEADERS: { key: SortKey; label: string; align: 'left' | 'right' }[] = [
@@ -33,6 +37,8 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
   sortDirection,
   onToggleSort,
   onDelete,
+  onPrintReceipt,
+  isPrinting,
 }) => {
   const ariaSortFor = (column: SortKey): 'ascending' | 'descending' | 'none' => {
     if (sortKey !== column) return 'none';
@@ -104,6 +110,15 @@ const RegistrationTable: React.FC<RegistrationTableProps> = ({
               </td>
               <td className="px-3 py-2">
                 <div className="flex items-center justify-center gap-1">
+                  <button
+                    onClick={() => onPrintReceipt(r)}
+                    disabled={isPrinting}
+                    aria-label={`Imprimer le reçu de ${fullName}`}
+                    title="Imprimer le reçu"
+                    className="btn-icon text-ink-soft hover:bg-surface-alt disabled:opacity-50"
+                  >
+                    <Printer className="h-4 w-4" aria-hidden="true" />
+                  </button>
                   <Link
                     to={`/edit/${r.id}`}
                     aria-label={`Modifier l'inscription de ${fullName}`}

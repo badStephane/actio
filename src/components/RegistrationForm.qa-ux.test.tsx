@@ -32,6 +32,7 @@ vi.mock('../utils/contacts', () => ({ searchContacts: mocks.searchContacts }));
 
 import RegistrationForm from './RegistrationForm';
 import GlobalShortcuts from './GlobalShortcuts';
+import ReceiptPrintProvider from './ReceiptPrintProvider';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
 
@@ -63,14 +64,16 @@ const type = (id: string, value: string) => fireEvent.change(field(id), { target
 
 const renderSaisie = async (path = '/add?activity=act-plage') => {
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <GlobalShortcuts />
-      <Routes>
-        <Route path="/" element={<p>Accueil</p>} />
-        <Route path="/add" element={<RegistrationForm />} />
-        <Route path="/edit/:id" element={<RegistrationForm />} />
-      </Routes>
-    </MemoryRouter>
+    <ReceiptPrintProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <GlobalShortcuts />
+        <Routes>
+          <Route path="/" element={<p>Accueil</p>} />
+          <Route path="/add" element={<RegistrationForm />} />
+          <Route path="/edit/:id" element={<RegistrationForm />} />
+        </Routes>
+      </MemoryRouter>
+    </ReceiptPrintProvider>
   );
   await screen.findByRole('option', { name: /Sortie Plage/ });
 };
@@ -230,13 +233,15 @@ describe('QA UX : autocomplétion après choix d’un contact (1.5)', () => {
 describe('QA UX : raccourcis globaux (D22) et verrou (D4, M5 Front)', () => {
   it('Ctrl+N : défaut navigateur toujours annulé ; ignoré si l’app est inerte (verrouillée) ou une modale ouverte', async () => {
     render(
-      <MemoryRouter initialEntries={['/']}>
-        <GlobalShortcuts />
-        <Routes>
-          <Route path="/" element={<p>Accueil</p>} />
-          <Route path="/add" element={<p>Saisie</p>} />
-        </Routes>
-      </MemoryRouter>
+      <ReceiptPrintProvider>
+        <MemoryRouter initialEntries={['/']}>
+          <GlobalShortcuts />
+          <Routes>
+            <Route path="/" element={<p>Accueil</p>} />
+            <Route path="/add" element={<p>Saisie</p>} />
+          </Routes>
+        </MemoryRouter>
+      </ReceiptPrintProvider>
     );
     const locked = document.createElement('div');
     locked.setAttribute('inert', '');
@@ -261,13 +266,15 @@ describe('QA UX : raccourcis globaux (D22) et verrou (D4, M5 Front)', () => {
   it('Ctrl+N en modification : rien ne se passe, la correction en cours est gardée', async () => {
     await renderSaisie();
     render(
-      <MemoryRouter initialEntries={['/edit/r1']}>
-        <GlobalShortcuts />
-        <Routes>
-          <Route path="/edit/:id" element={<p>Modification</p>} />
-          <Route path="/add" element={<p>Saisie vide</p>} />
-        </Routes>
-      </MemoryRouter>
+      <ReceiptPrintProvider>
+        <MemoryRouter initialEntries={['/edit/r1']}>
+          <GlobalShortcuts />
+          <Routes>
+            <Route path="/edit/:id" element={<p>Modification</p>} />
+            <Route path="/add" element={<p>Saisie vide</p>} />
+          </Routes>
+        </MemoryRouter>
+      </ReceiptPrintProvider>
     );
     act(() => { fireEvent.keyDown(window, { key: 'n', ctrlKey: true }); });
     expect(screen.getByText('Modification')).toBeTruthy();

@@ -89,3 +89,60 @@ CREATE INDEX IF NOT EXISTS registrations_created_at_idx ON registrations (create
 /// et date de fin de blocage (ms epoch), pour le backoff exponentiel.
 pub const MIGRATION_12_AUTH_BACKOFF: &str = "ALTER TABLE auth_settings ADD COLUMN failed_attempts INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE auth_settings ADD COLUMN locked_until INTEGER;";
+
+/// Reçus de paiement (pièces comptables) et élargissement de l'historique.
+///
+/// Un reçu est IMMUABLE : il porte un instantané JSON des valeurs au moment de l'émission et ne
+/// relit jamais l'inscription. Corriger un montant demain ne doit pas réécrire le papier déjà
+/// remis hier. Un déclencheur refuse toute écriture sur les colonnes du reçu ; seul
+/// `print_count` bouge, pour marquer les réimpressions en DUPLICATA.
+///
+/// `registration_id` est NULLABLE avec ON DELETE SET NULL : supprimer une inscription détache le
+/// reçu sans le détruire. Une pièce comptable ne disparaît pas parce qu'on a corrigé une liste ;
+/// l'instantané suffit à la relire.
+///
+/// `registration_id` est donc HORS du déclencheur d'immuabilité, et ce n'est pas un oubli :
+/// vérifié en 3.54, l'action ON DELETE SET NULL déclenche un `BEFORE UPDATE OF registration_id`
+/// quel que soit `recursive_triggers`, et l'ABORT annule le DELETE entier — une inscription
+/// ayant un reçu deviendrait impossible à supprimer. Le lien n'a de toute façon pas de valeur
+/// probante : ce qui a été imprimé vit dans `snapshot`, lui gelé.
+///
+/// `audit_events` est reconstruite (SQLite ne sait pas modifier une contrainte CHECK) pour
+/// accepter `printed` / `reprinted` et l'entité `receipt`. L'index et le déclencheur
+/// d'immuabilité, perdus avec la table, sont recréés — même patron que la migration 10.
+pub const MIGRATION_13_RECEIPTS: &str = "CREATE TABLE IF NOT EXISTS receipts (
+  id TEXT PRIMARY KEY NOT NULL,
+  number INTEGER NOT NULL UNIQUE,
+  registration_id TEXT REFERENCES registrations(id) ON DELETE SET NULL,
+  snapshot TEXT NOT NULL,
+  issued_at INTEGER NOT NULL,
+  print_count INTEGER NOT NULL DEFAULT 0
+);
+-- UNIQUE et non simple index : un paiement, un reçu. Deux clics sur « Imprimer » ne doivent
+-- pas consommer deux numéros pour la même inscription. SQLite tolère plusieurs NULL dans un
+-- index unique, donc les reçus détachés (inscription supprimée) cohabitent sans conflit.
+CREATE UNIQUE INDEX IF NOT EXISTS receipts_registration_id_idx ON receipts (registration_id);
+CREATE INDEX IF NOT EXISTS receipts_issued_at_idx ON receipts (issued_at DESC);
+CREATE TRIGGER IF NOT EXISTS receipts_immutable
+BEFORE UPDATE OF id, number, snapshot, issued_at ON receipts
+BEGIN
+  SELECT RAISE(ABORT, 'RECEIPT_IMMUTABLE');
+END;
+CREATE TABLE audit_events_v13 (
+  id TEXT PRIMARY KEY NOT NULL,
+  event_type TEXT NOT NULL CHECK(event_type IN ('created','updated','deleted','archived','unarchived','imported','restored','backup_exported','reset','password_changed','recovery_used','audit_cleared','printed','reprinted')),
+  entity_type TEXT NOT NULL CHECK(entity_type IN ('registration','activity','system','receipt')),
+  entity_id TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  details TEXT,
+  created_at INTEGER NOT NULL
+);
+INSERT INTO audit_events_v13 (id, event_type, entity_type, entity_id, summary, details, created_at)
+  SELECT id, event_type, entity_type, entity_id, summary, details, created_at FROM audit_events;
+DROP TABLE audit_events;
+ALTER TABLE audit_events_v13 RENAME TO audit_events;
+CREATE INDEX IF NOT EXISTS audit_events_created_at_idx ON audit_events (created_at DESC);
+CREATE TRIGGER audit_events_no_update BEFORE UPDATE ON audit_events
+BEGIN
+  SELECT RAISE(ABORT, 'AUDIT_IMMUTABLE');
+END;";

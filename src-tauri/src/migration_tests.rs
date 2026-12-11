@@ -275,3 +275,103 @@ fn restore_validation_upgrades_old_backup_and_rejects_newer() {
     }
   });
 }
+
+#[test]
+fn migration_13_adds_receipts_and_widens_audit_types() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr13");
+    let mut conn = build_v9(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+    // Relancer est sans effet (comme au démarrage suivant de l'app).
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    // L'historique survit à la reconstruction de la table, et son immuabilité avec lui.
+    assert_eq!(count(&mut conn, "audit_events").await, 8, "aucun événement perdu");
+    let err = sqlx::query("UPDATE audit_events SET summary = 'falsifie' WHERE id = 'e1'")
+      .execute(&mut conn)
+      .await
+      .unwrap_err()
+      .to_string();
+    assert!(err.contains("AUDIT_IMMUTABLE"), "{err}");
+
+    // Les types élargis sont acceptés, un type inconnu reste refusé.
+    for (id, event_type) in [("p1", "printed"), ("p2", "reprinted")] {
+      sqlx::query(
+        "INSERT INTO audit_events (id, event_type, entity_type, entity_id, summary, created_at)
+         VALUES (?1, ?2, 'receipt', 'rc1', 'Reçu n° 1', 20)",
+      )
+      .bind(id)
+      .bind(event_type)
+      .execute(&mut conn)
+      .await
+      .unwrap();
+    }
+    let bad = sqlx::query(
+      "INSERT INTO audit_events (id, event_type, entity_type, entity_id, summary, created_at)
+       VALUES ('p3', 'teleporte', 'receipt', 'rc1', 'x', 21)",
+    )
+    .execute(&mut conn)
+    .await;
+    assert!(bad.is_err(), "un type d'événement inconnu doit être refusé");
+
+    // Le numéro de reçu est unique : jamais deux reçus pour le même numéro.
+    sqlx::query(
+      "INSERT INTO receipts (id, number, registration_id, snapshot, issued_at)
+       VALUES ('rc1', 1, 'r1', '{\"amount\":5000}', 30)",
+    )
+    .execute(&mut conn)
+    .await
+    .unwrap();
+    let dup = sqlx::query(
+      "INSERT INTO receipts (id, number, registration_id, snapshot, issued_at)
+       VALUES ('rc2', 1, 'r2', '{}', 31)",
+    )
+    .execute(&mut conn)
+    .await;
+    assert!(dup.is_err(), "le numéro de reçu doit être unique");
+
+    // Un paiement, un reçu : une deuxième émission pour la même inscription est refusée.
+    let twice = sqlx::query(
+      "INSERT INTO receipts (id, number, registration_id, snapshot, issued_at)
+       VALUES ('rc3', 2, 'r1', '{}', 32)",
+    )
+    .execute(&mut conn)
+    .await;
+    assert!(twice.is_err(), "deux reçus pour une même inscription doivent être refusés");
+
+    // Supprimer l'inscription détache le reçu mais ne le détruit pas : c'est une pièce comptable.
+    sqlx::query("DELETE FROM registrations WHERE id = 'r1'")
+      .execute(&mut conn)
+      .await
+      .unwrap();
+    // Plusieurs reçus détachés cohabitent : l'index unique tolère les NULL.
+    sqlx::query(
+      "INSERT INTO receipts (id, number, registration_id, snapshot, issued_at)
+       VALUES ('rc4', 4, NULL, '{}', 33), ('rc5', 5, NULL, '{}', 34)",
+    )
+    .execute(&mut conn)
+    .await
+    .unwrap();
+
+    let orphan: (i64, Option<String>, String) =
+      sqlx::query_as("SELECT number, registration_id, snapshot FROM receipts WHERE id = 'rc1'")
+        .fetch_one(&mut conn)
+        .await
+        .unwrap();
+    assert_eq!(orphan, (1, None, "{\"amount\":5000}".to_string()));
+
+    // Seul le compteur d'impressions bouge : le reste du reçu est gelé.
+    sqlx::query("UPDATE receipts SET print_count = print_count + 1 WHERE id = 'rc1'")
+      .execute(&mut conn)
+      .await
+      .unwrap();
+    let frozen = sqlx::query("UPDATE receipts SET snapshot = '{\"amount\":0}' WHERE id = 'rc1'")
+      .execute(&mut conn)
+      .await
+      .unwrap_err()
+      .to_string();
+    assert!(frozen.contains("RECEIPT_IMMUTABLE"), "{frozen}");
+
+    let _ = std::fs::remove_file(path);
+  });
+}

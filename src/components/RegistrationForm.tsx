@@ -35,6 +35,8 @@ import { useSessionEntries } from './useSessionEntries';
 import { useEntryTiming } from './useEntryTiming';
 import { useFlashToast } from './useFlashToast';
 import { useToast } from './useToast';
+import { useReceiptPrint } from './receiptPrintContext';
+import { formatReceiptNumber } from '../utils/receipts';
 import { FOCUS_LAST_NAME_EVENT } from './shortcuts';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -79,6 +81,7 @@ const RegistrationForm: React.FC = () => {
   const { entries, addEntry } = useSessionEntries();
   const timing = useEntryTiming();
   const { toast, showToast, closeToast } = useToast();
+  const { printFor, isPrinting } = useReceiptPrint();
   useFlashToast(showToast);
 
   const activitiesById = useMemo(() => new Map(activities.map(a => [a.id, a])), [activities]);
@@ -300,6 +303,19 @@ const RegistrationForm: React.FC = () => {
 
   const selectableActivities = activities.filter(a => !a.archivedAt || a.id === formData.activityId);
   const currentActivity = activitiesById.get(formData.activityId);
+
+  /** Reçu de la dernière inscription enregistrée : le geste naturel juste après la saisie. */
+  const handlePrintReceipt = async () => {
+    if (!lastSaved) return;
+    const activityName = activitiesById.get(lastSaved.activityId)?.name ?? 'Activité inconnue';
+    try {
+      const receipt = await printFor(lastSaved, activityName);
+      const copy = receipt.printCount > 1 ? ` (duplicata n° ${receipt.printCount})` : '';
+      showToast('success', `Reçu n° ${formatReceiptNumber(receipt.number)} envoyé à l'impression${copy}.`);
+    } catch (err) {
+      showToast('error', errorMessage(err, "L'impression du reçu a échoué."));
+    }
+  };
   const isSubmitDisabled = isSubmitting || activitiesState !== 'ready';
 
   return (
@@ -319,7 +335,11 @@ const RegistrationForm: React.FC = () => {
               onRetry={() => void loadActivities()}
             />
 
-            <SavedBanner saved={isEditMode ? null : lastSaved} />
+            <SavedBanner
+              saved={isEditMode ? null : lastSaved}
+              onPrintReceipt={handlePrintReceipt}
+              isPrinting={isPrinting}
+            />
 
             <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 short:py-3 short:gap-3">
               <IdentityFields

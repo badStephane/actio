@@ -13,8 +13,10 @@ export type EventType =
   | 'reset'
   | 'password_changed'
   | 'recovery_used'
-  | 'audit_cleared';
-export type EntityType = 'registration' | 'activity' | 'system';
+  | 'audit_cleared'
+  | 'printed'
+  | 'reprinted';
+export type EntityType = 'registration' | 'activity' | 'system' | 'receipt';
 
 /** Événements d'administration (entité `system`). `backup_exported`, `restored` et `reset`
  *  sont écrits par les commandes Rust ; les autres par la couche TS. */
