@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/macOS-schema.json",
+  "identifier": "macos-print",
+  "description": "Impression du reçu sur macOS. Tauri y remplace window.print() par un invoke interne (plugin:webview|print, voir tauri/src/webview/scripts/print.js), que core:default n'autorise PAS : sans cette permission l'impression échoue en silence sur Mac. Windows et Linux gardent le window.print() natif de la WebView, donc la permission leur reste inutile.",
+  "platforms": ["macOS"],
+  "windows": ["main"],
+  "permissions": ["core:webview:allow-print"]
+}

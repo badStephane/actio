@@ -140,7 +140,13 @@ describe('garde du CSS d’impression', () => {
     const block = /\.receipt\s*\{[\s\S]*?\n\}/.exec(CSS)?.[0] ?? '';
     expect(block).toContain('background: #fff');
     expect(block).toContain('color: #000');
-    const ticketCss = CSS.slice(CSS.indexOf('.receipt {'));
+    /*
+      La zone gardée s'arrête à l'hôte d'impression : au-delà vivent des styles d'ÉCRAN (le
+      cadre de l'aperçu dans les réglages), qui ont le droit d'utiliser les jetons du thème.
+      Toute classe du ticket lui-même doit donc rester au-dessus de `#receipt-print-root`.
+    */
+    const ticketCss = CSS.slice(CSS.indexOf('.receipt {'), CSS.indexOf('#receipt-print-root'));
+    expect(ticketCss).toContain('.receipt-logo');
     for (const banned of ['var(--color-surface', 'var(--color-ink', 'box-shadow', 'opacity:', 'rgba(']) {
       expect(ticketCss, `${banned} est illisible en thermique`).not.toContain(banned);
     }
@@ -159,5 +165,41 @@ describe('génération du QR', () => {
     expect(svg).toContain('viewBox');
     // Une marge nulle : chaque millimètre compte sur 48 mm imprimables.
     expect(svg).not.toContain('viewBox="0 0 0 0"');
+  });
+});
+
+describe('window.print selon la plateforme', () => {
+  /*
+   * Vérifié dans tauri 2.12.5 (`src/webview/plugin.rs` et `scripts/print.js`) : sur macOS et
+   * iOS, Tauri remplace `window.print` par `invoke('plugin:webview|print')`. La fonction rend
+   * donc une promesse, et exige `core:webview:allow-print`, absente de `core:default`.
+   * Sans propagation de cette promesse, un refus de permission échouerait en silence.
+   */
+  afterEach(() => {
+    document.getElementById('receipt-page-rule')?.remove();
+    vi.unstubAllGlobals();
+  });
+
+  it('propage le refus de l’invoke macOS au lieu de le laisser en rejet non capté', async () => {
+    vi.stubGlobal(
+      'print',
+      vi.fn(() => Promise.reject(new Error('webview.print not allowed')))
+    );
+    await expect(printReceipt(58)).rejects.toThrow(/not allowed/);
+  });
+
+  it('rend une promesse résolue quand window.print est la fonction synchrone de Windows', async () => {
+    vi.stubGlobal('print', vi.fn());
+    await expect(printReceipt(80)).resolves.toBeUndefined();
+  });
+
+  it('déclare la permission d’impression macOS, que core:default n’accorde pas', () => {
+    const capability = JSON.parse(read('../../src-tauri/capabilities/macos-print.json')) as {
+      platforms: string[];
+      permissions: string[];
+    };
+    expect(capability.permissions).toContain('core:webview:allow-print');
+    // Restreinte à macOS : Windows et Linux gardent le window.print() natif de la WebView.
+    expect(capability.platforms).toEqual(['macOS']);
   });
 });

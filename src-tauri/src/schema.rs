@@ -146,3 +146,40 @@ CREATE TRIGGER audit_events_no_update BEFORE UPDATE ON audit_events
 BEGIN
   SELECT RAISE(ABORT, 'AUDIT_IMMUTABLE');
 END;";
+
+/// Gabarit du reçu : la papeterie du poste, réglable par l'opérateur (lot 2).
+///
+/// Une seule ligne (`id = 1`, même patron qu'`auth_settings`) : c'est un réglage, pas une
+/// collection. Elle est semée par la migration avec les valeurs du lot 1, en `INSERT OR IGNORE`
+/// pour qu'un redémarrage ne réécrive jamais un gabarit déjà réglé.
+///
+/// Les invariants vivent ici et non dans le code appelant :
+/// - `width_mm` dans le catalogue des papiers connus (58 ou 80) ;
+/// - `header_lines` / `footer_lines` sont des TABLEAUX JSON, ce sur quoi le TS se fie pour les
+///   relire — `json_valid` seul ne suffit pas, un objet est du JSON valide ;
+/// - les bascules valent 0 ou 1, jamais autre chose ;
+/// - le logo est une URL de données PNG ou JPEG, plafonnée à 256 ko. Pas de SVG : du script peut
+///   y vivre, et le thermique ne le rendrait pas mieux. Le plafond double
+///   `MAX_LOGO_DATA_URL_CHARS` côté TS ; celui-ci est le dernier rempart.
+///
+/// Le logo est stocké en base, donc emporté par la sauvegarde (un `VACUUM INTO` du fichier) :
+/// une restauration est précisément le moment où l'en-tête d'une organisation doit revenir.
+pub const MIGRATION_14_RECEIPT_TEMPLATE: &str = "CREATE TABLE IF NOT EXISTS receipt_template (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  width_mm INTEGER NOT NULL CHECK(width_mm IN (58, 80)),
+  header_lines TEXT NOT NULL CHECK(json_valid(header_lines) AND json_type(header_lines) = 'array'),
+  footer_lines TEXT NOT NULL CHECK(json_valid(footer_lines) AND json_type(footer_lines) = 'array'),
+  logo_data_url TEXT CHECK(logo_data_url IS NULL OR (
+    length(logo_data_url) <= 262144
+    AND (logo_data_url LIKE 'data:image/png;base64,%' OR logo_data_url LIKE 'data:image/jpeg;base64,%')
+  )),
+  show_qr INTEGER NOT NULL CHECK(show_qr IN (0, 1)),
+  show_phone INTEGER NOT NULL CHECK(show_phone IN (0, 1)),
+  show_address INTEGER NOT NULL CHECK(show_address IN (0, 1)),
+  show_payment INTEGER NOT NULL CHECK(show_payment IN (0, 1)),
+  updated_at INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO receipt_template
+  (id, width_mm, header_lines, footer_lines, logo_data_url, show_qr, show_phone, show_address, show_payment, updated_at)
+  VALUES (1, 58, json_array('REÇU DE PAIEMENT'), json_array('Merci de conserver ce reçu.'), NULL, 1, 1, 1, 1,
+          CAST(strftime('%s', 'now') AS INTEGER) * 1000);";

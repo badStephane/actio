@@ -1,6 +1,6 @@
 import React, {useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Settings, X, Clock, ListChecks, SunMoon } from 'lucide-react';
+import { Settings, X, Clock, ListChecks, SunMoon, Printer } from 'lucide-react';
 import { useAuth } from './authContext';
 import { ThemePreference, getThemePreference, setThemePreference } from '../utils/theme';
 import ContactBookSection from './ContactBookSection';
@@ -29,6 +29,11 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
   const openImportReview = () => {
     onClose();
     navigate('/imports/review');
+  };
+
+  const openReceiptSettings = () => {
+    onClose();
+    navigate('/receipts');
   };
 
   useEffect(() => {
@@ -134,6 +139,19 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
             </p>
             <button type="button" onClick={openImportReview} className="btn btn-default">
               Ouvrir le contrôle des imports
+            </button>
+          </div>
+
+          <div className="border-t border-surface-line-soft pt-4">
+            <div className="flex items-center gap-2 mb-1">
+              <Printer className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+              <h4 className="title-4">Reçu de paiement</h4>
+            </div>
+            <p className="text-xs text-ink-muted mb-2">
+              En-tête, logo, largeur du rouleau et champs imprimés, avec aperçu à la taille réelle.
+            </p>
+            <button type="button" onClick={openReceiptSettings} className="btn btn-default">
+              Ouvrir les réglages du reçu
             </button>
           </div>
 

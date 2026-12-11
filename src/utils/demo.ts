@@ -1,4 +1,5 @@
 import { Registration, Activity, DEFAULT_ACTIVITY_ID } from '../types';
+import { DEFAULT_RECEIPT_TEMPLATE, ReceiptTemplate } from './receiptTemplate';
 import { todayLocalIso } from './dates';
 import type { AuditEvent } from './audit';
 import type { Contact } from './contacts';
@@ -113,6 +114,12 @@ export const demoContacts: Contact[] = [
 // --- Reçus de paiement -----------------------------------------------------
 /** Vide au démarrage : la démo émet ses reçus à la demande, comme l'application. */
 export const demoReceipts: Receipt[] = [];
+
+/**
+ * Gabarit du reçu en démo. Un porteur `{ current }` plutôt qu'un `let` exporté : le réglage se
+ * remplace par un NOUVEL objet, jamais modifié en place, comme en base.
+ */
+export const demoTemplate: { current: ReceiptTemplate } = { current: DEFAULT_RECEIPT_TEMPLATE };
 
 // --- Journal d'audit -------------------------------------------------------
 export const demoAudit: AuditEvent[] = [

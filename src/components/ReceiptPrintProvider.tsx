@@ -3,9 +3,11 @@ import { createPortal, flushSync } from 'react-dom';
 import QRCode from 'qrcode';
 import { Registration } from '../types';
 import { isDuplicateCopy, issueReceipt, markPrinted, Receipt } from '../utils/receipts';
-import { DEFAULT_RECEIPT_TEMPLATE, receiptQrPayload, ReceiptTemplate } from '../utils/receiptTemplate';
-import { printReceipt } from '../utils/printReceipt';
+import { receiptQrPayload, ReceiptTemplate } from '../utils/receiptTemplate';
+import { preloadPrintImage, printReceipt } from '../utils/printReceipt';
 import { ReceiptPrintContext, ReceiptPrintContextValue } from './receiptPrintContext';
+import ReceiptTemplateProvider from './ReceiptTemplateProvider';
+import { useReceiptTemplate } from './receiptTemplateContext';
 import ReceiptTicket from './ReceiptTicket';
 
 interface Pending {
@@ -27,13 +29,15 @@ const QR_OPTIONS = { type: 'svg', margin: 0, errorCorrectionLevel: 'M' } as cons
  * Le rendu est poussé en `flushSync` avant `window.print()`, qui est un appel synchrone du
  * système : sans cela React pourrait n'avoir pas encore écrit le ticket dans le DOM, et
  * l'imprimante sortirait une page blanche. C'est l'usage prévu de cette échappatoire.
+ *
+ * Tout ce qui se décode de façon asynchrone est préparé AVANT ce `flushSync` : le QR en SVG en
+ * ligne, le logo par `preloadPrintImage`. Une image encore en cours de décodage sortirait en
+ * rectangle vide.
  */
-export default function ReceiptPrintProvider({ children }: { children: ReactNode }) {
+function PrintOrchestrator({ children }: { children: ReactNode }) {
+  const { template } = useReceiptTemplate();
   const [pending, setPending] = useState<Pending | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
-
-  // Lot 1 : le gabarit par défaut. Lot 2 : il viendra de la base, chargé ici.
-  const template: ReceiptTemplate = DEFAULT_RECEIPT_TEMPLATE;
 
   const printFor = useCallback(
     async (registration: Registration, activityName: string): Promise<Receipt> => {
@@ -44,10 +48,12 @@ export default function ReceiptPrintProvider({ children }: { children: ReactNode
         const qrSvg = template.showQr
           ? await QRCode.toString(receiptQrPayload(receipt), QR_OPTIONS)
           : undefined;
+        if (template.logoDataUrl) await preloadPrintImage(template.logoDataUrl);
 
         flushSync(() => setPending({ receipt, qrSvg, isDuplicate }));
         try {
-          printReceipt(template.widthMm);
+          // Attendu : sur macOS c'est un invoke, et son refus doit remonter à l'opérateur.
+          await printReceipt(template.widthMm);
           /*
            * On compte la tentative, pas la feuille sortie : le dialogue système ne dit pas si
            * l'utilisateur a annulé. Pour une pièce comptable, mieux vaut marquer un DUPLICATA
@@ -69,18 +75,30 @@ export default function ReceiptPrintProvider({ children }: { children: ReactNode
   return (
     <ReceiptPrintContext.Provider value={value}>
       {children}
-      {pending &&
-        createPortal(
-          <div id="receipt-print-root">
-            <ReceiptTicket
-              receipt={pending.receipt}
-              template={template}
-              qrSvg={pending.qrSvg}
-              isDuplicate={pending.isDuplicate}
-            />
-          </div>,
-          document.body
-        )}
+      {pending && createPortal(<PrintRoot pending={pending} template={template} />, document.body)}
     </ReceiptPrintContext.Provider>
+  );
+}
+
+const PrintRoot = ({ pending, template }: { pending: Pending; template: ReceiptTemplate }) => (
+  <div id="receipt-print-root">
+    <ReceiptTicket
+      receipt={pending.receipt}
+      template={template}
+      qrSvg={pending.qrSvg}
+      isDuplicate={pending.isDuplicate}
+    />
+  </div>
+);
+
+/**
+ * Point d'entrée unique : le gabarit enveloppe l'orchestrateur, qui en a besoin. Les deux
+ * responsabilités restent dans deux fichiers, mais l'application n'a qu'un fournisseur à poser.
+ */
+export default function ReceiptPrintProvider({ children }: { children: ReactNode }) {
+  return (
+    <ReceiptTemplateProvider>
+      <PrintOrchestrator>{children}</PrintOrchestrator>
+    </ReceiptTemplateProvider>
   );
 }

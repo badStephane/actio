@@ -74,5 +74,4 @@ originaux du même paiement.
 
 - **Calage physique sur l'imprimante réelle** : les pilotes thermiques Windows décalent souvent de
   3 à 5 mm, et cela ne se voit que sur le papier. Non vérifiable hors du matériel.
-- **Lot 2** : table `receipt_template`, écran de réglages (logo, en-tête, pied, largeur 58/80,
-  champs affichés) et aperçu en direct réutilisant `ReceiptTicket`.
+- **Lot 2 : livré**, voir [06-build-recus-personnalisables.md](./06-build-recus-personnalisables.md).

@@ -1,5 +1,5 @@
 /**
- * Intégration de la couche données sur le VRAI schéma : les migrations 1 à 13 sont lues dans
+ * Intégration de la couche données sur le VRAI schéma : les migrations 1 à 14 sont lues dans
  * src-tauri (lib.rs, schema.rs) et appliquées à une base SQLite en mémoire (node:sqlite),
  * avec foreign_keys = ON comme sqlx. getDb() est remplacé par un adaptateur qui imite
  * l'API de @tauri-apps/plugin-sql (select / execute, paramètres $1..$n).
@@ -58,6 +58,8 @@ import {
 } from './auth';
 import { findSuspiciousRegistrations, markReviewed } from './importReview';
 import { getReceiptByRegistration, issueReceipt, markPrinted } from './receipts';
+import { loadReceiptTemplate, saveReceiptTemplate } from './receiptTemplateStore';
+import { DEFAULT_RECEIPT_TEMPLATE, ReceiptTemplate } from './receiptTemplate';
 
 // ---------- Migrations lues dans le code Rust ----------
 
@@ -109,7 +111,7 @@ const adapter = {
 const rows = <T = Record<string, unknown>>(sql: string, ...params: unknown[]): T[] =>
   raw.prepare(sql).all(...params) as T[];
 
-const openDb = (upTo = 13): void => {
+const openDb = (upTo = 14): void => {
   raw = new DatabaseSync(':memory:');
   raw.exec('PRAGMA foreign_keys = ON');
   applyMigrations(1, upTo);
@@ -135,8 +137,8 @@ beforeEach(() => openDb());
 afterEach(() => raw.close());
 
 describe('schéma réel', () => {
-  it('lit les 13 migrations, versions continues', () => {
-    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  it('lit les 14 migrations, versions continues', () => {
+    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
   });
 
   it('migration 11 : un montant texte non numérique devient 0, la valeur reste dans l’historique', () => {
@@ -389,5 +391,69 @@ describe('reçus de paiement', () => {
     expect(detached[0].registration_id).toBeNull();
     expect(detached[0].number).toBe(receipt.number);
     expect(JSON.parse(detached[0].snapshot).amount).toBe(2500);
+  });
+});
+
+describe('gabarit du reçu', () => {
+  const custom: ReceiptTemplate = {
+    widthMm: 80,
+    headerLines: ['MAIRIE DE DAKAR', 'Service des sports'],
+    footerLines: [],
+    logoDataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+    showQr: false,
+    showPhone: false,
+    showAddress: true,
+    showPayment: true,
+  };
+
+  it('rend le gabarit semé par la migration, sans rien signaler', async () => {
+    const { template, problems } = await loadReceiptTemplate();
+    expect(template).toEqual(DEFAULT_RECEIPT_TEMPLATE);
+    expect(problems).toEqual([]);
+  });
+
+  it('enregistre un gabarit et le relit à l’identique', async () => {
+    await saveReceiptTemplate(custom);
+    const { template, problems } = await loadReceiptTemplate();
+    expect(template).toEqual(custom);
+    expect(problems).toEqual([]);
+    // Toujours une seule ligne : enregistrer deux fois met à jour, n’ajoute pas.
+    await saveReceiptTemplate({ ...custom, widthMm: 58 });
+    expect(rows('SELECT COUNT(*) AS n FROM receipt_template')[0].n).toBe(1);
+    expect((await loadReceiptTemplate()).template.widthMm).toBe(58);
+  });
+
+  it('journalise la modification, car c’est l’en-tête d’une pièce comptable', async () => {
+    await saveReceiptTemplate(custom);
+    const events = await getAuditEvents();
+    const logged = events.filter((e) => e.entityType === 'receipt' && e.entityId === 'template');
+    expect(logged).toHaveLength(1);
+    expect(logged[0].eventType).toBe('updated');
+    expect(logged[0].summary).toMatch(/gabarit/i);
+  });
+
+  it('refuse d’écrire un gabarit invalide, avec un message lisible', async () => {
+    await expect(saveReceiptTemplate({ ...custom, widthMm: 57 as ReceiptTemplate['widthMm'] })).rejects.toThrow(
+      /largeur/i
+    );
+    await expect(saveReceiptTemplate({ ...custom, logoDataUrl: 'javascript:alert(1)' })).rejects.toThrow(/logo/i);
+    // Rien n’a été écrit : le gabarit d’origine est intact.
+    expect((await loadReceiptTemplate()).template).toEqual(DEFAULT_RECEIPT_TEMPLATE);
+  });
+
+  it('normalise les lignes à l’écriture : le papier ne déborde pas', async () => {
+    await saveReceiptTemplate({ ...custom, headerLines: ['  A  ', '', 'B'.repeat(80)] });
+    const { template } = await loadReceiptTemplate();
+    expect(template.headerLines[0]).toBe('A');
+    expect(template.headerLines[1]).toHaveLength(32);
+    expect(template.headerLines).toHaveLength(2);
+  });
+
+  it('signale un gabarit abîmé en base sans empêcher de le lire', async () => {
+    // Un tableau JSON de nombres passe la contrainte SQL mais n’est pas un en-tête.
+    raw.exec("UPDATE receipt_template SET header_lines = json_array(1, 2) WHERE id = 1");
+    const { template, problems } = await loadReceiptTemplate();
+    expect(template.headerLines).toEqual(DEFAULT_RECEIPT_TEMPLATE.headerLines);
+    expect(problems.join(' ')).toMatch(/en-tête/i);
   });
 });
