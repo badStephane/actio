@@ -105,6 +105,27 @@ describe('couche sémantique des couleurs', () => {
     expect(guilty, 'bg-gray-200 -> bg-fill-neutral pour un aplat, hover:bg-surface-muted pour un survol').toEqual([]);
   });
 
+  /*
+    Statuts : un texte de palette (text-red-700…) ne suit pas le thème et devient
+    illisible sur surface sombre. Sauf DANS une paire autonome — `bg-red-100 text-red-700`
+    — où le fond reste clair : y convertir le seul texte casserait le contraste à l'envers.
+    La règle est donc par ligne, pas par fichier.
+  */
+  const STATUS_TEXT = /\b(?:hover:)?text-(?:red|amber|emerald)-(?:500|600|700|800|900)\b/;
+  const PAIRED_BG = /\bbg-(?:red|amber|emerald|sky|indigo|violet|purple|slate|orange)-\d+/;
+
+  it('un texte de statut hors paire autonome utilise un token thémable', () => {
+    const guilty: string[] = [];
+    for (const file of SCREENS) {
+      fs.readFileSync(new URL(file, SRC), 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          if (!PAIRED_BG.test(line) && STATUS_TEXT.test(line)) guilty.push(`${file}:${i + 1}`);
+        });
+    }
+    expect(guilty, 'text-<teinte>-N -> text-danger / -warning / -success').toEqual([]);
+  });
+
   it('bg-white est remplacée par bg-surface sur les vraies surfaces', () => {
     const guilty = SCREENS.filter(
       file => !WHITE_EXEMPT.includes(file) && /\bbg-white\b(?!\/)/.test(fs.readFileSync(new URL(file, SRC), 'utf8')),

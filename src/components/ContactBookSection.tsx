@@ -139,7 +139,7 @@ const ContactBookSection: React.FC = () => {
 
         <div className="panel bg-surface-subtle px-3 py-2 mb-3">
           {contactsLoadError && (
-            <p role="alert" className="text-xs text-red-700 mb-1">
+            <p role="alert" className="text-xs text-danger mb-1">
               Impossible de lire le carnet.{' '}
               <button type="button" onClick={() => void refreshContacts()} className="underline">
                 Réessayer
@@ -221,7 +221,7 @@ const ContactBookSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setClearTarget('all')}
-                  className="btn btn-default text-red-600 hover:text-red-700"
+                  className="btn btn-default text-danger hover:text-danger"
                 >
                   <Trash className="h-3.5 w-3.5" />
                   Vider le carnet
@@ -246,19 +246,19 @@ const ContactBookSection: React.FC = () => {
             </p>
             <div className="grid grid-cols-3 gap-2 mb-3">
               <div className="panel px-2 py-1.5 border-l-2 border-l-emerald-500 bg-surface">
-                <div className="text-xs text-emerald-700">À ajouter</div>
+                <div className="text-xs text-success">À ajouter</div>
                 <div className="text-sm font-semibold text-ink tabular-nums">
                   {importResult.valid.length}
                 </div>
               </div>
               <div className="panel px-2 py-1.5 border-l-2 border-l-amber-400 bg-surface">
-                <div className="text-xs text-amber-700">Doublons</div>
+                <div className="text-xs text-warning">Doublons</div>
                 <div className="text-sm font-semibold text-ink tabular-nums">
                   {importResult.duplicates.length}
                 </div>
               </div>
               <div className="panel px-2 py-1.5 border-l-2 border-l-red-500 bg-surface">
-                <div className="text-xs text-red-700">Erreurs</div>
+                <div className="text-xs text-danger">Erreurs</div>
                 <div className="text-sm font-semibold text-ink tabular-nums">
                   {importResult.invalid.length}
                 </div>
@@ -267,7 +267,7 @@ const ContactBookSection: React.FC = () => {
 
             {importResult.invalid.length > 0 && (
               <details className="text-xs mb-2">
-                <summary className="cursor-pointer text-red-700 font-medium">
+                <summary className="cursor-pointer text-danger font-medium">
                   Voir les erreurs ({importResult.invalid.length})
                 </summary>
                 <ul className="mt-1.5 space-y-0.5 max-h-32 overflow-auto">

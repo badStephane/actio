@@ -111,8 +111,8 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ open, onClose
 
         {success ? (
           <div className="p-6 text-center" role="status">
-            <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-2" aria-hidden="true" />
-            <p className="text-sm font-medium text-emerald-800">Mot de passe mis à jour.</p>
+            <CircleCheckBig className="h-10 w-10 text-success mx-auto mb-2" aria-hidden="true" />
+            <p className="text-sm font-medium text-success">Mot de passe mis à jour.</p>
             <p className="text-xs text-ink-muted mt-1">
               Votre code de récupération reste valable : inutile d'en créer un nouveau.
             </p>

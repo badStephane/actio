@@ -137,7 +137,7 @@ const ImportReview: React.FC = () => {
     return (
       <div className="page">
         <div className="panel p-8 text-center" role="status">
-          <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
+          <CircleCheckBig className="h-10 w-10 text-success mx-auto mb-3" aria-hidden="true" />
           <p className="text-sm font-semibold text-ink">Aucune inscription à vérifier</p>
           {processedCount > 0 && (
             <p className="text-xs text-ink-muted mt-1">{processedCount} inscription(s) vérifiée(s) pendant cette session.</p>
@@ -167,7 +167,7 @@ const ImportReview: React.FC = () => {
       {(processedCount > 0 || failedCount > 0) && (
         <p role="status" className="text-xs text-ink-soft">
           {processedCount} vérifiée(s), {items.length} restante(s)
-          {failedCount > 0 && <span className="text-red-700"> ; {failedCount} en erreur, à reprendre</span>}.
+          {failedCount > 0 && <span className="text-danger"> ; {failedCount} en erreur, à reprendre</span>}.
         </p>
       )}
 

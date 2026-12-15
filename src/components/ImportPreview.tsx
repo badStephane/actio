@@ -97,7 +97,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
         </p>
       )}
       {result.contactLookupFailed && (
-        <p role="status" className="text-xs text-amber-900">
+        <p role="status" className="text-xs text-warning">
           Carnet de contacts illisible : les adresses vides restent vides (elles sont facultatives).
         </p>
       )}
@@ -110,7 +110,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
 
       {result.valid.length > 0 && (
         <details open className="text-xs">
-          <summary className="cursor-pointer text-emerald-800 font-medium mb-1">
+          <summary className="cursor-pointer text-success font-medium mb-1">
             Aperçu des inscriptions valides ({result.valid.length})
           </summary>
           <div className="overflow-x-auto mt-2 border border-surface-line-soft rounded-tight max-h-64">
@@ -158,7 +158,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
 
       {result.duplicates.length > 0 && (
         <details className="text-xs">
-          <summary className="cursor-pointer text-amber-800 font-medium">
+          <summary className="cursor-pointer text-warning font-medium">
             Doublons ignorés ({result.duplicates.length})
           </summary>
           <ul className="mt-2 space-y-1 text-ink-soft">
@@ -174,7 +174,7 @@ const ImportPreview: React.FC<ImportPreviewProps> = ({
 
       {result.invalid.length > 0 && (
         <details open className="text-xs">
-          <summary className="cursor-pointer text-red-800 font-medium">
+          <summary className="cursor-pointer text-danger font-medium">
             Lignes en erreur, non importées ({result.invalid.length})
           </summary>
           <ul className="mt-2 space-y-1 text-ink">

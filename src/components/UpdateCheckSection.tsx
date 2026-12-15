@@ -34,7 +34,7 @@ const UpdateCheckSection: React.FC = () => {
         Rechercher une mise à jour
       </button>
       <p
-        className={`mt-2 text-xs ${status === 'error' ? 'text-amber-800' : 'text-ink-muted'}`}
+        className={`mt-2 text-xs ${status === 'error' ? 'text-warning' : 'text-ink-muted'}`}
         aria-live="polite"
       >
         {text}

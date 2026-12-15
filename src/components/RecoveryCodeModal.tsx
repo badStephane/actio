@@ -92,7 +92,7 @@ const RecoveryCodeModal: React.FC<RecoveryCodeModalProps> = ({ open, onClose }) 
     if (success) {
       return (
         <div className="p-6 text-center" role="status">
-          <CircleCheckBig className="h-10 w-10 text-emerald-600 mx-auto mb-2" aria-hidden="true" />
+          <CircleCheckBig className="h-10 w-10 text-success mx-auto mb-2" aria-hidden="true" />
           <p className="text-sm text-ink">{success}</p>
         </div>
       );

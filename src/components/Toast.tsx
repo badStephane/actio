@@ -56,7 +56,7 @@ const Toast: React.FC<ToastProps> = ({
   const isError = variant === 'error';
   const Icon = isError ? CircleExclamationPoint : CircleCheckBig;
   const accent = isError ? 'border-l-4 border-red-500' : 'border-l-4 border-emerald-500';
-  const iconClass = isError ? 'text-red-600' : 'text-emerald-600';
+  const iconClass = isError ? 'text-danger' : 'text-success';
 
   return (
     <div

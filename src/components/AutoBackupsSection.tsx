@@ -62,7 +62,7 @@ const AutoBackupsSection: React.FC = () => {
       )}
 
       {!DEMO_MODE && state === 'error' && (
-        <div role="alert" className="text-xs text-red-700 flex items-center gap-2">
+        <div role="alert" className="text-xs text-danger flex items-center gap-2">
           <span>{error}</span>
           <button type="button" onClick={() => void load()} className="btn btn-default">
             <RefreshCw className="h-3 w-3" aria-hidden="true" />

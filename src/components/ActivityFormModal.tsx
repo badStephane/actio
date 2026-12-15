@@ -139,8 +139,8 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
 
         {success ? (
           <div className="p-6 text-center">
-            <CircleCheckBig className="h-10 w-10 text-emerald-500 mx-auto mb-2" />
-            <p className="text-sm font-medium text-emerald-700">
+            <CircleCheckBig className="h-10 w-10 text-success mx-auto mb-2" />
+            <p className="text-sm font-medium text-success">
               {isEdit ? 'Activité modifiée.' : 'Activité créée.'}
             </p>
           </div>
@@ -148,7 +148,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
           <form onSubmit={handleSubmit} className="p-4 space-y-3">
             <div>
               <label htmlFor="activity-name" className="block text-xs font-medium text-ink-muted mb-1">
-                Nom <span className="text-red-500">*</span>
+                Nom <span className="text-danger">*</span>
               </label>
               <input
                 ref={nameRef}
