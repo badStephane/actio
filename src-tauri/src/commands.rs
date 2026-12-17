@@ -23,6 +23,9 @@ use crate::{DB_FILE_NAME, DB_URL};
 const SQLITE_HEADER: &[u8; 16] = b"SQLite format 3\0";
 const MIN_DB_BYTES: u64 = 512;
 const MAX_DB_BYTES: u64 = 500 * 1024 * 1024;
+/// Fiche Actio (clôture d'un poste, réglage d'une soirée) : quelques kilo-octets de JSON. 2 Mio
+/// est déjà très large, et borne ce qu'on accepte de lire d'un fichier venu d'une clé USB.
+const MAX_SHEET_BYTES: u64 = 2 * 1024 * 1024;
 const DEFAULT_ACTIVITY_ID: &str = "00000000-0000-0000-0000-000000000001";
 const REQUIRED_TABLES: [&str; 3] = ["registrations", "activities", "_sqlx_migrations"];
 
@@ -173,6 +176,91 @@ pub async fn export_database<R: Runtime>(
     log::warn!("sauvegarde exportée mais non journalisée : {e}");
   }
   Ok(Some(target.to_string_lossy().into_owned()))
+}
+
+/// Nom de fichier proposé, nettoyé : jamais de séparateur ni de `..` venus de l'interface.
+fn safe_file_stem(raw: &str) -> String {
+  let cleaned: String = raw
+    .chars()
+    .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+    .take(64)
+    .collect();
+  if cleaned.is_empty() {
+    "cloture".to_string()
+  } else {
+    cleaned
+  }
+}
+
+/// Enregistre une fiche Actio là où l'opérateur la range (clé USB, dossier partagé).
+///
+/// Le contenu est produit et validé côté TypeScript : ici on ne fait qu'ouvrir le dialogue et
+/// écrire des octets. Le titre vient de l'appelant, parce que deux fiches circulent entre postes —
+/// la clôture d'un poste et le réglage d'une soirée — et que l'opérateur doit savoir laquelle il
+/// enregistre. `None` = l'opérateur a annulé, ce qui n'est pas une erreur.
+#[tauri::command]
+pub async fn export_json_file<R: Runtime>(
+  app: AppHandle<R>,
+  title: String,
+  default_name: String,
+  contents: String,
+) -> Result<Option<String>, String> {
+  let stem = safe_file_stem(&default_name);
+  let picked = {
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+      app
+        .dialog()
+        .file()
+        .set_title(title)
+        .set_file_name(format!("{stem}.json"))
+        .add_filter("Fiche Actio", &["json"])
+        .blocking_save_file()
+    })
+    .await
+    .map_err(|e| e.to_string())?
+  };
+  let Some(target) = picked else {
+    return Ok(None);
+  };
+  let target = target.into_path().map_err(|e| e.to_string())?;
+  fs::write(&target, contents).map_err(|e| format!("Écriture impossible : {e}"))?;
+  Ok(Some(target.to_string_lossy().into_owned()))
+}
+
+/// Lit une fiche Actio venue d'un autre poste et rend son texte, SANS l'interpréter.
+///
+/// Le fichier vient d'une clé USB : il est borné en taille et doit être de l'UTF-8 valide. Tout le
+/// reste — format, version, cohérence des totaux — est vérifié côté TypeScript, qui refuse plutôt
+/// que de deviner. `None` = annulé.
+#[tauri::command]
+pub async fn import_json_file<R: Runtime>(app: AppHandle<R>, title: String) -> Result<Option<String>, String> {
+  let picked = {
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+      app
+        .dialog()
+        .file()
+        .set_title(title)
+        .add_filter("Fiche Actio", &["json"])
+        .blocking_pick_file()
+    })
+    .await
+    .map_err(|e| e.to_string())?
+  };
+  let Some(source) = picked else {
+    return Ok(None);
+  };
+  let source = source.into_path().map_err(|e| e.to_string())?;
+  let size = fs::metadata(&source)
+    .map_err(|e| format!("Fichier illisible : {e}"))?
+    .len();
+  if size == 0 || size > MAX_SHEET_BYTES {
+    return Err("Ce fichier n'est pas une fiche Actio (taille inattendue).".into());
+  }
+  let contents =
+    fs::read_to_string(&source).map_err(|_| "Fichier illisible : ce n'est pas un texte Actio.".to_string())?;
+  Ok(Some(contents))
 }
 
 /// Contrôles sur le fichier choisi, avant toute copie.

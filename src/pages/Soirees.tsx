@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Archive, ArchiveArrowUp, CalendarDays, Pencil, Plus, Ticket, Trash } from 'lucide-react';
+import { Archive, ArchiveArrowUp, CalendarDays, FileUp, Pencil, Plus, Ticket, Trash } from 'lucide-react';
 import { Activity } from '../types';
 import { archiveActivity, deleteActivity, getActivities, unarchiveActivity } from '../utils/activities';
 import { getTicketTypes } from '../utils/ticketTypes';
+import { parseSoireeSheet } from '../utils/soireeFile';
+import { applySoireeSheet } from '../utils/soireeSync';
+import { openActioFile } from '../utils/actioFiles';
 import ActivityFormModal from '../components/ActivityFormModal';
 import ConfirmModal from '../components/ConfirmModal';
 import LoadError from '../components/LoadError';
@@ -28,6 +31,7 @@ const Soirees: React.FC = () => {
   const [archiveTarget, setArchiveTarget] = useState<Activity | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Activity | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const { toast, showToast, closeToast } = useToast();
 
   const load = useCallback(async () => {
@@ -49,6 +53,23 @@ const Soirees: React.FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement asynchrone au montage, même patron que les Activités
     void load();
   }, [load]);
+
+  /** Reçoit le réglage d'une soirée venu d'un autre poste : mêmes catégories, mêmes prix (D55). */
+  const handleImport = async () => {
+    setIsImporting(true);
+    try {
+      const raw = await openActioFile('Importer le réglage d\'une soirée');
+      if (raw === null) return;
+      const sheet = parseSoireeSheet(raw);
+      await applySoireeSheet(sheet);
+      await load();
+      showToast('success', `Soirée « ${sheet.activity.name} » importée avec ${sheet.ticketTypes.length} catégorie(s).`);
+    } catch (error) {
+      showToast('error', errorMessage(error, "Erreur lors de l'import de la soirée."));
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   const confirmArchive = async () => {
     if (!archiveTarget) return;
@@ -181,7 +202,17 @@ const Soirees: React.FC = () => {
 
   return (
     <div className="page">
-      <div className="flex items-center justify-end mb-4">
+      <div className="flex flex-wrap items-center justify-end gap-2 mb-4">
+        <button
+          type="button"
+          onClick={() => void handleImport()}
+          className="btn btn-default"
+          disabled={isImporting}
+          title="Reprendre le réglage d'un autre poste"
+        >
+          <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+          Importer une soirée
+        </button>
         <button
           onClick={() => {
             setEditing(null);

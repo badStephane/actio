@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, CalendarDays, Plus, Ticket } from 'lucide-react';
+import { ArrowLeft, CalendarDays, FileDown, Plus, Ticket } from 'lucide-react';
 import { Activity, TicketType } from '../types';
 import { getActivityById } from '../utils/activities';
 import { archiveTicketType, deleteTicketType, getTicketTypes, unarchiveTicketType } from '../utils/ticketTypes';
@@ -10,6 +10,8 @@ import ConfirmModal from '../components/ConfirmModal';
 import LoadError from '../components/LoadError';
 import Toast from '../components/Toast';
 import { useToast } from '../components/useToast';
+import { buildSoireeSheet, soireeFileName } from '../utils/soireeFile';
+import { saveActioFile } from '../utils/actioFiles';
 import { errorMessage, formatAmount, formatDateShort } from '../components/uiFormat';
 
 /**
@@ -29,6 +31,7 @@ const SoireeTickets: React.FC = () => {
   const [editing, setEditing] = useState<TicketType | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<TicketType | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TicketType | null>(null);
+  const [exporting, setExporting] = useState(false);
   const { toast, showToast, closeToast } = useToast();
 
   const load = useCallback(async () => {
@@ -48,6 +51,31 @@ const SoireeTickets: React.FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement asynchrone au montage
     void load();
   }, [load]);
+
+  /**
+   * Le réglage de la soirée, pour les autres postes (D55).
+   *
+   * C'est ce qui garantit que les trois entrées vendent le VIP au même prix ET sous le même
+   * identifiant : sans cette fiche, chaque poste ressaisit ses catégories et plus rien ne se
+   * recolle à la clôture (R13).
+   */
+  const handleExportSheet = async () => {
+    if (!soiree) return;
+    setExporting(true);
+    try {
+      const sheet = buildSoireeSheet(soiree, types);
+      const saved = await saveActioFile(
+        'Exporter le réglage de la soirée',
+        soireeFileName(soiree.name),
+        JSON.stringify(sheet, null, 2)
+      );
+      if (saved) showToast('success', 'Réglage de la soirée enregistré.');
+    } catch (error) {
+      showToast('error', errorMessage(error, "Erreur lors de l'export du réglage."));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const confirmArchive = async () => {
     if (!archiveTarget) return;
@@ -135,16 +163,28 @@ const SoireeTickets: React.FC = () => {
           </div>
         </div>
 
-        <button
-          onClick={() => {
-            setEditing(null);
-            setFormOpen(true);
-          }}
-          className="btn btn-primary"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Nouvelle catégorie
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleExportSheet()}
+            className="btn btn-default"
+            disabled={exporting || active.length === 0}
+            title="Pour régler un autre poste à l'identique"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            Exporter le réglage
+          </button>
+          <button
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+            className="btn btn-primary"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Nouvelle catégorie
+          </button>
+        </div>
       </div>
 
       {active.length === 0 && archived.length === 0 ? (

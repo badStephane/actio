@@ -5,6 +5,9 @@ const APP_COMMANDS: &[&str] = &[
   "restore_database",
   "reset_app_data",
   "list_auto_backups",
+  // Fiches échangées entre postes de caisse (clôture, réglage d'une soirée).
+  "export_json_file",
+  "import_json_file",
 ];
 
 fn main() {

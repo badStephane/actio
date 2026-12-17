@@ -19,6 +19,12 @@ import { loadCashPost, normalizePostCode, saveCashPost } from './cashPost';
 import { addTicket, EMPTY_CART, setQuantity } from './cart';
 import { createSale, getSaleByNumber, listSales, markSalePrinted, voidSale } from './sales';
 import { getAuditEvents } from './audit';
+import { buildClosureSheet, parseClosureSheet } from './closureFile';
+import { summarizeSales } from './closure';
+import { deleteImportedClosure, getImportedClosures, saveImportedClosure } from './importedClosures';
+import { buildSoireeSheet } from './soireeFile';
+import { applySoireeSheet } from './soireeSync';
+import { listAllSales } from './sales';
 
 let raw: SqliteDb;
 
@@ -331,5 +337,131 @@ describe("agrégation de la clôture (ce sur quoi le lot D s'appuiera)", () => {
       { label: 'Ordinaire', qty: 1, revenue: 2_000 },
       { label: 'VIP', qty: 2, revenue: 20_000 },
     ]);
+  });
+});
+
+describe('fiches échangées entre postes (lot E)', () => {
+  /** Une nuit complète sur ce poste : deux ventes, dont une annulée. */
+  const aNight = async () => {
+    const soiree = await makeSoiree();
+    const [vip, ord] = await makeTypes(soiree);
+    const cart = setQuantity(addTicket(addTicket(EMPTY_CART, vip), ord), ord.id, 3);
+    await createSale({ activity: soiree, post: POST, cart, paymentType: 'cash' });
+    const second = await createSale({
+      activity: soiree,
+      post: POST,
+      cart: addTicket(EMPTY_CART, vip),
+      paymentType: 'wave',
+    });
+    await voidSale(second, 'Mauvaise catégorie');
+    const sales = await listAllSales(soiree.id);
+    return { soiree, types: [vip, ord], closure: summarizeSales(sales, await getTicketTypes(soiree.id, true)) };
+  };
+
+  it('range la fiche d\'un autre poste et la relit à l\'identique', async () => {
+    const { soiree, closure } = await aNight();
+    const sheet = buildClosureSheet(closure, soiree, { code: 'E2', label: 'Awa' }, 1_700_000_000_000);
+
+    await saveImportedClosure(sheet, POST.code);
+    const imported = await getImportedClosures(soiree.id);
+
+    expect(imported).toHaveLength(1);
+    expect(imported[0].postCode).toBe('E2');
+    // Relu depuis la base, et non depuis la mémoire : c'est une pièce reçue, pas une donnée locale.
+    expect(imported[0].sheet).toEqual(sheet);
+  });
+
+  it('remplace la fiche d\'un poste qui refait sa clôture', async () => {
+    const { soiree, closure } = await aNight();
+    const post = { code: 'E2', label: 'Awa' };
+    await saveImportedClosure(buildClosureSheet(closure, soiree, post, 1), POST.code);
+    const corrected = buildClosureSheet({ ...closure, total: 0, lines: [], ticketCount: 0, byPayment: { cash: 0, wave: 0, orange_money: 0 }, cashToRemit: 0, saleCount: 0 }, soiree, post, 2);
+    await saveImportedClosure(corrected, POST.code);
+
+    const imported = await getImportedClosures(soiree.id);
+    // Une seule fiche par (poste, soirée) : la clé primaire fait le travail, pas un doublon.
+    expect(imported).toHaveLength(1);
+    expect(imported[0].sheet.total).toBe(0);
+    expect(rows('SELECT COUNT(*) AS n FROM imported_closures')[0]).toEqual({ n: 1 });
+  });
+
+  it('refuse d\'importer sa propre fiche, qui doublerait la caisse', async () => {
+    const { soiree, closure } = await aNight();
+    const mine = buildClosureSheet(closure, soiree, POST, 1);
+    await expect(saveImportedClosure(mine, POST.code)).rejects.toThrow(/ce poste/i);
+    expect(rows('SELECT COUNT(*) AS n FROM imported_closures')[0]).toEqual({ n: 0 });
+  });
+
+  it('retire une fiche et journalise les deux gestes', async () => {
+    const { soiree, closure } = await aNight();
+    await saveImportedClosure(buildClosureSheet(closure, soiree, { code: 'E2', label: '' }, 1), POST.code);
+    await deleteImportedClosure('E2', soiree.id);
+
+    expect(await getImportedClosures(soiree.id)).toEqual([]);
+    const summaries = (await getAuditEvents(50)).map((e) => e.summary);
+    expect(summaries).toContain('Clôture du poste E2 importée');
+    expect(summaries).toContain('Clôture importée du poste E2 retirée');
+  });
+
+  it('le schéma refuse une charge utile qui n\'est pas du JSON', async () => {
+    const { soiree } = await aNight();
+    expect(() =>
+      rows('INSERT INTO imported_closures (post_code, activity_id, payload, imported_at) VALUES (?, ?, ?, ?)',
+        'E2', soiree.id, 'pas du json', 1)
+    ).toThrow();
+  });
+
+  it('applique le réglage d\'une soirée en gardant ce qui est local au poste', async () => {
+    const { soiree, types } = await aNight();
+    const [vip, ord] = types;
+    // Ce poste a archivé une catégorie et compté ses souches : l'import ne doit toucher ni l'un ni l'autre.
+    await archiveTicketType(ord);
+    const sheet = buildSoireeSheet(
+      { ...soiree, name: 'Nouvel An (reporté)' },
+      [
+        { ...vip, label: 'VIP Carré or', unitPrice: 12_000 },
+        { ...ord, archivedAt: undefined },
+      ]
+    );
+
+    await applySoireeSheet(sheet);
+
+    const [renamed] = await getActivities(true, 'billetterie');
+    expect(renamed.name).toBe('Nouvel An (reporté)');
+    const after = await getTicketTypes(soiree.id, true);
+    const updatedVip = after.find((t) => t.id === vip.id);
+    const keptOrd = after.find((t) => t.id === ord.id);
+    expect(updatedVip).toMatchObject({ label: 'VIP Carré or', unitPrice: 12_000, receivedQty: 50 });
+    // Catégorie archivée ici : elle le reste, la fiche d'un autre poste ne la réimpose pas.
+    expect(keptOrd?.archivedAt).toBeTruthy();
+  });
+
+  it('crée la soirée et ses catégories quand ce poste ne les avait pas', async () => {
+    const sheet = {
+      format: 'actio.soiree' as const,
+      version: 1,
+      activity: { id: 'soiree-venue', name: 'Gala', color: '#111111', eventDate: '2028-01-15' },
+      ticketTypes: [{ id: 'type-venu', label: 'Standard', unitPrice: 5_000, color: '#222222', sortOrder: 0 }],
+    };
+
+    await applySoireeSheet(sheet);
+
+    const soirees = await getActivities(true, 'billetterie');
+    expect(soirees.map((s) => s.id)).toContain('soiree-venue');
+    const types = await getTicketTypes('soiree-venue', true);
+    // Les identifiants sont recopiés tels quels : c'est ce qui recolle les clôtures (R13).
+    expect(types).toHaveLength(1);
+    expect(types[0]).toMatchObject({ id: 'type-venu', label: 'Standard', unitPrice: 5_000, receivedQty: undefined });
+  });
+
+  it('la fiche de clôture ne porte aucune vente', async () => {
+    const { soiree, closure } = await aNight();
+    const sheet = buildClosureSheet(closure, soiree, POST, 1);
+    const text = JSON.stringify(sheet);
+
+    expect(parseClosureSheet(text)).toEqual(sheet);
+    expect(text).not.toMatch(/snapshot|soldAt|printCount|voidReason/);
+    // Les totaux, eux, sont bien ceux de la nuit : 1 vente retenue, 1 annulée.
+    expect(sheet).toMatchObject({ saleCount: 1, voidedCount: 1, ticketCount: 4 });
   });
 });

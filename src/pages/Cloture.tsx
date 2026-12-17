@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Ban, FileDown, Store, Ticket } from 'lucide-react';
+import { Ban, FileDown, FileUp, Store, Ticket } from 'lucide-react';
 import { Activity, TicketType } from '../types';
 import { getActivities } from '../utils/activities';
 import { getTicketTypes } from '../utils/ticketTypes';
@@ -8,6 +8,16 @@ import { CashPost, loadCashPost } from '../utils/cashPost';
 import { listAllSales, PaymentType, Sale } from '../utils/sales';
 import { Closure, summarizeSales } from '../utils/closure';
 import { exportClosureToExcel } from '../utils/closureExport';
+import { buildClosureSheet, parseClosureSheet, sheetFileName } from '../utils/closureFile';
+import { openActioFile, saveActioFile } from '../utils/actioFiles';
+import {
+  deleteImportedClosure,
+  getImportedClosures,
+  ImportedClosure,
+  saveImportedClosure,
+} from '../utils/importedClosures';
+import { consolidate } from '../utils/consolidation';
+import ConsolidationPanel from '../components/ConsolidationPanel';
 import LoadError from '../components/LoadError';
 import Toast from '../components/Toast';
 import { useToast } from '../components/useToast';
@@ -33,6 +43,8 @@ const Cloture: React.FC = () => {
   const [ticketTypes, setTicketTypes] = useState<TicketType[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [closure, setClosure] = useState<Closure | null>(null);
+  const [imported, setImported] = useState<ImportedClosure[]>([]);
+  const [busy, setBusy] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const { toast, showToast, closeToast } = useToast();
@@ -59,10 +71,15 @@ const Cloture: React.FC = () => {
       setClosure(null);
       return;
     }
-    const [types, all] = await Promise.all([getTicketTypes(id, true), listAllSales(id)]);
+    const [types, all, sheets] = await Promise.all([
+      getTicketTypes(id, true),
+      listAllSales(id),
+      getImportedClosures(id),
+    ]);
     setTicketTypes(types);
     setSales(all);
     setClosure(summarizeSales(all, types));
+    setImported(sheets);
   }, []);
 
   useEffect(() => {
@@ -74,6 +91,63 @@ const Cloture: React.FC = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- recalcul quand la soirée change
     void loadClosure(soireeId).catch(() => setLoadError(true));
   }, [soireeId, loadClosure]);
+
+  /** La fiche de ce poste, pour la clé USB qui fera le tour des entrées (D55). */
+  const handleExportSheet = async () => {
+    if (!closure || !soiree || !post) return;
+    setBusy(true);
+    try {
+      const sheet = buildClosureSheet(closure, soiree, post, Date.now());
+      const saved = await saveActioFile(
+        'Exporter la fiche de clôture',
+        sheetFileName(post.code, soiree.eventDate),
+        JSON.stringify(sheet, null, 2)
+      );
+      if (saved) showToast('success', `Fiche du poste ${post.code} enregistrée.`);
+    } catch (error) {
+      showToast('error', errorMessage(error, "Erreur lors de l'export de la fiche."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** La fiche d'un autre poste : lue, vérifiée, rangée — jamais ses ventes (D57). */
+  const handleImportSheet = async () => {
+    if (!post || !soiree) return;
+    setBusy(true);
+    try {
+      const raw = await openActioFile("Importer la fiche d'un autre poste");
+      if (raw === null) return;
+      const sheet = parseClosureSheet(raw);
+      if (sheet.activityId !== soiree.id) {
+        showToast(
+          'error',
+          `Cette fiche est celle de « ${sheet.activityName} », pas de « ${soiree.name} ». Ouvrez la bonne soirée avant de l'importer.`
+        );
+        return;
+      }
+      await saveImportedClosure(sheet, post.code);
+      await loadClosure(soireeId);
+      showToast('success', `Clôture du poste ${sheet.postCode} importée.`);
+    } catch (error) {
+      showToast('error', errorMessage(error, "Erreur lors de l'import de la fiche."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveImported = async (postCode: string) => {
+    setBusy(true);
+    try {
+      await deleteImportedClosure(postCode, soireeId);
+      await loadClosure(soireeId);
+      showToast('success', `Fiche du poste ${postCode} retirée.`);
+    } catch (error) {
+      showToast('error', errorMessage(error, 'Erreur lors du retrait de la fiche.'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleExport = () => {
     if (!closure || !soiree || !post) return;
@@ -141,15 +215,35 @@ const Cloture: React.FC = () => {
           </span>
         )}
 
-        <button
-          type="button"
-          onClick={handleExport}
-          className="btn btn-primary ml-auto"
-          disabled={!post || closure.saleCount === 0}
-        >
-          <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-          Exporter en Excel
-        </button>
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
+          <button
+            type="button"
+            onClick={() => void handleImportSheet()}
+            className="btn btn-default"
+            disabled={busy || !post}
+          >
+            <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+            Importer une fiche
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportSheet()}
+            className="btn btn-default"
+            disabled={busy || !post || closure.saleCount === 0}
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            Fiche du poste
+          </button>
+          <button
+            type="button"
+            onClick={handleExport}
+            className="btn btn-primary"
+            disabled={busy || !post || closure.saleCount === 0}
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            Exporter en Excel
+          </button>
+        </div>
       </div>
 
       {/* Le chiffre qu'on vient chercher : les espèces à remettre, et rien d'autre (D56). */}
@@ -161,8 +255,17 @@ const Cloture: React.FC = () => {
         </p>
       </div>
 
+      {post && imported.length > 0 && (
+        <ConsolidationPanel
+          consolidation={consolidate(closure, post, imported, soiree.id)}
+          imported={imported}
+          busy={busy}
+          onRemove={(postCode) => void handleRemoveImported(postCode)}
+        />
+      )}
+
       <section className="panel p-4 mb-3">
-        <h2 className="title-4 mb-2">Tickets vendus</h2>
+        <h2 className="title-4 mb-2">{imported.length > 0 ? 'Ce poste' : 'Tickets vendus'}</h2>
         {closure.lines.length === 0 ? (
           <p className="text-sm text-ink-muted">Aucune vente sur ce poste pour cette soirée.</p>
         ) : (

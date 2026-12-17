@@ -30,6 +30,9 @@ const state = vi.hoisted(() => ({
   types: [] as TicketType[],
   added: [] as unknown[],
   deleteError: null as string | null,
+  applied: [] as unknown[],
+  written: [] as { name: string; contents: string }[],
+  fileToOpen: null as string | null,
 }));
 
 vi.mock('../utils/activities', () => ({
@@ -54,6 +57,19 @@ vi.mock('../utils/ticketTypes', () => ({
   deleteTicketType: vi.fn(),
 }));
 
+vi.mock('../utils/soireeSync', () => ({
+  applySoireeSheet: async (sheet: unknown) => {
+    state.applied.push(sheet);
+    return SOIREE;
+  },
+}));
+vi.mock('../utils/actioFiles', () => ({
+  saveActioFile: async (_title: string, name: string, contents: string) => {
+    state.written.push({ name, contents });
+    return true;
+  },
+  openActioFile: async () => state.fileToOpen,
+}));
 vi.mock('./ActivityFormModal', () => ({
   default: ({ open, kind }: { open: boolean; kind?: string }) =>
     open ? <div data-testid="activity-form">sorte:{kind}</div> : null,
@@ -88,6 +104,9 @@ beforeEach(() => {
   state.types = TYPES;
   state.added = [];
   state.deleteError = null;
+  state.applied = [];
+  state.written = [];
+  state.fileToOpen = null;
 });
 afterEach(cleanup);
 
@@ -163,6 +182,42 @@ describe('Catégories de tickets', () => {
     state.soirees = [];
     renderAt('/soirees/soiree-1/tickets');
     expect(await screen.findByText(/n'existe pas/)).toBeTruthy();
+  });
+});
+
+describe('Réglage échangé entre postes', () => {
+  it('exporte le réglage de la soirée, identifiants compris', async () => {
+    renderAt('/soirees/soiree-1/tickets');
+    fireEvent.click(await screen.findByRole('button', { name: /Exporter le réglage/ }));
+
+    await waitFor(() => expect(state.written).toHaveLength(1));
+    expect(state.written[0].name).toBe('soiree_Nouvel-An');
+    const sheet = JSON.parse(state.written[0].contents) as { ticketTypes: { id: string }[] };
+    // Les identifiants voyagent : c'est ce qui recolle les clôtures (R13). L'archivée reste ici.
+    expect(sheet.ticketTypes.map((t) => t.id)).toEqual(['t-vip', 't-ord']);
+  });
+
+  it('importe une soirée reçue d\'un autre poste', async () => {
+    state.fileToOpen = JSON.stringify({
+      format: 'actio.soiree',
+      version: 1,
+      activity: { id: 'soiree-9', name: 'Gala', color: '#000000', eventDate: '2028-01-15' },
+      ticketTypes: [{ id: 't-a', label: 'Standard', unitPrice: 5000, color: '#111111', sortOrder: 0 }],
+    });
+    renderAt('/soirees');
+    fireEvent.click(await screen.findByRole('button', { name: /Importer une soirée/ }));
+
+    await waitFor(() => expect(state.applied).toHaveLength(1));
+    expect(await screen.findByText(/Soirée « Gala » importée avec 1 catégorie/)).toBeTruthy();
+  });
+
+  it('refuse un fichier qui n\'est pas une fiche de soirée', async () => {
+    state.fileToOpen = '{"format":"actio.cloture","version":1}';
+    renderAt('/soirees');
+    fireEvent.click(await screen.findByRole('button', { name: /Importer une soirée/ }));
+
+    expect(await screen.findByText(/n'est pas une fiche de soirée Actio/)).toBeTruthy();
+    expect(state.applied).toHaveLength(0);
   });
 });
 

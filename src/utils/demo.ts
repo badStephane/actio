@@ -5,6 +5,7 @@ import type { AuditEvent } from './audit';
 import type { Contact } from './contacts';
 import type { Receipt } from './receipts';
 import type { Sale } from './sales';
+import type { ImportedClosure } from './importedClosures';
 import type { CashPost } from './cashPost';
 
 /**
@@ -145,6 +146,9 @@ export const demoTicketTypes: TicketType[] = [
 export const demoSales: Sale[] = [];
 
 /** Le poste est déjà réglé en démo, sinon la caisse refuserait d'encaisser. */
+/** Fiches de clôture reçues d'autres postes : vides en démonstration, l'échange passe par un fichier. */
+export const demoImportedClosures: ImportedClosure[] = [];
+
 export const demoCashPost: { current: CashPost | null } = { current: { code: 'E1', label: 'Caisse de démonstration' } };
 
 /**

@@ -187,6 +187,8 @@ pub fn run() {
     )
     .invoke_handler(tauri::generate_handler![
       commands::export_database,
+      commands::export_json_file,
+      commands::import_json_file,
       commands::restore_database,
       commands::reset_app_data,
       commands::list_auto_backups,
