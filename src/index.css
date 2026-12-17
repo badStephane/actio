@@ -518,15 +518,6 @@
 
 .receipt-date,
 .receipt-sub,
-.receipt-qr-text {
-  font-size: 8pt;
-}
-
-.receipt-qr-text {
-  letter-spacing: 0.02em;
-  word-break: break-all;
-}
-
 .receipt-name {
   font-size: 11pt;
   font-weight: 700;
