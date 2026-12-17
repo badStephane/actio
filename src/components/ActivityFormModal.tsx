@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarDays, X, CircleExclamationPoint, CircleCheckBig } from 'lucide-react';
-import { Activity } from '../types';
+import { Activity, ActivityKind } from '../types';
 import { addActivity, updateActivity } from '../utils/activities';
 
 interface ActivityFormModalProps {
   open: boolean;
   activity: Activity | null;
+  /** Sorte de l'activité CRÉÉE ici (D52) ; une activité existante garde la sienne, non modifiable. */
+  kind?: ActivityKind;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -21,7 +23,13 @@ const COLOR_PALETTE = [
   '#6b7280', // gray
 ];
 
-const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, onClose, onSaved }) => {
+const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
+  open,
+  activity,
+  kind = 'inscription',
+  onClose,
+  onSaved,
+}) => {
   const [name, setName] = useState('');
   const [color, setColor] = useState(COLOR_PALETTE[0]);
   const [eventDate, setEventDate] = useState('');
@@ -93,7 +101,7 @@ const ActivityFormModal: React.FC<ActivityFormModalProps> = ({ open, activity, o
       if (activity) {
         await updateActivity({ id: activity.id, ...payload });
       } else {
-        await addActivity(payload);
+        await addActivity({ ...payload, kind });
       }
       setSuccess(true);
       setTimeout(() => {

@@ -7,7 +7,7 @@ import { todayLocalIso } from '../utils/dates';
 
 const TODAY = todayLocalIso();
 const ACTIVITIES: Activity[] = [
-  { id: 'act-plage', name: 'Sortie Plage', color: '#16a34a', eventDate: '2020-08-03', defaultAmount: 2500, createdAt: 2 },
+  { id: 'act-plage', name: 'Sortie Plage', color: '#16a34a', kind: 'inscription', eventDate: '2020-08-03', defaultAmount: 2500, createdAt: 2 },
 ];
 const rows = (n: number, overrides: Partial<Registration> = {}): Registration[] =>
   Array.from({ length: n }, (_, i) => ({

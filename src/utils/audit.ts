@@ -15,8 +15,10 @@ export type EventType =
   | 'recovery_used'
   | 'audit_cleared'
   | 'printed'
-  | 'reprinted';
-export type EntityType = 'registration' | 'activity' | 'system' | 'receipt';
+  | 'reprinted'
+  /* Une vente ne se modifie pas, elle s'annule (D53) : l'historique doit pouvoir le dire. */
+  | 'voided';
+export type EntityType = 'registration' | 'activity' | 'system' | 'receipt' | 'sale';
 
 /** Événements d'administration (entité `system`). `backup_exported`, `restored` et `reset`
  *  sont écrits par les commandes Rust ; les autres par la couche TS. */

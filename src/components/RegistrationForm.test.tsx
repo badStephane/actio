@@ -18,7 +18,7 @@ vi.mock('../utils/storage', () => ({
   updateRegistration: vi.fn(),
 }));
 vi.mock('../utils/activities', () => ({
-  getActivities: async (): Promise<Activity[]> => [{ id: DEFAULT_ACT, name: 'Inscriptions générales', color: '#000', createdAt: 1 }],
+  getActivities: async (): Promise<Activity[]> => [{ id: DEFAULT_ACT, name: 'Inscriptions générales', color: '#000', kind: 'inscription', createdAt: 1 }],
 }));
 vi.mock('../utils/contacts', () => ({ searchContacts: async () => [] }));
 

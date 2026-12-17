@@ -1,4 +1,4 @@
-import { Activity } from '../types';
+import { Activity, ActivityKind } from '../types';
 import { getDb } from './db';
 import { logEvent } from './audit';
 import { DEMO_MODE, demoActivities, demoRegistrations } from './demo';
@@ -21,18 +21,22 @@ interface Row {
   id: string;
   name: string;
   color: string;
+  kind: ActivityKind;
   event_date: string | null;
   default_amount: number | null;
   archived_at: number | null;
   created_at: number;
 }
 
-const COLUMNS = 'id, name, color, event_date, default_amount, archived_at, created_at';
+const COLUMNS = 'id, name, color, kind, event_date, default_amount, archived_at, created_at';
 
 const rowToActivity = (r: Row): Activity => ({
   id: r.id,
   name: r.name,
   color: r.color,
+  /* Une base d'avant la migration 15 n'existe plus, mais une sorte inconnue retombe sur
+     `inscription` : le métier d'origine, celui qu'on ne peut pas se tromper en affichant. */
+  kind: r.kind === 'billetterie' ? 'billetterie' : 'inscription',
   eventDate: r.event_date ?? undefined,
   defaultAmount: r.default_amount ?? undefined,
   archivedAt: r.archived_at ?? undefined,
@@ -43,22 +47,34 @@ const byEventDateThenName = (a: Activity, b: Activity): number =>
   (a.eventDate ?? '9999-12-31').localeCompare(b.eventDate ?? '9999-12-31') ||
   a.name.localeCompare(b.name);
 
-export const getActivities = async (includeArchived = false): Promise<Activity[]> => {
+/**
+ * Les activités, filtrées par sorte quand l'appelant en demande une (D52).
+ *
+ * Sans `kind`, TOUT est rendu : c'est ce qu'attend l'écran Activités, qui gère les deux mondes.
+ * Les guichets, eux, passent leur sorte — une soirée n'a rien à faire dans la liste déroulante
+ * d'une inscription, ni une activité d'inscription dans la caisse.
+ */
+export const getActivities = async (includeArchived = false, kind?: ActivityKind): Promise<Activity[]> => {
   if (DEMO_MODE) {
-    const list = includeArchived
+    const sorted = includeArchived
       ? [...demoActivities].sort(
           (a, b) =>
             Number(a.archivedAt != null) - Number(b.archivedAt != null) ||
             byEventDateThenName(a, b)
         )
       : demoActivities.filter((a) => a.archivedAt == null).sort(byEventDateThenName);
-    return list;
+    return kind ? sorted.filter((a) => a.kind === kind) : sorted;
   }
   const db = await getDb();
-  const sql = includeArchived
-    ? `SELECT ${COLUMNS} FROM activities ORDER BY archived_at IS NOT NULL, COALESCE(event_date, '9999-12-31'), name`
-    : `SELECT ${COLUMNS} FROM activities WHERE archived_at IS NULL ORDER BY COALESCE(event_date, '9999-12-31'), name`;
-  const rows = await db.select<Row[]>(sql);
+  const where = [
+    includeArchived ? null : 'archived_at IS NULL',
+    kind ? 'kind = $1' : null,
+  ].filter((clause) => clause !== null);
+  const sql =
+    `SELECT ${COLUMNS} FROM activities` +
+    (where.length > 0 ? ` WHERE ${where.join(' AND ')}` : '') +
+    ` ORDER BY ${includeArchived ? 'archived_at IS NOT NULL, ' : ''}COALESCE(event_date, '9999-12-31'), name`;
+  const rows = await db.select<Row[]>(sql, kind ? [kind] : []);
   return rows.map(rowToActivity);
 };
 
@@ -88,12 +104,13 @@ export const addActivity = async (
   }
   const db = await getDb();
   await db.execute(
-    `INSERT INTO activities (id, name, color, event_date, default_amount, archived_at, created_at)
-     VALUES ($1, $2, $3, $4, $5, NULL, $6)`,
+    `INSERT INTO activities (id, name, color, kind, event_date, default_amount, archived_at, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, NULL, $7)`,
     [
       newActivity.id,
       newActivity.name,
       newActivity.color,
+      newActivity.kind,
       newActivity.eventDate ?? null,
       newActivity.defaultAmount ?? null,
       newActivity.createdAt,
@@ -103,8 +120,13 @@ export const addActivity = async (
   return newActivity;
 };
 
+/**
+ * La SORTE n'est pas modifiable (d'où son absence du type) : une soirée qui a déjà des ventes ne
+ * peut pas redevenir une activité d'inscription sans rendre sa clôture incompréhensible.
+ * Se tromper de sorte se répare en supprimant l'activité tant qu'elle est vide.
+ */
 export const updateActivity = async (
-  activity: Omit<Activity, 'createdAt' | 'archivedAt'>
+  activity: Omit<Activity, 'createdAt' | 'archivedAt' | 'kind'>
 ): Promise<void> => {
   assertDefaultAmount(activity.defaultAmount);
   if (DEMO_MODE) {

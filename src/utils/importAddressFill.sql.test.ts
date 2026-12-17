@@ -59,7 +59,7 @@ beforeEach(() => {
 });
 afterEach(() => raw.close());
 
-const ACTIVITY: Activity = { id: '00000000-0000-0000-0000-000000000001', name: 'Général', color: '#000', defaultAmount: 2500, createdAt: 1 };
+const ACTIVITY: Activity = { id: '00000000-0000-0000-0000-000000000001', name: 'Général', color: '#000', kind: 'inscription', defaultAmount: 2500, createdAt: 1 };
 
 const insertContacts = (contacts: { last: string; first: string; phone: string; address: string }[]) => {
   const stmt = raw.prepare('INSERT INTO contacts (id, last_name, first_name, phone, address, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');

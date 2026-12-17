@@ -6,24 +6,14 @@
  * Prérequis : Node >= 22.13 (node:sqlite sans option).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import libRs from '../../src-tauri/src/lib.rs?raw';
-import schemaRs from '../../src-tauri/src/schema.rs?raw';
-
-interface SqliteStatement {
-  all(...params: unknown[]): Record<string, unknown>[];
-  run(...params: unknown[]): { changes: number | bigint; lastInsertRowid: number | bigint };
-}
-interface SqliteDb {
-  exec(sql: string): void;
-  prepare(sql: string): SqliteStatement;
-  close(): void;
-}
-interface SqliteModule {
-  DatabaseSync: new (path: string) => SqliteDb;
-}
-
-const SQLITE_MODULE = 'node:sqlite';
-const { DatabaseSync } = (await import(/* @vite-ignore */ SQLITE_MODULE)) as SqliteModule;
+import {
+  applyMigrations,
+  createAdapter,
+  MIGRATION_11_MS,
+  MIGRATIONS,
+  openMigratedDb,
+  SqliteDb,
+} from './sqlHarness';
 
 const state = vi.hoisted(() => ({
   db: null as unknown,
@@ -62,61 +52,16 @@ import { verifyReceipt } from './receiptVerifyStore';
 import { loadReceiptTemplate, saveReceiptTemplate } from './receiptTemplateStore';
 import { DEFAULT_RECEIPT_TEMPLATE, ReceiptTemplate } from './receiptTemplate';
 
-// ---------- Migrations lues dans le code Rust ----------
-
-const unescapeRust = (s: string): string =>
-  s.replace(/\\(["\\nrt'0])/g, (_m, c: string) => ({ n: '\n', r: '\r', t: '\t', '0': '\0' })[c] ?? c);
-
-const SCHEMA_CONSTS = new Map(
-  [...schemaRs.matchAll(/pub const (\w+): &str = "((?:[^"\\]|\\.)*)";/g)].map((m) => [m[1], unescapeRust(m[2])])
-);
-
-const MIGRATIONS = [
-  ...libRs.matchAll(/version:\s*(\d+),\s*description:\s*"[^"]*",\s*sql:\s*(?:"((?:[^"\\]|\\.)*)"|schema::(\w+)),/g),
-].map((m) => {
-  const sql = m[2] !== undefined ? unescapeRust(m[2]) : SCHEMA_CONSTS.get(m[3]);
-  if (!sql) throw new Error(`SQL introuvable pour la migration ${m[1]}`);
-  return { version: Number(m[1]), sql };
-});
-
-const MIGRATION_11_AT = '2026-11-07 10:00:00'; // UTC, comme CURRENT_TIMESTAMP de sqlx
-const MIGRATION_11_MS = Date.UTC(2026, 10, 7, 10, 0, 0);
+// ---------- Base de test (harnais partagé : sqlHarness.ts) ----------
 
 let raw: SqliteDb;
-
-const applyMigrations = (from: number, to: number): void => {
-  raw.exec(`CREATE TABLE IF NOT EXISTS _sqlx_migrations (version BIGINT PRIMARY KEY, description TEXT NOT NULL,
-    installed_on TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, success BOOLEAN NOT NULL, checksum BLOB NOT NULL,
-    execution_time BIGINT NOT NULL)`);
-  for (const m of MIGRATIONS.filter((x) => x.version >= from && x.version <= to)) {
-    raw.exec('BEGIN');
-    raw.exec(m.sql);
-    raw
-      .prepare("INSERT INTO _sqlx_migrations (version, description, installed_on, success, checksum, execution_time) VALUES (?1, 'm', ?2, 1, x'00', 0)")
-      .run(m.version, m.version === 11 ? MIGRATION_11_AT : '2026-01-01 00:00:00');
-    raw.exec('COMMIT');
-  }
-};
-
-const toPositional = (sql: string): string => sql.replace(/\$(\d+)/g, '?$1');
-
-const adapter = {
-  select: async <T>(sql: string, params: unknown[] = []): Promise<T> =>
-    raw.prepare(toPositional(sql)).all(...params) as T,
-  execute: async (sql: string, params: unknown[] = []) => {
-    const r = raw.prepare(toPositional(sql)).run(...params);
-    return { rowsAffected: Number(r.changes), lastInsertId: Number(r.lastInsertRowid) };
-  },
-};
 
 const rows = <T = Record<string, unknown>>(sql: string, ...params: unknown[]): T[] =>
   raw.prepare(sql).all(...params) as T[];
 
-const openDb = (upTo = 14): void => {
-  raw = new DatabaseSync(':memory:');
-  raw.exec('PRAGMA foreign_keys = ON');
-  applyMigrations(1, upTo);
-  state.db = adapter;
+const openDb = (upTo?: number): void => {
+  raw = openMigratedDb(upTo);
+  state.db = createAdapter(() => raw);
   state.failOpen = false;
 };
 
@@ -138,8 +83,8 @@ beforeEach(() => openDb());
 afterEach(() => raw.close());
 
 describe('schéma réel', () => {
-  it('lit les 14 migrations, versions continues', () => {
-    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  it('lit toutes les migrations du code Rust, versions continues', () => {
+    expect(MIGRATIONS.map((m) => m.version)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
   });
 
   it('migration 11 : un montant texte non numérique devient 0, la valeur reste dans l’historique', () => {
@@ -147,7 +92,7 @@ describe('schéma réel', () => {
     openDb(9);
     raw.exec(`INSERT INTO registrations (id, first_name, last_name, phone, address, registration_date, payment_type, amount, activity_id, created_at)
       VALUES ('t1', 'A', 'B', '', 'x', '2026-01-01', 'cash', 'abc', '${DEFAULT_ACT}', 1)`);
-    applyMigrations(10, 12);
+    applyMigrations(raw, 10, 12);
     expect(rows('SELECT amount, typeof(amount) AS t FROM registrations')).toEqual([{ amount: 0, t: 'integer' }]);
     const [trace] = rows<{ old: string }>("SELECT json_extract(details, '$.oldValue') AS old FROM audit_events WHERE entity_id = 't1'");
     expect(trace.old).toBe('abc');

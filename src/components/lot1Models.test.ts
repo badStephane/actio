@@ -55,7 +55,7 @@ class MemoryStorage implements Storage {
 }
 
 const activity = (overrides: Partial<Activity>): Activity => ({
-  id: 'a', name: 'A', color: '#000', createdAt: 1, ...overrides,
+  id: 'a', name: 'A', color: '#000', kind: 'inscription', createdAt: 1, ...overrides,
 });
 
 const entry = (i: number, overrides: Partial<SessionEntry> = {}): SessionEntry => ({
