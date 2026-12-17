@@ -8,6 +8,7 @@ import {
   PartyPopper,
   Printer,
   RotateCcwClock,
+  Store,
 } from 'lucide-react';
 import {
   getWorkspace,
@@ -116,10 +117,17 @@ const WorkspaceNav: React.FC<WorkspaceNavProps> = ({ onNavigate }) => {
             </NavLink>
           </>
         ) : (
-          <NavLink to="/soirees" className={navLinkClass} onClick={onNavigate}>
-            <PartyPopper className="h-4 w-4" />
-            Soirées
-          </NavLink>
+          <>
+            {/* La caisse d'abord : c'est l'écran qu'on ouvre à 20 h, les soirées se règlent avant. */}
+            <NavLink to="/caisse" className={navLinkClass} onClick={onNavigate}>
+              <Store className="h-4 w-4" />
+              Caisse
+            </NavLink>
+            <NavLink to="/soirees" className={navLinkClass} onClick={onNavigate}>
+              <PartyPopper className="h-4 w-4" />
+              Soirées
+            </NavLink>
+          </>
         )}
 
         {/* Communs aux deux espaces : l'historique journalise les deux métiers, le vérificateur lit

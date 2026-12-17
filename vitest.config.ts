@@ -32,6 +32,8 @@ export default defineConfig({
         'src/utils/ticketTypes.ts',
         'src/utils/cashPost.ts',
         'src/utils/workspace.ts',
+        'src/utils/saleVerification.ts',
+        'src/utils/saleVerifyStore.ts',
         'src/components/registrationFormModel.ts',
         'src/components/importReviewModel.ts',
       ],

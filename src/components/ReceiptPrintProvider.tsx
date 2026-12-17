@@ -3,6 +3,8 @@ import { createPortal, flushSync } from 'react-dom';
 import QRCode from 'qrcode';
 import { Registration } from '../types';
 import { isDuplicateCopy, issueReceipt, markPrinted, Receipt } from '../utils/receipts';
+import { isDuplicateSaleCopy, markSalePrinted, Sale } from '../utils/sales';
+import { saleQrPayload } from '../utils/saleSnapshot';
 import { receiptQrPayload, ReceiptTemplate } from '../utils/receiptTemplate';
 import { preloadPrintImage, printReceipt } from '../utils/printReceipt';
 import { PREVIEW_RECEIPT } from './receiptPreviewSample';
@@ -10,14 +12,23 @@ import { ReceiptPrintContext, ReceiptPrintContextValue } from './receiptPrintCon
 import ReceiptTemplateProvider from './ReceiptTemplateProvider';
 import { useReceiptTemplate } from './receiptTemplateContext';
 import ReceiptTicket from './ReceiptTicket';
+import SaleTicket from './SaleTicket';
 
-interface Pending {
-  receipt: Receipt;
-  qrSvg?: string;
-  isDuplicate: boolean;
-  /** Feuille d'essai : rien n'a été émis ni compté, et le papier doit le dire. */
-  isSpecimen?: boolean;
-}
+/**
+ * Ce qui attend sur le marbre. Deux papiers, un seul hôte d'impression : l'organisation n'a
+ * qu'une imprimante, qu'un en-tête et qu'un logo, que l'on encaisse une inscription ou un ticket
+ * de soirée. Le discriminant évite qu'un ticket de caisse se rende comme un reçu.
+ */
+type Pending =
+  | {
+      kind: 'receipt';
+      receipt: Receipt;
+      qrSvg?: string;
+      isDuplicate: boolean;
+      /** Feuille d'essai : rien n'a été émis ni compté, et le papier doit le dire. */
+      isSpecimen?: boolean;
+    }
+  | { kind: 'sale'; sale: Sale; qrSvg?: string; isDuplicate: boolean };
 
 /** Marge nulle : la place est comptée en millimètres, le QR n'a pas de blanc à perdre. */
 const QR_OPTIONS = { type: 'svg', margin: 0, errorCorrectionLevel: 'M' } as const;
@@ -53,7 +64,7 @@ function PrintOrchestrator({ children }: { children: ReactNode }) {
           : undefined;
         if (template.logoDataUrl) await preloadPrintImage(template.logoDataUrl);
 
-        flushSync(() => setPending({ receipt, qrSvg, isDuplicate }));
+        flushSync(() => setPending({ kind: 'receipt', receipt, qrSvg, isDuplicate }));
         /*
          * Le ticket RESTE monté après l'ordre d'impression, et n'est remplacé qu'au tirage
          * suivant. Ce n'est pas une négligence : sur macOS, wry appelle
@@ -95,16 +106,43 @@ function PrintOrchestrator({ children }: { children: ReactNode }) {
         : undefined;
       if (template.logoDataUrl) await preloadPrintImage(template.logoDataUrl);
 
-      flushSync(() => setPending({ receipt: PREVIEW_RECEIPT, qrSvg, isDuplicate: false, isSpecimen: true }));
+      flushSync(() => setPending({ kind: 'receipt', receipt: PREVIEW_RECEIPT, qrSvg, isDuplicate: false, isSpecimen: true }));
       await printReceipt(template.widthMm);
     } finally {
       setIsPrinting(false);
     }
   }, [template]);
 
+  /**
+   * Imprime le ticket d'une vente déjà encaissée.
+   *
+   * La vente est écrite AVANT d'arriver ici, à l'inverse du reçu que cet orchestrateur émet
+   * lui-même : à l'entrée d'une soirée l'argent est pris d'abord, et un rouleau coincé ne doit
+   * pas effacer l'encaissement. L'impression suivante portera DUPLICATA, ce qui est exactement
+   * ce qu'il faut dire quand on retire un ticket pour la deuxième fois.
+   */
+  const printSale = useCallback(
+    async (sale: Sale): Promise<Sale> => {
+      setIsPrinting(true);
+      try {
+        const isDuplicate = isDuplicateSaleCopy(sale);
+        const qrSvg = template.showQr ? await QRCode.toString(saleQrPayload(sale), QR_OPTIONS) : undefined;
+        if (template.logoDataUrl) await preloadPrintImage(template.logoDataUrl);
+
+        flushSync(() => setPending({ kind: 'sale', sale, qrSvg, isDuplicate }));
+        await printReceipt(template.widthMm);
+        // On compte la tentative, pas la feuille sortie : même arbitrage que pour un reçu.
+        return await markSalePrinted(sale);
+      } finally {
+        setIsPrinting(false);
+      }
+    },
+    [template]
+  );
+
   const value = useMemo<ReceiptPrintContextValue>(
-    () => ({ printFor, printSample, isPrinting }),
-    [printFor, printSample, isPrinting]
+    () => ({ printFor, printSample, printSale, isPrinting }),
+    [printFor, printSample, printSale, isPrinting]
   );
 
   return (
@@ -117,13 +155,17 @@ function PrintOrchestrator({ children }: { children: ReactNode }) {
 
 const PrintRoot = ({ pending, template }: { pending: Pending; template: ReceiptTemplate }) => (
   <div id="receipt-print-root">
-    <ReceiptTicket
-      receipt={pending.receipt}
-      template={template}
-      qrSvg={pending.qrSvg}
-      isDuplicate={pending.isDuplicate}
-      isSpecimen={pending.isSpecimen}
-    />
+    {pending.kind === 'receipt' ? (
+      <ReceiptTicket
+        receipt={pending.receipt}
+        template={template}
+        qrSvg={pending.qrSvg}
+        isDuplicate={pending.isDuplicate}
+        isSpecimen={pending.isSpecimen}
+      />
+    ) : (
+      <SaleTicket sale={pending.sale} template={template} qrSvg={pending.qrSvg} isDuplicate={pending.isDuplicate} />
+    )}
   </div>
 );
 

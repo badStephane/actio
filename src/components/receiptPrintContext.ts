@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { Registration } from '../types';
 import type { Receipt } from '../utils/receipts';
+import type { Sale } from '../utils/sales';
 
 export interface ReceiptPrintContextValue {
   /**
@@ -15,6 +16,13 @@ export interface ReceiptPrintContextValue {
    * impression et ne journalise rien — c'est un essai de calage, pas un acte.
    */
   printSample: () => Promise<void>;
+  /**
+   * Imprime le ticket d'une vente DÉJÀ encaissée et compte l'impression. La vente est écrite
+   * avant d'appeler : l'argent est reçu même si l'imprimante tombe en panne, et un ticket se
+   * réimprime (en DUPLICATA) alors qu'une vente ne se refait pas.
+   * Rend la vente telle qu'elle est en base après le comptage.
+   */
+  printSale: (sale: Sale) => Promise<Sale>;
   /** Vrai pendant l'émission et l'impression : de quoi désarmer le bouton. */
   isPrinting: boolean;
 }

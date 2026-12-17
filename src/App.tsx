@@ -9,6 +9,7 @@ import Audit from './pages/Audit';
 import ReceiptSettings from './pages/ReceiptSettings';
 import ReceiptVerify from './pages/ReceiptVerify';
 import ImportReview from './pages/ImportReview';
+import Caisse from './pages/Caisse';
 import Soirees from './pages/Soirees';
 import SoireeTickets from './pages/SoireeTickets';
 import RegistrationForm from './components/RegistrationForm';
@@ -41,6 +42,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/receipts/verify': 'Vérifier un reçu',
   '/imports/review': 'Contrôle des imports',
   '/soirees': 'Soirées',
+  '/caisse': 'Caisse',
 };
 
 function PageHeader() {
@@ -82,6 +84,7 @@ function RoutesWithBoundary() {
         <Route path="/imports/review" element={<ImportReview />} />
         {/* Espace Billetterie : les routes des deux mondes restent toutes montées, un lien
             profond doit continuer de fonctionner (la bascule suit la page). */}
+        <Route path="/caisse" element={<Caisse />} />
         <Route path="/soirees" element={<Soirees />} />
         <Route path="/soirees/:id/tickets" element={<SoireeTickets />} />
       </Routes>

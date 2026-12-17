@@ -44,3 +44,18 @@ export const formatDateShort = (iso: string): string => {
  */
 export const formatAxisAmount = (value: number): string =>
   String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/**
+ * Date et heure d'une vente, en heure locale du poste (D10).
+ *
+ * L'heure compte autant que la date à l'entrée d'une soirée : une nuit du 31 décembre déborde sur
+ * le 1er janvier, et « 00 h 20 » dit à quelle vague de clients appartient le ticket.
+ */
+export const formatSaleTime = (timestamp: number): string =>
+  new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(timestamp));
