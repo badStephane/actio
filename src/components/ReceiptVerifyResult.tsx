@@ -113,7 +113,7 @@ const SnapshotTable = ({
               {registration === null ? (
                 <span aria-hidden="true">—</span>
               ) : isChanged ? (
-                <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400">
+                <span className="inline-flex items-center gap-1 font-medium text-warning">
                   <Pencil className="h-3 w-3 shrink-0" aria-hidden="true" />
                   {todayValue(registration, activityName, field)}
                 </span>
@@ -137,7 +137,7 @@ const printSummary = (printCount: number): string => {
 export default function ReceiptVerifyResult({ result }: { result: VerificationResult }) {
   if (result.status === 'invalid') {
     return (
-      <Banner tone="warn" icon={<TriangleAlert className="h-4 w-4 text-amber-600" aria-hidden="true" />} title="Saisie illisible">
+      <Banner tone="warn" icon={<TriangleAlert className="h-4 w-4 text-warning" aria-hidden="true" />} title="Saisie illisible">
         Tapez le numéro imprimé en clair sous le QR, par exemple <strong>0012</strong>, ou scannez
         le QR entier.
       </Banner>
@@ -148,7 +148,7 @@ export default function ReceiptVerifyResult({ result }: { result: VerificationRe
     return (
       <Banner
         tone="warn"
-        icon={<CircleHelp className="h-4 w-4 text-amber-600" aria-hidden="true" />}
+        icon={<CircleHelp className="h-4 w-4 text-warning" aria-hidden="true" />}
         title={`Aucun reçu ne porte le numéro ${result.number}`}
       >
         Soit le numéro a été mal lu, soit ce papier n’a pas été émis par ce poste. Les reçus de ce
@@ -161,7 +161,7 @@ export default function ReceiptVerifyResult({ result }: { result: VerificationRe
     return (
       <Banner
         tone="warn"
-        icon={<TriangleAlert className="h-4 w-4 text-amber-600" aria-hidden="true" />}
+        icon={<TriangleAlert className="h-4 w-4 text-warning" aria-hidden="true" />}
         title={`Le QR ne correspond pas au reçu n° ${formatReceiptNumber(result.number)}`}
       >
         Le numéro existe, mais l’identifiant du QR n’est pas le sien. Tapez le numéro imprimé en
@@ -184,7 +184,7 @@ export default function ReceiptVerifyResult({ result }: { result: VerificationRe
       {changed.length === 0 ? (
         <Banner
           tone="ok"
-          icon={<CircleCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />}
+          icon={<CircleCheck className="h-4 w-4 text-success" aria-hidden="true" />}
           title={`Reçu n° ${formatReceiptNumber(receipt.number)} : le papier concorde`}
         >
           Émis le {issuedAt}. {printSummary(receipt.printCount)}
@@ -192,7 +192,7 @@ export default function ReceiptVerifyResult({ result }: { result: VerificationRe
       ) : (
         <Banner
           tone="warn"
-          icon={<Pencil className="h-4 w-4 text-amber-600" aria-hidden="true" />}
+          icon={<Pencil className="h-4 w-4 text-warning" aria-hidden="true" />}
           title={`Reçu n° ${formatReceiptNumber(receipt.number)} : l’inscription a été modifiée depuis`}
         >
           Le reçu reste la pièce de référence : il porte ce qui a été encaissé le jour de
