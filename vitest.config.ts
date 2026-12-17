@@ -34,6 +34,8 @@ export default defineConfig({
         'src/utils/workspace.ts',
         'src/utils/saleVerification.ts',
         'src/utils/saleVerifyStore.ts',
+        'src/utils/closure.ts',
+        'src/utils/closureExport.ts',
         'src/components/registrationFormModel.ts',
         'src/components/importReviewModel.ts',
       ],

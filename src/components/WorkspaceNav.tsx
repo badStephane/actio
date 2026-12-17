@@ -8,6 +8,7 @@ import {
   PartyPopper,
   Printer,
   RotateCcwClock,
+  Scale,
   Store,
 } from 'lucide-react';
 import {
@@ -126,6 +127,10 @@ const WorkspaceNav: React.FC<WorkspaceNavProps> = ({ onNavigate }) => {
             <NavLink to="/soirees" className={navLinkClass} onClick={onNavigate}>
               <PartyPopper className="h-4 w-4" />
               Soirées
+            </NavLink>
+            <NavLink to="/cloture" className={navLinkClass} onClick={onNavigate}>
+              <Scale className="h-4 w-4" />
+              Clôture
             </NavLink>
           </>
         )}

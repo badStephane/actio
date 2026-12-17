@@ -122,6 +122,25 @@ export const listSales = async (activityId: string, limit = 20): Promise<Sale[]>
 };
 
 /**
+ * TOUTES les ventes d'une soirée sur ce poste, annulations comprises, pour la clôture.
+ *
+ * Sans limite, à dessein : une clôture qui s'arrêterait aux 20 dernières ventes serait fausse, et
+ * fausse en silence. Une nuit compte quelques centaines de ventes — l'agrégation tient en mémoire
+ * sans peine, et la clôture reste un calcul qu'on peut refaire à la main.
+ */
+export const listAllSales = async (activityId: string): Promise<Sale[]> => {
+  if (DEMO_MODE) {
+    return [...demoSales].filter((s) => s.activityId === activityId).sort((a, b) => a.number - b.number);
+  }
+  const db = await getDb();
+  const rows = await db.select<Row[]>(
+    `SELECT ${COLUMNS} FROM sales WHERE activity_id = $1 ORDER BY number ASC`,
+    [activityId]
+  );
+  return rows.map(rowToSale);
+};
+
+/**
  * Allocation du numéro en UNE instruction : en SQLite une instruction s'exécute dans sa propre
  * transaction implicite, donc le MAX et l'INSERT ne peuvent pas s'entrelacer. Même raisonnement
  * que l'émission d'un reçu, et l'index UNIQUE sur `number` reste le dernier filet.

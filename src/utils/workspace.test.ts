@@ -88,6 +88,7 @@ describe('espace de travail', () => {
     expect(workspaceForPath('/soirees')).toBe('billetterie');
     expect(workspaceForPath('/soirees/abc/tickets')).toBe('billetterie');
     expect(workspaceForPath('/caisse')).toBe('billetterie');
+    expect(workspaceForPath('/cloture')).toBe('billetterie');
     expect(workspaceForPath('/')).toBe('inscriptions');
     expect(workspaceForPath('/registrations')).toBe('inscriptions');
     expect(workspaceForPath('/activities')).toBe('inscriptions');

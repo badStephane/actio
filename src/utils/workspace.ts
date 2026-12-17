@@ -62,7 +62,9 @@ export const setWorkspace = (workspace: Workspace): Workspace => {
  * personne, sinon un vendeur qui ouvre l'historique se retrouverait dans les inscriptions.
  */
 export const workspaceForPath = (path: string): Workspace | null => {
-  if (path.startsWith('/soirees') || path.startsWith('/caisse')) return 'billetterie';
+  if (path.startsWith('/soirees') || path.startsWith('/caisse') || path.startsWith('/cloture')) {
+    return 'billetterie';
+  }
   if (path === '/audit' || path.startsWith('/receipts')) return null;
   return 'inscriptions';
 };
