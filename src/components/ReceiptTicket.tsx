@@ -1,6 +1,6 @@
 import { Receipt } from '../utils/receipts';
 import { formatReceiptNumber } from '../utils/receipts';
-import { ReceiptTemplate, receiptQrPayload } from '../utils/receiptTemplate';
+import { ReceiptTemplate } from '../utils/receiptTemplate';
 import { formatAmount, formatDateShort } from './uiFormat';
 import { paymentLabel } from './paymentMeta';
 
@@ -87,7 +87,6 @@ export default function ReceiptTicket({ receipt, template, qrSvg, isDuplicate }:
               inline, il est dans le document au moment où window.print() part.
             */}
             <div className="receipt-qr" dangerouslySetInnerHTML={{ __html: qrSvg }} />
-            <div className="receipt-qr-text">{receiptQrPayload(receipt)}</div>
           </>
         )}
 
