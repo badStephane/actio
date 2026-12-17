@@ -146,9 +146,11 @@ test en échec avant leur première ligne.
 ## Ce qui reste avant le tag 2.5.0
 
 1. **R11, bloquant** : smoke test Windows sur un vrai poste, avec une vraie imprimante. Le parcours
-   de caisse doit être ajouté au §3 de [RELEASE.md](../RELEASE.md) : régler le poste, vendre trois
-   catégories, imprimer, réimprimer en DUPLICATA, annuler avec motif, clôturer, exporter le
-   classeur, échanger une fiche entre deux postes.
+   de caisse est **écrit** — §3 de [RELEASE.md](../RELEASE.md), parcours 17 à 26 : migration 15 sur
+   une base 2.4.2 remplie, refus de vendre sans code de poste, vente de trois catégories, cadence
+   chronométrée, DUPLICATA, annulation motivée, prix changé en cours de nuit, échange de fiches
+   entre deux postes, refus d'une fiche retouchée ou de la sienne, classeur Excel. Reste à
+   l'**exécuter** sur le poste.
 2. **R15, à trancher** : le dialogue d'impression système à chaque vente tient-il la cadence
    d'entrée ? À mesurer au smoke. Repli possible : imprimante par défaut sans dialogue.
 3. **Montée de version** : `package.json`, `tauri.conf.json`, `Cargo.toml` en 2.5.0, et la base de
