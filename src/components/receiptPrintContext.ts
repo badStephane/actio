@@ -9,6 +9,12 @@ export interface ReceiptPrintContextValue {
    * La promesse rejette avec un message en français si quoi que ce soit échoue.
    */
   printFor: (registration: Registration, activityName: string) => Promise<Receipt>;
+  /**
+   * Imprime une FEUILLE D'ESSAI au gabarit en cours : l'exemplaire fictif des réglages, marqué
+   * « SPÉCIMEN · SANS VALEUR ». N'émet aucun reçu, ne consomme aucun numéro, ne compte aucune
+   * impression et ne journalise rien — c'est un essai de calage, pas un acte.
+   */
+  printSample: () => Promise<void>;
   /** Vrai pendant l'émission et l'impression : de quoi désarmer le bouton. */
   isPrinting: boolean;
 }

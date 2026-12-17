@@ -39,16 +39,20 @@ vi.mock('../utils/receiptTemplateStore', () => ({
   saveReceiptTemplate: store.save,
 }));
 
-import ReceiptTemplateProvider from './ReceiptTemplateProvider';
+import ReceiptPrintProvider from './ReceiptPrintProvider';
 import ReceiptSettings from '../pages/ReceiptSettings';
 
 const LOGO = 'data:image/png;base64,iVBORw0KGgo=';
 
 const renderScreen = async () => {
   const view = render(
-    <ReceiptTemplateProvider>
+    /*
+      ReceiptPrintProvider contient DÉJÀ ReceiptTemplateProvider : un seul enveloppeur suffit,
+      et l'écran a besoin des deux depuis qu'il offre l'essai d'impression.
+    */
+    <ReceiptPrintProvider>
       <ReceiptSettings />
-    </ReceiptTemplateProvider>
+    </ReceiptPrintProvider>
   );
   await waitFor(() => expect(store.load).toHaveBeenCalled());
   return view;
@@ -72,6 +76,15 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('réglages du reçu', () => {
+  it('offre un essai d’impression, en disant qu’il ne compte pas', async () => {
+    await renderScreen();
+
+    const essai = screen.getByRole('button', { name: /tester l’impression/i });
+    expect(essai).toBeTruthy();
+    // Le ton compte : l'opérateur doit savoir que l'essai n'engage rien avant de cliquer.
+    expect(document.body.textContent).toMatch(/aucun reçu n’est émis ni compté/i);
+  });
+
   it('charge le gabarit enregistré dans le formulaire et dans l’aperçu', async () => {
     store.load.mockResolvedValue({
       template: { ...DEFAULT_RECEIPT_TEMPLATE, widthMm: 80, headerLines: ['MAIRIE DE DAKAR'] },

@@ -11,6 +11,11 @@ interface ReceiptTicketProps {
   qrSvg?: string;
   /** Vrai dès la deuxième impression : le papier doit le dire. */
   isDuplicate: boolean;
+  /**
+   * Feuille d'essai : aucun reçu n'a été émis, rien n'est compté. Le bandeau est obligatoire —
+   * une feuille d'essai qui ressemble à un reçu finirait par être remise à quelqu'un.
+   */
+  isSpecimen?: boolean;
 }
 
 const Separator = () => <div className="receipt-sep" aria-hidden="true" />;
@@ -29,13 +34,14 @@ const Line = ({ label, value }: { label: string; value: string }) => (
  * ce qui a été encaissé, pas l'état actuel de la fiche. Ce composant sert AUSSI d'aperçu dans
  * les réglages (lot 2) : une seule source de vérité, sinon l'aperçu mentirait sur le papier.
  */
-export default function ReceiptTicket({ receipt, template, qrSvg, isDuplicate }: ReceiptTicketProps) {
+export default function ReceiptTicket({ receipt, template, qrSvg, isDuplicate, isSpecimen = false }: ReceiptTicketProps) {
   const { snapshot } = receipt;
   const fullName = `${snapshot.lastName} ${snapshot.firstName}`.trim();
 
   return (
     <div className="receipt" style={{ width: `${template.widthMm}mm` }}>
       <div className="receipt-body">
+        {isSpecimen && <div className="receipt-specimen">SPÉCIMEN · SANS VALEUR</div>}
         {isDuplicate && <div className="receipt-duplicata">DUPLICATA</div>}
 
         {template.logoDataUrl && (

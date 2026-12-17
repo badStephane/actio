@@ -37,6 +37,7 @@ const RECEIPT: Receipt = {
 const spies = vi.hoisted(() => ({
   calls: [] as string[],
   loadTemplate: vi.fn(),
+  issue: vi.fn(),
   preload: vi.fn(),
   print: vi.fn(),
   markPrinted: vi.fn(),
@@ -61,7 +62,11 @@ vi.mock('../utils/printReceipt', () => ({
 vi.mock('../utils/receipts', () => ({
   // Le ticket est bel et bien rendu pendant l'impression : il lui faut aussi ce formateur.
   formatReceiptNumber: (n: number) => String(n).padStart(4, '0'),
-  issueReceipt: () => Promise.resolve(RECEIPT),
+  // Espionné sans entrer dans `calls` : l'ordre vérifié par les autres tests ne change pas.
+  issueReceipt: (...args: unknown[]) => {
+    spies.issue(...args);
+    return Promise.resolve(RECEIPT);
+  },
   isDuplicateCopy: () => false,
   markPrinted: (r: Receipt) => {
     spies.calls.push('markPrinted');
@@ -96,7 +101,13 @@ function PrintButton() {
       document.body.appendChild(node);
     });
   };
-  return <button onClick={handleClick}>Imprimer</button>;
+  const { printSample } = useReceiptPrint();
+  return (
+    <>
+      <button onClick={handleClick}>Imprimer</button>
+      <button onClick={() => void printSample()}>Essai</button>
+    </>
+  );
 }
 
 const renderAndPrint = async () => {
@@ -111,6 +122,7 @@ const renderAndPrint = async () => {
 
 beforeEach(() => {
   spies.calls.length = 0;
+  spies.issue.mockReset();
   spies.preload.mockResolvedValue(undefined);
   spies.print.mockReturnValue(undefined);
   spies.markPrinted.mockReturnValue(Promise.resolve({ ...RECEIPT, printCount: 1 }));
@@ -181,6 +193,41 @@ describe('logo et impression', () => {
     await waitFor(() => expect(spies.print).toHaveBeenCalledTimes(2));
 
     expect(document.querySelectorAll('#receipt-print-root')).toHaveLength(1);
+  });
+
+  /*
+    « Parfois j'imprime juste pour tester. » Un essai ne doit donc RIEN consommer : ni numéro,
+    ni compteur, ni ligne d'historique — sans quoi le prochain tirage réel sortirait en
+    DUPLICATA alors qu'aucun papier n'a encore été remis.
+  */
+  it('l’essai imprime sans émettre de reçu ni compter d’impression', async () => {
+    render(
+      <ReceiptPrintProvider>
+        <PrintButton />
+      </ReceiptPrintProvider>
+    );
+    await waitFor(() => expect(spies.loadTemplate).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Essai' }));
+    await waitFor(() => expect(spies.print).toHaveBeenCalledWith(58));
+
+    expect(spies.issue).not.toHaveBeenCalled();
+    expect(spies.markPrinted).not.toHaveBeenCalled();
+    expect(spies.calls).toEqual(['preload', 'print']);
+  });
+
+  it('marque la feuille d’essai comme spécimen', async () => {
+    render(
+      <ReceiptPrintProvider>
+        <PrintButton />
+      </ReceiptPrintProvider>
+    );
+    await waitFor(() => expect(spies.loadTemplate).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Essai' }));
+    await waitFor(() => expect(spies.print).toHaveBeenCalled());
+
+    expect(document.getElementById('receipt-print-root')?.textContent).toContain('SPÉCIMEN');
   });
 
   it('imprime à la largeur du gabarit enregistré, pas à celle par défaut', async () => {

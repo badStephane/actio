@@ -96,6 +96,24 @@ describe('ticket de reçu', () => {
     expect(screen.getByText('N° 0012')).toBeTruthy();
   });
 
+  it('marque une feuille d’essai, pour qu’elle ne puisse pas passer pour un reçu', () => {
+    render(
+      <ReceiptTicket
+        receipt={receipt}
+        template={DEFAULT_RECEIPT_TEMPLATE}
+        isDuplicate={false}
+        isSpecimen
+      />
+    );
+    expect(screen.getByText(/SPÉCIMEN/)).toBeTruthy();
+    expect(screen.getByText(/SANS VALEUR/)).toBeTruthy();
+  });
+
+  it('ne marque rien quand ce n’est pas un essai', () => {
+    render(<ReceiptTicket receipt={receipt} template={DEFAULT_RECEIPT_TEMPLATE} isDuplicate={false} />);
+    expect(screen.queryByText(/SPÉCIMEN/)).toBeNull();
+  });
+
   it('ne lit que l’instantané : aucun accès à l’inscription vivante', () => {
     expect(TICKET).toMatch(/receipt\.snapshot/);
     expect(TICKET).not.toMatch(/getRegistration/);
