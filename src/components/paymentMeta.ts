@@ -1,5 +1,6 @@
 import { Registration } from '../types';
 import especesLogo from '../assets/payment/especes.svg';
+import especesLogoDark from '../assets/payment/especes-dark.svg';
 import waveLogo from '../assets/payment/wave.png';
 import orangeMoneyLogo from '../assets/payment/orange-money.png';
 import { TOKEN_HEX } from '../tokenHex';
@@ -17,6 +18,11 @@ export interface PaymentMeta {
   label: string;
   /** Logo du mode (URL d'asset Vite), affiché en `<img alt="">` à côté du libellé. */
   logo: string;
+  /**
+   * Variante du logo pour le thème sombre (D53). Absente quand il n'y a rien à faire
+   * basculer : un logotype tiers ne se recolorie pas.
+   */
+  logoDark?: string;
   /** Classe de forme du logo (Wave : coins arrondis pour adoucir son fond carré). */
   logoClass: string;
   /** Touche du clavier qui sélectionne ce mode dans la saisie. */
@@ -40,6 +46,7 @@ export const PAYMENT_META: Readonly<Record<PaymentType, PaymentMeta>> = {
     type: 'cash',
     label: 'Espèces',
     logo: especesLogo,
+    logoDark: especesLogoDark,
     logoClass: '',
     shortcut: '1',
     textClass: 'text-cash',

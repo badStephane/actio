@@ -56,11 +56,15 @@ const ratio = (a: string, b: string): number => {
 };
 
 interface Backdrop {
-  /** Jeton de fond, sans le préfixe `--color-`. */
+  /** Jeton de fond, sans le préfixe `--color-` ; sert aussi de libellé quand `color` est donné. */
   token: string;
+  /** Fond qui ne vient pas d'un jeton : la pastille de PaymentLogo, blanche dans les deux thèmes. */
+  color?: string;
   /** Thèmes dans lesquels la ressource est effectivement posée sur ce fond. */
   themes: ReadonlyArray<Theme>;
 }
+
+const backdropColor = (b: Backdrop, theme: Theme): string | undefined => b.color ?? token(b.token, theme);
 
 interface AssetRule {
   /** Couleur qui porte la lisibilité de la ressource. `null` : binaire, non mesurable ici. */
@@ -89,13 +93,24 @@ const ASSETS: Record<string, AssetRule> = {
   },
   'payment/especes.svg': {
     ink: '#047857',
-    backdrops: [{ token: 'cash-soft', themes: ['light', 'dark'] }],
-    min: 2.5,
+    backdrops: [
+      { token: 'surface', themes: ['light'] },
+      { token: 'cash-soft', themes: ['light'] },
+      { token: 'pastille blanche de PaymentLogo', color: '#FFFFFF', themes: ['light', 'dark'] },
+    ],
+    min: 4.5,
     why:
-      'icône décorative (alt="") toujours doublée de son libellé texte (D25, vérifié par ' +
-      'brand.test.tsx) : hors du champ de la règle 1.4.11, qui ne vise que les objets ' +
-      'graphiques nécessaires à la compréhension. Le plancher empêche seulement une ' +
-      "dégradation silencieuse — 4,84:1 en clair, 2,68:1 en sombre aujourd'hui",
+      "D53 : l'icône est la nôtre, elle a donc une variante sombre. Celle-ci ne sert plus " +
+      'que sur fond clair — et sur la pastille, blanche dans les deux thèmes',
+  },
+  'payment/especes-dark.svg': {
+    ink: '#43D9A3',
+    backdrops: [
+      { token: 'surface', themes: ['dark'] },
+      { token: 'cash-soft', themes: ['dark'] },
+    ],
+    min: 4.5,
+    why: "encre reprise de --color-cash sombre : la variante suit la palette, elle n'invente pas une teinte",
   },
   'payment/wave.png': {
     ink: null,
@@ -125,6 +140,7 @@ describe('ressources et thème sombre — inventaire', () => {
   it('chaque fond déclaré est un jeton qui existe dans les deux thèmes', () => {
     const unknown = Object.values(ASSETS).flatMap(rule =>
       rule.backdrops
+        .filter(b => !b.color)
         .flatMap(b => b.themes.map(theme => ({ name: b.token, theme })))
         .filter(({ name, theme }) => !token(name, theme))
         .map(({ name, theme }) => `--color-${name} (${theme})`)
@@ -149,8 +165,8 @@ describe('ressources et thème sombre — contraste', () => {
     if (!rule.ink) continue;
     for (const backdrop of rule.backdrops) {
       for (const theme of backdrop.themes) {
-        it(`${file} sur --color-${backdrop.token} en thème ${theme} >= ${rule.min}:1`, () => {
-          const background = token(backdrop.token, theme) as string;
+        it(`${file} sur ${backdrop.color ? backdrop.token : '--color-' + backdrop.token} en thème ${theme} >= ${rule.min}:1`, () => {
+          const background = backdropColor(backdrop, theme) as string;
           expect(ratio(rule.ink as string, background), rule.why).toBeGreaterThanOrEqual(rule.min);
         });
       }

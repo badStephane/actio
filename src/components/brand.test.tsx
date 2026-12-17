@@ -13,6 +13,7 @@ import PaymentSegment from './PaymentSegment';
 import LockScreen from './LockScreen';
 import { PAYMENT_METAS } from './paymentMeta';
 import BrandLogo from './BrandLogo';
+import PaymentLogo from './PaymentLogo';
 import { THEME_EVENT } from '../utils/theme';
 
 // Même lecture par fs que semanticColors.test.ts : pas de `types: node` dans tsconfig.app.
@@ -116,5 +117,67 @@ describe('marque Actio et thème sombre (D51)', () => {
       .filter(file => /assets\/brand\/actio-logo/.test(fs.readFileSync(SRC + file, 'utf8')));
 
     expect(offenders).toEqual([]);
+  });
+});
+
+/*
+ * D53 : l'icône espèces est la nôtre, et son encre #047857 tombait à 2,68:1 sur la puce
+ * sombre (themeAssets.test.ts l'avait mesurée). Elle suit désormais le thème, SAUF sur la
+ * pastille blanche de PaymentSegment, qui reste blanche dans les deux thèmes.
+ *
+ * Vite incorpore les petits SVG en data: URL : le nom de fichier n'apparaît pas dans `src`.
+ * On lit donc l'encre réellement servie, ce qui vaut mieux qu'un nom de fichier — c'est
+ * elle que themeAssets.test.ts mesure.
+ */
+describe('icône espèces et thème sombre (D53)', () => {
+  const INK_LIGHT = '#047857';
+  const INK_DARK = '#43D9A3';
+  const served = (container: HTMLElement) =>
+    decodeURIComponent(container.querySelector('img')?.getAttribute('src') ?? '');
+  const setTheme = (theme: 'light' | 'dark') => {
+    document.documentElement.dataset.theme = theme;
+  };
+
+  afterEach(() => {
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('thème clair : encre foncée', () => {
+    setTheme('light');
+    const { container } = render(<PaymentLogo type="cash" />);
+    expect(served(container)).toContain(INK_LIGHT);
+  });
+
+  it('thème sombre, posée sur la puce : encre claire', () => {
+    setTheme('dark');
+    const { container } = render(<PaymentLogo type="cash" />);
+    expect(served(container)).toContain(INK_DARK);
+  });
+
+  it('thème sombre, posée sur la pastille blanche : encre foncée malgré le thème', () => {
+    setTheme('dark');
+    const { container } = render(<PaymentLogo type="cash" onTile />);
+    expect(served(container)).toContain(INK_LIGHT);
+  });
+
+  it("bascule de thème pendant l'affichage : l'icône suit", () => {
+    setTheme('light');
+    const { container } = render(<PaymentLogo type="cash" />);
+    expect(served(container)).toContain(INK_LIGHT);
+
+    act(() => {
+      setTheme('dark');
+      window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: 'dark' }));
+    });
+
+    expect(served(container)).toContain(INK_DARK);
+  });
+
+  it('Wave et Orange Money gardent leur fichier unique : un logotype tiers ne se recolorie pas', () => {
+    setTheme('dark');
+    const wave = render(<PaymentLogo type="wave" />);
+    expect(served(wave.container)).toMatch(/wave\.png/);
+    const om = render(<PaymentLogo type="orange_money" />);
+    expect(served(om.container)).toMatch(/orange-money\.png/);
   });
 });
