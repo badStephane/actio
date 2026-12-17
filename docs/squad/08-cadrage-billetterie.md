@@ -13,6 +13,11 @@ Ce document est un **cadrage**. Les décisions numérotées D52+ rejoindront
 > **Lot A construit** (migration 15, modèles purs, magasins, mode démo, tests) : voir
 > [08-build-billetterie-lot-a.md](./08-build-billetterie-lot-a.md). Il a ajouté D62 et D63, et le
 > modèle de données ci-dessous est celui qui a réellement été écrit.
+>
+> **Lots B à E construits** (deux interfaces, soirées et catégories, caisse, clôture,
+> consolidation) : voir [08-build-billetterie-lots-b-e.md](./08-build-billetterie-lots-b-e.md).
+> Ils ont ajouté D64 à D67. Les écrans décrits plus bas sont ceux qui ont été écrits, à deux
+> écarts près, notés dans ce document de construction.
 
 ## Demande
 
@@ -215,16 +220,20 @@ paiement en ligne, synchronisation réseau entre postes, vendeurs nommés dans l
 
 ## Lots
 
-| Lot | Contenu | Livrable vérifiable |
-|---|---|---|
-| **A** | Migration 15, modèles purs (panier, totaux, instantané), magasins, mode démo, tests Rust sur base v14 remplie | `npm test` vert, base 2.4.2 migrée sans perte |
-| **B** | Écran types de tickets + fiche soirée (export / import) | Deux postes portent les mêmes types et prix |
-| **C** | La caisse + le ticket imprimé + annulation + réimpression | Une vente de 3 lignes sort du rouleau 58 mm |
-| **D** | Clôture du poste + export Excel | Les chiffres par type et l'« à remettre » tombent juste |
-| **E** | Consolidation multi-postes | Trois clôtures importées = un total de soirée |
+| Lot | Contenu | Livrable vérifiable | État |
+|---|---|---|---|
+| **A** | Migration 15, modèles purs (panier, totaux, instantané), magasins, mode démo, tests Rust sur base v14 remplie | `npm test` vert, base 2.4.2 migrée sans perte | **Livré** (`d374908`) |
+| **B** | Écrans soirées et catégories + séparation des deux interfaces (D64) | Un vendeur ne voit que la billetterie | **Livré** (`8e5819b`) |
+| **C** | La caisse + le ticket imprimé + annulation + réimpression + lecture du QR `ACTIO:V:` | Une vente de 3 lignes sort du rouleau 58 mm | **Livré** (`7de2bfe`) |
+| **D** | Clôture du poste + export Excel | Les chiffres par type et l'« à remettre » tombent juste | **Livré** (`0e6de12`) |
+| **E** | Fiche de soirée + fiche de clôture échangées en fichier, consolidation multi-postes | Trois clôtures importées = un total de soirée | **Livré** (`7435be6`) |
 
-Version cible **2.5.0**. Les lots A à C donnent déjà une caisse utilisable sur un poste ; D et E
-sont ce qui rend le multi-postes vrai.
+Version cible **2.5.0**. Le code est écrit et testé ; ce qui reste avant le tag est le **smoke test
+Windows** (R11) sur un vrai poste avec une vraie imprimante, et la décision sur R15 (le dialogue
+d'impression à chaque vente).
+
+L'export / import de la fiche de soirée, annoncé au lot B, a été livré au lot E : il a sa place
+auprès de la fiche de clôture, les deux empruntant le même chemin de fichier côté Rust.
 
 ## Tests
 
