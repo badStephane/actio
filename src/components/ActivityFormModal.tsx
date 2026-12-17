@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CalendarDays, X, CircleExclamationPoint, CircleCheckBig } from 'lucide-react';
 import { Activity, ActivityKind } from '../types';
 import { addActivity, updateActivity } from '../utils/activities';
+import { COLOR_PALETTE } from './activityColors';
 
 interface ActivityFormModalProps {
   open: boolean;
@@ -12,16 +13,6 @@ interface ActivityFormModalProps {
   onSaved: () => void;
 }
 
-const COLOR_PALETTE = [
-  '#2563B8', // bleu du logo (distinct du bleu ciel de Wave)
-  '#65A30D', // vert tilleul (distinct du vert des Espèces)
-  '#f59e0b', // amber
-  '#8b5cf6', // purple
-  '#ec4899', // pink
-  '#ef4444', // red
-  '#6366f1', // indigo
-  '#6b7280', // gray
-];
 
 const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
   open,

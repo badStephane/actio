@@ -45,7 +45,7 @@ const Activities: React.FC = () => {
     setCountsLoaded(false);
     try {
       const [list, byActivity] = await Promise.all([
-        getActivities(true),
+        getActivities(true, 'inscription'),
         countRegistrationsByActivity(),
       ]);
       setActivities(list);

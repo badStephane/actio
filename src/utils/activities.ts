@@ -1,10 +1,11 @@
 import { Activity, ActivityKind } from '../types';
 import { getDb } from './db';
 import { logEvent } from './audit';
-import { DEMO_MODE, demoActivities, demoRegistrations } from './demo';
+import { DEMO_MODE, demoActivities, demoRegistrations, demoSales } from './demo';
 import { parseAmountXof } from './amount';
 
 export const ACTIVITY_IN_USE_MESSAGE = 'Cette activité a encore des inscriptions : archivez-la plutôt.';
+export const SOIREE_IN_USE_MESSAGE = 'Cette soirée a déjà des ventes : archivez-la plutôt.';
 const INVALID_DEFAULT_AMOUNT_MESSAGE = 'Montant par défaut invalide : entier positif ou nul, en francs CFA.';
 
 const isForeignKeyError = (error: unknown): boolean =>
@@ -205,11 +206,13 @@ export const countRegistrationsByActivity = async (): Promise<Record<string, num
 };
 
 /**
- * Supprime une activité sans inscription. Si des inscriptions la référencent, la clé
- * étrangère (ON DELETE RESTRICT) refuse : on lève ACTIVITY_IN_USE_MESSAGE.
+ * Supprime une activité sans inscription. Si des inscriptions — ou, pour une soirée, des ventes —
+ * la référencent, la clé étrangère (ON DELETE RESTRICT) refuse : on lève le message de sa sorte,
+ * parce qu'« encore des inscriptions » ne dit rien à quelqu'un qui tient une caisse.
  */
 export const deleteActivity = async (id: string): Promise<void> => {
   if (DEMO_MODE) {
+    if (demoSales.some((v) => v.activityId === id)) throw new Error(SOIREE_IN_USE_MESSAGE);
     if (demoRegistrations.some((r) => r.activityId === id)) throw new Error(ACTIVITY_IN_USE_MESSAGE);
     const i = demoActivities.findIndex((a) => a.id === id);
     const before = i !== -1 ? demoActivities[i] : null;
@@ -222,7 +225,10 @@ export const deleteActivity = async (id: string): Promise<void> => {
   try {
     await db.execute('DELETE FROM activities WHERE id = $1', [id]);
   } catch (error) {
-    if (isForeignKeyError(error)) throw new Error(ACTIVITY_IN_USE_MESSAGE, { cause: error });
+    if (isForeignKeyError(error)) {
+      const message = before?.kind === 'billetterie' ? SOIREE_IN_USE_MESSAGE : ACTIVITY_IN_USE_MESSAGE;
+      throw new Error(message, { cause: error });
+    }
     throw error;
   }
   if (before) await logEvent('deleted', 'activity', id, before.name);

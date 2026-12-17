@@ -90,7 +90,7 @@ const RegistrationForm: React.FC = () => {
   const loadActivities = useCallback(async () => {
     setActivitiesState('loading');
     try {
-      const list = await getActivities(true);
+      const list = await getActivities(true, 'inscription');
       setActivities(list);
       setActivitiesState('ready');
       if (isEditMode) return;

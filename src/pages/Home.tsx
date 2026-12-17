@@ -66,7 +66,7 @@ const Home: React.FC = () => {
     setLoadError(false);
     setData(null);
     try {
-      const [registrations, activities] = await Promise.all([getRegistrations(), getActivities(true)]);
+      const [registrations, activities] = await Promise.all([getRegistrations(), getActivities(true, 'inscription')]);
       setData({ registrations, activities });
       // Activité mémorisée supprimée ou archivée : choix automatique (U11).
       const stored = readCurrentActivityId();
