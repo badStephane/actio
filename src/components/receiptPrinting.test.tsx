@@ -73,7 +73,7 @@ describe('ticket de reçu', () => {
     expect(screen.getByText('DUPLICATA')).toBeTruthy();
   });
 
-  it('porte le QR et son contenu lisible, sans URL (l’app est locale)', () => {
+  it('porte le QR sans URL, et n’imprime PAS l’identifiant sous le symbole', () => {
     render(
       <ReceiptTicket
         receipt={receipt}
@@ -84,8 +84,34 @@ describe('ticket de reçu', () => {
     );
     expect(screen.getByTestId('qr')).toBeTruthy();
     expect(receiptQrPayload(receipt)).toBe('ACTIO:12:rc-1');
-    expect(screen.getByText('ACTIO:12:rc-1')).toBeTruthy();
     expect(receiptQrPayload(receipt)).not.toMatch(/https?:/);
+
+    /*
+      L'identifiant n'a pas à être imprimé : illisible pour un humain, inutile pour la
+      vérification (l'écran accepte le numéro), et c'est un UUID en clair sur un papier remis.
+      Le repli quand le QR ne se scanne pas, c'est le numéro en haut du ticket.
+    */
+    expect(screen.queryByText('ACTIO:12:rc-1')).toBeNull();
+    expect(document.body.textContent).not.toContain('rc-1');
+    expect(screen.getByText('N° 0012')).toBeTruthy();
+  });
+
+  it('marque une feuille d’essai, pour qu’elle ne puisse pas passer pour un reçu', () => {
+    render(
+      <ReceiptTicket
+        receipt={receipt}
+        template={DEFAULT_RECEIPT_TEMPLATE}
+        isDuplicate={false}
+        isSpecimen
+      />
+    );
+    expect(screen.getByText(/SPÉCIMEN/)).toBeTruthy();
+    expect(screen.getByText(/SANS VALEUR/)).toBeTruthy();
+  });
+
+  it('ne marque rien quand ce n’est pas un essai', () => {
+    render(<ReceiptTicket receipt={receipt} template={DEFAULT_RECEIPT_TEMPLATE} isDuplicate={false} />);
+    expect(screen.queryByText(/SPÉCIMEN/)).toBeNull();
   });
 
   it('ne lit que l’instantané : aucun accès à l’inscription vivante', () => {

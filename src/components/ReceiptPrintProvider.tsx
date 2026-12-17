@@ -5,6 +5,7 @@ import { Registration } from '../types';
 import { isDuplicateCopy, issueReceipt, markPrinted, Receipt } from '../utils/receipts';
 import { receiptQrPayload, ReceiptTemplate } from '../utils/receiptTemplate';
 import { preloadPrintImage, printReceipt } from '../utils/printReceipt';
+import { PREVIEW_RECEIPT } from './receiptPreviewSample';
 import { ReceiptPrintContext, ReceiptPrintContextValue } from './receiptPrintContext';
 import ReceiptTemplateProvider from './ReceiptTemplateProvider';
 import { useReceiptTemplate } from './receiptTemplateContext';
@@ -14,6 +15,8 @@ interface Pending {
   receipt: Receipt;
   qrSvg?: string;
   isDuplicate: boolean;
+  /** Feuille d'essai : rien n'a été émis ni compté, et le papier doit le dire. */
+  isSpecimen?: boolean;
 }
 
 /** Marge nulle : la place est comptée en millimètres, le QR n'a pas de blanc à perdre. */
@@ -78,7 +81,31 @@ function PrintOrchestrator({ children }: { children: ReactNode }) {
     [template]
   );
 
-  const value = useMemo<ReceiptPrintContextValue>(() => ({ printFor, isPrinting }), [printFor, isPrinting]);
+  /**
+   * Essai de calage. Même chemin d'impression que le vrai reçu — même composant, même largeur,
+   * même préchargement du logo — mais AUCUNE écriture : pas de numéro consommé, pas de compteur
+   * incrémenté, pas de ligne d'historique. C'est la réponse à « parfois j'imprime juste pour
+   * tester » : un essai ne doit pas transformer le prochain tirage réel en duplicata.
+   */
+  const printSample = useCallback(async (): Promise<void> => {
+    setIsPrinting(true);
+    try {
+      const qrSvg = template.showQr
+        ? await QRCode.toString(receiptQrPayload(PREVIEW_RECEIPT), QR_OPTIONS)
+        : undefined;
+      if (template.logoDataUrl) await preloadPrintImage(template.logoDataUrl);
+
+      flushSync(() => setPending({ receipt: PREVIEW_RECEIPT, qrSvg, isDuplicate: false, isSpecimen: true }));
+      await printReceipt(template.widthMm);
+    } finally {
+      setIsPrinting(false);
+    }
+  }, [template]);
+
+  const value = useMemo<ReceiptPrintContextValue>(
+    () => ({ printFor, printSample, isPrinting }),
+    [printFor, printSample, isPrinting]
+  );
 
   return (
     <ReceiptPrintContext.Provider value={value}>
@@ -95,6 +122,7 @@ const PrintRoot = ({ pending, template }: { pending: Pending; template: ReceiptT
       template={template}
       qrSvg={pending.qrSvg}
       isDuplicate={pending.isDuplicate}
+      isSpecimen={pending.isSpecimen}
     />
   </div>
 );

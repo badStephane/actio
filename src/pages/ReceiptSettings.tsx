@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Printer, RotateCcw, TriangleAlert } from 'lucide-react';
 import { DEFAULT_RECEIPT_TEMPLATE, receiptQrPayload, ReceiptTemplate } from '../utils/receiptTemplate';
+import { useReceiptPrint } from '../components/receiptPrintContext';
 import { useReceiptTemplate } from '../components/receiptTemplateContext';
 import ReceiptTabs from '../components/ReceiptTabs';
 import ReceiptTemplateForm from '../components/ReceiptTemplateForm';
@@ -26,6 +27,15 @@ const sameTemplate = (a: ReceiptTemplate, b: ReceiptTemplate): boolean =>
  */
 const ReceiptPreview = ({ template }: { template: ReceiptTemplate }) => {
   const [qrSvg, setQrSvg] = useState<string>();
+  const { printSample, isPrinting } = useReceiptPrint();
+  const [printError, setPrintError] = useState<string | null>(null);
+
+  const handleTestPrint = () => {
+    setPrintError(null);
+    printSample().catch((error: unknown) => {
+      setPrintError(errorMessage(error, 'Essai d’impression impossible.'));
+    });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -55,6 +65,29 @@ const ReceiptPreview = ({ template }: { template: ReceiptTemplate }) => {
       <div className="receipt-preview-frame">
         <ReceiptTicket receipt={PREVIEW_RECEIPT} template={template} qrSvg={qrSvg} isDuplicate={false} />
       </div>
+
+      {/*
+        Essai de calage. Il imprime CET exemplaire fictif : aucun reçu n'est émis, aucun numéro
+        consommé, aucune impression comptée. Sans cela, essayer l'imprimante ferait sortir le
+        prochain vrai reçu en DUPLICATA — le compteur compte la tentative, pas la feuille.
+        L'aperçu ci-dessus montre volontairement le reçu SANS le bandeau : c'est la mise en page
+        d'un vrai reçu qu'on règle ici, la feuille d'essai y ajoute « SPÉCIMEN · SANS VALEUR ».
+      */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-default" onClick={handleTestPrint} disabled={isPrinting}>
+          <Printer className="h-4 w-4" aria-hidden="true" />
+          Tester l’impression
+        </button>
+        <span className="text-xs text-ink-muted">
+          Imprime cet exemple, marqué « SPÉCIMEN ». Aucun reçu n’est émis ni compté.
+        </span>
+      </div>
+
+      {printError && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {printError}
+        </p>
+      )}
     </section>
   );
 };
@@ -104,7 +137,7 @@ const TemplateEditor: React.FC<EditorProps> = ({ initial, problems, loadError, i
 
             {loadError && (
               <p className="flex items-start gap-2 text-xs text-ink-soft" role="status">
-                <TriangleAlert className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <TriangleAlert className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
                 {loadError}
               </p>
             )}
@@ -112,7 +145,7 @@ const TemplateEditor: React.FC<EditorProps> = ({ initial, problems, loadError, i
             {problems.length > 0 && (
               <div role="status" className="text-xs text-ink-soft space-y-1">
                 <p className="flex items-center gap-2 font-medium">
-                  <TriangleAlert className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                  <TriangleAlert className="h-4 w-4 text-warning" aria-hidden="true" />
                   Réglages rétablis par défaut
                 </p>
                 <ul className="list-disc pl-6 space-y-0.5">
