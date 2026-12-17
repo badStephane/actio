@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 
 vi.mock('../utils/auth', () => ({
   createInitialPassword: vi.fn(),
@@ -12,6 +12,21 @@ import PaymentBadge from './PaymentBadge';
 import PaymentSegment from './PaymentSegment';
 import LockScreen from './LockScreen';
 import { PAYMENT_METAS } from './paymentMeta';
+import BrandLogo from './BrandLogo';
+import { THEME_EVENT } from '../utils/theme';
+
+// Même lecture par fs que semanticColors.test.ts : pas de `types: node` dans tsconfig.app.
+// Chemins en texte et non en URL : ce fichier tourne en jsdom, où `import.meta.url` n'est pas
+// une URL `file://`, et `fs` refuse une URL qui n'en est pas une.
+type NodeFs = {
+  readFileSync(path: string, encoding: 'utf8'): string;
+  readdirSync(path: string, options: { recursive: true; encoding: 'utf8' }): string[];
+};
+type NodeProcess = { cwd(): string; getBuiltinModule(id: string): NodeFs };
+const nodeProcess = (globalThis as unknown as { process: NodeProcess }).process;
+const fs = nodeProcess.getBuiltinModule('node:fs');
+const SRC = `${nodeProcess.cwd()}/src/`;
+
 
 afterEach(cleanup);
 
@@ -44,5 +59,62 @@ describe('marque Actio (D24)', () => {
     unmount();
     render(<LockScreen mode="setup" onUnlocked={() => undefined} onForgot={() => undefined} />);
     expect(screen.getByRole('img', { name: 'Actio' })).toBeTruthy();
+  });
+});
+
+/*
+ * D51 : le lettrage du logo est marine (#192A49). Posé sur un `.panel`, qui vaut #1F2937 en
+ * thème sombre, il tombe à 1,03:1 — le mot « Actio » disparaît, seules la coche verte et les
+ * arcs bleus restent. Observé sur l'écran de verrouillage, le premier écran de chaque démarrage.
+ */
+describe('marque Actio et thème sombre (D51)', () => {
+  const logoSrc = () => screen.getByRole('img', { name: 'Actio' }).getAttribute('src') ?? '';
+  const setTheme = (theme: 'light' | 'dark') => {
+    document.documentElement.dataset.theme = theme;
+  };
+
+  afterEach(() => {
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('sans thème posé sur <html>, le logo couleur sert de défaut', () => {
+    render(<BrandLogo className="h-9 w-auto" />);
+    expect(logoSrc()).toMatch(/actio-logo\.svg/);
+  });
+
+  it('en thème sombre, le lettrage blanc remplace le lettrage marine', () => {
+    setTheme('dark');
+    render(<BrandLogo className="h-9 w-auto" />);
+    expect(logoSrc()).toMatch(/actio-logo-dark\.svg/);
+  });
+
+  it("bascule de thème pendant l'affichage : le logo suit, sans remontage", () => {
+    setTheme('light');
+    render(<BrandLogo className="h-9 w-auto" />);
+    expect(logoSrc()).toMatch(/actio-logo\.svg/);
+
+    act(() => {
+      setTheme('dark');
+      window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: 'dark' }));
+    });
+
+    expect(logoSrc()).toMatch(/actio-logo-dark\.svg/);
+  });
+
+  it('écran de verrouillage en thème sombre : logo à lettrage blanc', () => {
+    setTheme('dark');
+    render(<LockScreen mode="unlock" onUnlocked={() => undefined} onForgot={() => undefined} />);
+    expect(logoSrc()).toMatch(/actio-logo-dark\.svg/);
+  });
+
+  it("aucun écran n'importe les SVG de marque en direct, hors la barre latérale toujours marine", () => {
+    const ALLOWED = new Set(['App.tsx', 'components/BrandLogo.tsx']);
+    const offenders = fs
+      .readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+      .filter(file => file.endsWith('.tsx') && !file.includes('.test.'))
+      .filter(file => !ALLOWED.has(file))
+      .filter(file => /assets\/brand\/actio-logo/.test(fs.readFileSync(SRC + file, 'utf8')));
+
+    expect(offenders).toEqual([]);
   });
 });
