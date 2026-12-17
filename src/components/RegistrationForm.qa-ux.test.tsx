@@ -11,8 +11,8 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import type { Activity, Registration } from '../types';
 
 const ACTIVITIES: Activity[] = [
-  { id: '00000000-0000-0000-0000-000000000001', name: 'Général', color: '#64748b', createdAt: 1 },
-  { id: 'act-plage', name: 'Sortie Plage', color: '#16a34a', eventDate: '2099-08-03', defaultAmount: 2500, createdAt: 2 },
+  { id: '00000000-0000-0000-0000-000000000001', name: 'Général', color: '#64748b', kind: 'inscription', createdAt: 1 },
+  { id: 'act-plage', name: 'Sortie Plage', color: '#16a34a', kind: 'inscription', eventDate: '2099-08-03', defaultAmount: 2500, createdAt: 2 },
 ];
 
 const mocks = vi.hoisted(() => ({

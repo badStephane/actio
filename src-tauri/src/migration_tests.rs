@@ -472,3 +472,159 @@ fn migration_14_seeds_one_receipt_template_and_guards_its_fields() {
     let _ = std::fs::remove_file(path);
   });
 }
+
+#[test]
+fn migration_15_adds_billetterie_and_keeps_the_post_through_a_purge() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr15");
+    let mut conn = build_v9(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    // Aucun événement perdu par la TROISIÈME reconstruction d'audit_events (après les 10 et 13).
+    assert_eq!(count(&mut conn, "audit_events").await, 8, "aucun événement perdu");
+    let frozen = sqlx::query("UPDATE audit_events SET summary = 'x' WHERE id = 'e1'")
+      .execute(&mut conn)
+      .await
+      .unwrap_err()
+      .to_string();
+    assert!(frozen.contains("AUDIT_IMMUTABLE"), "{frozen}");
+
+    // Les activités en service restent des activités d'inscription : la sorte est un AJOUT,
+    // pas une reprise en main de ce qui existe.
+    let kinds: Vec<String> = sqlx::query_scalar("SELECT DISTINCT kind FROM activities")
+      .fetch_all(&mut conn)
+      .await
+      .unwrap();
+    assert_eq!(kinds, vec!["inscription".to_string()]);
+    assert!(
+      sqlx::query("UPDATE activities SET kind = 'fete' WHERE id = 'act-a'")
+        .execute(&mut conn)
+        .await
+        .is_err(),
+      "une sorte hors catalogue doit être refusée"
+    );
+
+    sqlx::query("UPDATE activities SET kind = 'billetterie' WHERE id = 'act-a'")
+      .execute(&mut conn)
+      .await
+      .unwrap();
+    sqlx::query(
+      "INSERT INTO ticket_types (id, activity_id, label, unit_price, color, sort_order, received_qty, created_at)
+       VALUES ('tt1', 'act-a', 'VIP', 10000, '#8b5cf6', 0, 50, 1)",
+    )
+    .execute(&mut conn)
+    .await
+    .unwrap();
+
+    let snapshot = "{\"kind\":\"sale\",\"activityName\":\"Gala\",\"lines\":[{\"ticketTypeId\":\"tt1\",\"label\":\"VIP\",\"unitPrice\":10000,\"quantity\":2}]}";
+    sqlx::query(
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at)
+       SELECT 'v1', COALESCE(MAX(number), 0) + 1, 'E1', 'act-a', ?1, 'cash', 20000, 99 FROM sales",
+    )
+    .bind(snapshot)
+    .execute(&mut conn)
+    .await
+    .unwrap();
+
+    // Chaque invariant de la caisse est tenu par le SCHÉMA, pas par l'appelant.
+    for sql in [
+      // un numéro par vente, jamais réutilisé
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v2', 1, 'E1', 'act-a', '{\"kind\":\"sale\"}', 'cash', 1, 1)",
+      // l'instantané est du JSON, et c'est celui d'une VENTE
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v3', 3, 'E1', 'act-a', 'pas du json', 'cash', 1, 1)",
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v4', 4, 'E1', 'act-a', '{\"kind\":\"receipt\"}', 'cash', 1, 1)",
+      // montant entier, mode de paiement au catalogue, poste nommé
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v5', 5, 'E1', 'act-a', '{\"kind\":\"sale\"}', 'cash', 1.5, 1)",
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v6', 6, 'E1', 'act-a', '{\"kind\":\"sale\"}', 'bitcoin', 1, 1)",
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v7', 7, '', 'act-a', '{\"kind\":\"sale\"}', 'cash', 1, 1)",
+      // une vente appartient à une activité qui existe
+      "INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v8', 8, 'E1', 'disparue', '{\"kind\":\"sale\"}', 'cash', 1, 1)",
+      // prix et quantité reçue : entiers positifs ; libellé non vide
+      "INSERT INTO ticket_types (id, activity_id, label, unit_price, color, sort_order, created_at) VALUES ('tt2', 'act-a', 'X', 1500.5, '#000', 1, 1)",
+      "INSERT INTO ticket_types (id, activity_id, label, unit_price, color, sort_order, received_qty, created_at) VALUES ('tt3', 'act-a', 'X', 1000, '#000', 2, -1, 1)",
+      "INSERT INTO ticket_types (id, activity_id, label, unit_price, color, sort_order, created_at) VALUES ('tt4', 'act-a', '   ', 1000, '#000', 3, 1)",
+      // le code du poste s'imprime : majuscules, chiffres et tiret seulement
+      "INSERT INTO cash_post (id, code, label, updated_at) VALUES (1, 'e1', 'Koffi', 1)",
+      "INSERT INTO cash_post (id, code, label, updated_at) VALUES (1, 'POSTE DE KOFFI', 'Koffi', 1)",
+      // la pièce est gelée
+      "UPDATE sales SET total = 1 WHERE id = 'v1'",
+      "UPDATE sales SET snapshot = '{}' WHERE id = 'v1'",
+      "UPDATE sales SET number = 42 WHERE id = 'v1'",
+      "UPDATE sales SET post_code = 'E2' WHERE id = 'v1'",
+      // une soirée qui a vendu s'archive, elle ne se supprime pas
+      "DELETE FROM activities WHERE id = 'act-a'",
+    ] {
+      assert!(
+        sqlx::query(sql).execute(&mut conn).await.is_err(),
+        "le schéma doit refuser : {sql}"
+      );
+    }
+
+    // Ce qui DOIT passer : annuler, réimprimer, régler le poste.
+    for sql in [
+      "UPDATE sales SET print_count = print_count + 1 WHERE id = 'v1'",
+      "UPDATE sales SET voided_at = 123, void_reason = 'double frappe' WHERE id = 'v1'",
+      "INSERT INTO cash_post (id, code, label, updated_at) VALUES (1, 'E1', 'Koffi', 1)",
+      "INSERT INTO audit_events (id, event_type, entity_type, entity_id, summary, created_at) VALUES ('s1', 'voided', 'sale', 'v1', 'Vente annulée', 1)",
+    ] {
+      sqlx::query(sql).execute(&mut conn).await.unwrap_or_else(|e| panic!("{sql} : {e}"));
+    }
+
+    // Les catégories suivent leur soirée quand elle est supprimée (CASCADE). Sur une soirée
+    // vierge : `act-a` porte des inscriptions, et son RESTRICT la retient — à raison.
+    for sql in [
+      "INSERT INTO activities (id, name, color, kind, created_at) VALUES ('soiree-vide', 'Essai', '#000', 'billetterie', 1)",
+      "INSERT INTO ticket_types (id, activity_id, label, unit_price, color, sort_order, created_at) VALUES ('tt-vide', 'soiree-vide', 'VIP', 1000, '#000', 0, 1)",
+      "DELETE FROM activities WHERE id = 'soiree-vide'",
+    ] {
+      sqlx::query(sql).execute(&mut conn).await.unwrap_or_else(|e| panic!("{sql} : {e}"));
+    }
+    let orphan: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM ticket_types WHERE id = 'tt-vide'")
+      .fetch_one(&mut conn)
+      .await
+      .unwrap();
+    assert_eq!(orphan, 0, "les catégories suivent leur soirée");
+
+    conn.close().await.unwrap();
+
+    // La purge efface la caisse et GARDE le poste : son code est un réglage, comme la papeterie.
+    let opts = SqliteConnectOptions::from_str("sqlite:").unwrap().filename(&path);
+    let pool = SqlitePoolOptions::new().connect_with(opts).await.unwrap();
+    let mut conn = pool.acquire().await.unwrap();
+    sqlx::query("INSERT INTO activities (id, name, color, kind, created_at) VALUES ('s2', 'Nouvel An', '#ec4899', 'billetterie', 1)")
+      .execute(&mut *conn)
+      .await
+      .unwrap();
+    sqlx::query("INSERT INTO ticket_types (id, activity_id, label, unit_price, color, sort_order, created_at) VALUES ('tt9', 's2', 'VIP', 10000, '#000', 0, 1)")
+      .execute(&mut *conn)
+      .await
+      .unwrap();
+    sqlx::query("INSERT INTO sales (id, number, post_code, activity_id, snapshot, payment_type, total, sold_at) VALUES ('v9', 9, 'E1', 's2', '{\"kind\":\"sale\"}', 'cash', 5000, 1)")
+      .execute(&mut *conn)
+      .await
+      .unwrap();
+    drop(conn);
+
+    purge_all(&pool, "avant-reinitialisation_test.db").await.unwrap();
+    let mut conn = pool.acquire().await.unwrap();
+    assert_eq!(count(&mut *conn, "sales").await, 0);
+    assert_eq!(count(&mut *conn, "ticket_types").await, 0);
+    assert_eq!(count(&mut *conn, "imported_closures").await, 0);
+    let post: (String, String) = sqlx::query_as("SELECT code, label FROM cash_post")
+      .fetch_one(&mut *conn)
+      .await
+      .unwrap();
+    assert_eq!(post, ("E1".to_string(), "Koffi".to_string()));
+    let default_kind: String =
+      sqlx::query_scalar("SELECT kind FROM activities WHERE id = ?1")
+        .bind(DEFAULT_ACT)
+        .fetch_one(&mut *conn)
+        .await
+        .unwrap();
+    assert_eq!(default_kind, "inscription");
+    drop(conn);
+    pool.close().await;
+
+    let _ = std::fs::remove_file(path);
+  });
+}

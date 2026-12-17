@@ -6,9 +6,9 @@ import type { Activity, Registration } from '../types';
 
 const DEFAULT_ACT = '00000000-0000-0000-0000-000000000001';
 const ACTIVITIES: Activity[] = [
-  { id: DEFAULT_ACT, name: 'Général', color: '#64748b', createdAt: 1 },
-  { id: 'act-plage', name: 'Sortie Plage', color: '#16a34a', eventDate: '2099-08-03', defaultAmount: 2500, createdAt: 2 },
-  { id: 'act-gala', name: 'Tournoi de Gala', color: '#2563eb', eventDate: '2020-07-12', defaultAmount: 5000, createdAt: 3 },
+  { id: DEFAULT_ACT, name: 'Général', color: '#64748b', kind: 'inscription', createdAt: 1 },
+  { id: 'act-plage', name: 'Sortie Plage', color: '#16a34a', kind: 'inscription', eventDate: '2099-08-03', defaultAmount: 2500, createdAt: 2 },
+  { id: 'act-gala', name: 'Tournoi de Gala', color: '#2563eb', kind: 'inscription', eventDate: '2020-07-12', defaultAmount: 5000, createdAt: 3 },
 ];
 
 const mocks = vi.hoisted(() => ({

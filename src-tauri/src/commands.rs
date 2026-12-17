@@ -364,7 +364,8 @@ pub async fn reset_app_data<R: Runtime>(
   Ok(())
 }
 
-/// Purge transactionnelle. L'ordre respecte la clé étrangère registrations -> activities.
+/// Purge transactionnelle. L'ordre respecte les clés étrangères vers activities
+/// (registrations en RESTRICT, sales en RESTRICT, ticket_types en CASCADE).
 pub async fn purge_all(pool: &Pool<Sqlite>, backup_name: &str) -> Result<(), String> {
   let fail = |e: sqlx::Error| format!("Effacement impossible, rien n'a été modifié : {e}");
   let mut tx = pool.begin().await.map_err(fail)?;
@@ -375,6 +376,13 @@ pub async fn purge_all(pool: &Pool<Sqlite>, backup_name: &str) -> Result<(), Str
     "DELETE FROM registrations",
     "DELETE FROM amount_review",
     "DELETE FROM contacts",
+    // Billetterie : les ventes partent AVANT les activités (ON DELETE RESTRICT les retiendrait),
+    // et la série des numéros repart de 1 sur une base remise à zéro. `cash_post` RESTE : le code
+    // du poste est un réglage, comme le gabarit du reçu (D40) — réinitialiser un poste ne doit pas
+    // obliger le vendeur à le ressaisir avant la prochaine soirée.
+    "DELETE FROM sales",
+    "DELETE FROM ticket_types",
+    "DELETE FROM imported_closures",
     "DELETE FROM audit_events",
     "DELETE FROM auth_settings",
   ] {
@@ -385,7 +393,7 @@ pub async fn purge_all(pool: &Pool<Sqlite>, backup_name: &str) -> Result<(), Str
     .map_err(fail)?;
   tx.execute(
     sqlx::query(
-      "INSERT OR IGNORE INTO activities (id, name, color, created_at) VALUES (?1, 'Inscriptions générales', '#3b82f6', ?2)",
+      "INSERT OR IGNORE INTO activities (id, name, color, kind, created_at) VALUES (?1, 'Inscriptions générales', '#3b82f6', 'inscription', ?2)",
     )
     .bind(DEFAULT_ACTIVITY_ID)
     .bind(now_ms()),

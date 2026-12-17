@@ -163,6 +163,12 @@ pub fn migrations() -> Vec<Migration> {
       sql: schema::MIGRATION_14_RECEIPT_TEMPLATE,
       kind: MigrationKind::Up,
     },
+    Migration {
+      version: 15,
+      description: "billetterie_sales_and_ticket_types",
+      sql: schema::MIGRATION_15_BILLETTERIE,
+      kind: MigrationKind::Up,
+    },
   ]
 }
 

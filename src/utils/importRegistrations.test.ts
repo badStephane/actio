@@ -32,8 +32,8 @@ import {
 } from './importRegistrations';
 import { exportToExcel } from './excelExport';
 
-const ACTIVITY: Activity = { id: 'act-1', name: 'Gala', color: '#000', createdAt: 1, defaultAmount: 5000 };
-const FREE_ACTIVITY: Activity = { id: 'act-2', name: 'Atelier', color: '#000', createdAt: 1 };
+const ACTIVITY: Activity = { id: 'act-1', name: 'Gala', color: '#000', kind: 'inscription', createdAt: 1, defaultAmount: 5000 };
+const FREE_ACTIVITY: Activity = { id: 'act-2', name: 'Atelier', color: '#000', kind: 'inscription', createdAt: 1 };
 
 /** Numéro de série Excel (système 1900) d'une date civile. */
 const serial = (y: number, m: number, d: number): number =>

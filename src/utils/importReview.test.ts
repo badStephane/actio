@@ -5,7 +5,7 @@ import { detectSuspicious, MIN_BATCH_SIZE, ReviewRow, swappedDate } from './impo
 const FIX_AT = 2_000_000_000_000; // instant de la migration 11
 const OLD_IMPORT_AT = 1_700_000_000_123; // un ancien import : même milliseconde pour tout le lot
 
-const act = (id: string, defaultAmount?: number): Activity => ({ id, name: id, color: '#000', createdAt: 1, defaultAmount });
+const act = (id: string, defaultAmount?: number): Activity => ({ id, name: id, color: '#000', kind: 'inscription', createdAt: 1, defaultAmount });
 
 let seq = 0;
 const reg = (overrides: Partial<Registration> = {}): Registration => ({

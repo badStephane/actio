@@ -22,7 +22,7 @@ class MemoryStorage implements Storage {
   setItem(key: string, value: string) { this.data.set(key, value); }
 }
 
-const act = (o: Partial<Activity>): Activity => ({ id: 'a', name: 'A', color: '#000', createdAt: 1, ...o });
+const act = (o: Partial<Activity>): Activity => ({ id: 'a', name: 'A', color: '#000', kind: 'inscription', createdAt: 1, ...o });
 const reg = (i: number, o: Partial<Registration> = {}): Registration => ({
   id: `r${i}`, firstName: 'Awa', lastName: `Nom${i}`, phone: '77 123 45 67', address: '', registrationDate: '2026-11-07',
   paymentType: 'cash', amount: 2500, activityId: 'plage', createdAt: i, ...o,

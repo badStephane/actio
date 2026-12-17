@@ -1,9 +1,11 @@
-import { Registration, Activity, DEFAULT_ACTIVITY_ID } from '../types';
+import { Registration, Activity, TicketType, DEFAULT_ACTIVITY_ID } from '../types';
 import { DEFAULT_RECEIPT_TEMPLATE, ReceiptTemplate } from './receiptTemplate';
 import { todayLocalIso } from './dates';
 import type { AuditEvent } from './audit';
 import type { Contact } from './contacts';
 import type { Receipt } from './receipts';
+import type { Sale } from './sales';
+import type { CashPost } from './cashPost';
 
 /**
  * Mode démonstration.
@@ -27,12 +29,14 @@ export const demoActivities: Activity[] = [
     id: DEFAULT_ACTIVITY_ID,
     name: 'Général',
     color: '#64748b',
+    kind: 'inscription',
     createdAt: base - 90 * DAY,
   },
   {
     id: 'demo-act-gala',
     name: 'Tournoi de Gala',
     color: '#2563eb',
+    kind: 'inscription',
     eventDate: '2026-07-12',
     defaultAmount: 5000,
     createdAt: base - 40 * DAY,
@@ -41,6 +45,7 @@ export const demoActivities: Activity[] = [
     id: 'demo-act-couture',
     name: 'Atelier Couture',
     color: '#db2777',
+    kind: 'inscription',
     eventDate: '2026-06-28',
     defaultAmount: 3000,
     createdAt: base - 30 * DAY,
@@ -49,6 +54,7 @@ export const demoActivities: Activity[] = [
     id: 'demo-act-plage',
     name: 'Sortie Plage',
     color: '#16a34a',
+    kind: 'inscription',
     eventDate: '2026-08-03',
     defaultAmount: 2500,
     createdAt: base - 20 * DAY,
@@ -57,6 +63,7 @@ export const demoActivities: Activity[] = [
     id: 'demo-act-2025',
     name: 'Édition 2025',
     color: '#9333ea',
+    kind: 'inscription',
     eventDate: '2025-12-15',
     defaultAmount: 4000,
     archivedAt: base - 10 * DAY,
@@ -114,6 +121,31 @@ export const demoContacts: Contact[] = [
 // --- Reçus de paiement -----------------------------------------------------
 /** Vide au démarrage : la démo émet ses reçus à la demande, comme l'application. */
 export const demoReceipts: Receipt[] = [];
+
+// --- Billetterie fictive ------------------------------------------------
+/** Une soirée de démonstration, avec ses catégories : la caisse a de quoi s'afficher. */
+export const demoSoiree: Activity = {
+  id: 'demo-soiree-nouvel-an',
+  name: 'Nouvel An 2027',
+  color: '#ec4899',
+  kind: 'billetterie',
+  eventDate: '2026-12-31',
+  createdAt: base - 5 * DAY,
+};
+
+// Une soirée EST une activité (D52) : elle vit dans la même liste, et l'écran Activités la montre.
+demoActivities.push(demoSoiree);
+
+export const demoTicketTypes: TicketType[] = [
+  { id: 'demo-tt-vip', activityId: demoSoiree.id, label: 'VIP', unitPrice: 10000, color: '#8b5cf6', sortOrder: 0, receivedQty: 50, createdAt: base - 5 * DAY },
+  { id: 'demo-tt-ord', activityId: demoSoiree.id, label: 'Ordinaire', unitPrice: 2000, color: '#2563B8', sortOrder: 1, receivedQty: 300, createdAt: base - 5 * DAY },
+  { id: 'demo-tt-sac', activityId: demoSoiree.id, label: 'Sacré', unitPrice: 3000, color: '#65A30D', sortOrder: 2, createdAt: base - 5 * DAY },
+];
+
+export const demoSales: Sale[] = [];
+
+/** Le poste est déjà réglé en démo, sinon la caisse refuserait d'encaisser. */
+export const demoCashPost: { current: CashPost | null } = { current: { code: 'E1', label: 'Caisse de démonstration' } };
 
 /**
  * Gabarit du reçu en démo. Un porteur `{ current }` plutôt qu'un `let` exporté : le réglage se

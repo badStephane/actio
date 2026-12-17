@@ -24,6 +24,7 @@ const EVENT_LABEL: Record<EventType, string> = {
   audit_cleared: 'Historique effacé',
   printed: 'Reçu imprimé',
   reprinted: 'Duplicata imprimé',
+  voided: 'Vente annulée',
 };
 
 const EVENT_ORDER = Object.keys(EVENT_LABEL) as EventType[];
@@ -43,6 +44,8 @@ const EVENT_BADGE: Record<EventType, string> = {
   printed: 'bg-sky-100 text-sky-800',
   // Ambre comme « archivée » : un duplicata n'est pas une erreur, mais il se remarque.
   reprinted: 'bg-amber-100 text-amber-800',
+  // Rouge comme « supprimée » : une annulation sort de l'argent de la caisse.
+  voided: 'bg-red-100 text-red-700',
   audit_cleared: 'bg-gray-200 text-gray-800',
 };
 
@@ -51,6 +54,7 @@ const ENTITY_LABEL: Record<EntityType, string> = {
   activity: 'Activité',
   system: 'Système',
   receipt: 'Reçu',
+  sale: 'Vente',
 };
 
 const formatDateTime = (ts: number): string =>

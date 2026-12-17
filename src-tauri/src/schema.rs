@@ -183,3 +183,100 @@ INSERT OR IGNORE INTO receipt_template
   (id, width_mm, header_lines, footer_lines, logo_data_url, show_qr, show_phone, show_address, show_payment, updated_at)
   VALUES (1, 58, json_array('REÇU DE PAIEMENT'), json_array('Merci de conserver ce reçu.'), NULL, 1, 1, 1, 1,
           CAST(strftime('%s', 'now') AS INTEGER) * 1000);";
+
+/// Billetterie de soirée : vendre des tickets à l'entrée, par poste, et clôturer (lot A).
+///
+/// La soirée est une ACTIVITÉ portant `kind = 'billetterie'` (D52). Vérifié en SQLite 3.54 (la
+/// version embarquée) : `ADD COLUMN` accepte un CHECK, et les lignes existantes prennent le
+/// défaut sans être contrôlées — pas de reconstruction d'`activities`, donc.
+///
+/// Une vente est une pièce comptable, même patron que le reçu (migration 13) :
+/// - `snapshot` est GELÉ : la soirée et le détail des lignes, recopiés, jamais relus ailleurs ;
+/// - ce qui sert à AGRÉGER vit en colonnes (`post_code`, `payment_type`, `total`, `sold_at`), et
+///   le déclencheur les gèle aussi : la clôture compte sur des colonnes, pas sur du JSON relu ;
+/// - `print_count`, `voided_at` et `void_reason` restent HORS du déclencheur. Une vente ne se
+///   modifie pas, elle s'ANNULE (D53) : la ligne reste, sort des totaux, et compte dans les
+///   annulations de la clôture. À 2 h du matin, une erreur de caisse arrive.
+///
+/// Pas de table de lignes : les lignes vivent dans l'instantané gelé, et `json_each` les agrège
+/// en SQL (vérifié). Une table de plus aurait créé une vente sans ses lignes le jour où le
+/// deuxième INSERT échoue, et deux vérités à tenir d'accord.
+///
+/// `activity_id` est en ON DELETE RESTRICT, comme `registrations.activity_id` (migration 11) :
+/// une soirée qui a des ventes s'archive, elle ne se supprime pas. Sa clôture doit rester
+/// calculable, et c'est aussi ce qui évite qu'un ON DELETE SET NULL ne déclenche un
+/// `BEFORE UPDATE` d'immuabilité et ne rende la soirée indestructible (piège de la migration 13).
+///
+/// `cash_post` est la ligne unique d'identité du poste (patron d'`auth_settings`) : le code court
+/// s'imprime sur chaque ticket, le libellé nomme le vendeur dans la clôture. Elle n'est PAS semée :
+/// tant que l'opérateur ne l'a pas réglée, la caisse refuse d'encaisser — une vente sans poste
+/// identifiable ne se consolide pas.
+///
+/// `audit_events` est reconstruite (SQLite ne sait pas modifier une contrainte CHECK) pour
+/// accepter l'événement `voided` et l'entité `sale`. Troisième reconstruction, même patron que
+/// les migrations 10 et 13 : index et déclencheur d'immuabilité recréés.
+pub const MIGRATION_15_BILLETTERIE: &str = "ALTER TABLE activities ADD COLUMN kind TEXT NOT NULL DEFAULT 'inscription'
+  CHECK (kind IN ('inscription', 'billetterie'));
+CREATE TABLE IF NOT EXISTS cash_post (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  code TEXT NOT NULL CHECK (length(code) BETWEEN 1 AND 8 AND code GLOB '[A-Z0-9-]*'),
+  label TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ticket_types (
+  id TEXT PRIMARY KEY NOT NULL,
+  activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+  label TEXT NOT NULL CHECK (length(trim(label)) BETWEEN 1 AND 24),
+  unit_price INTEGER NOT NULL CHECK (typeof(unit_price) = 'integer' AND unit_price >= 0),
+  color TEXT NOT NULL,
+  sort_order INTEGER NOT NULL,
+  received_qty INTEGER CHECK (received_qty IS NULL OR (typeof(received_qty) = 'integer' AND received_qty >= 0)),
+  archived_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ticket_types_activity_idx ON ticket_types (activity_id, sort_order);
+CREATE TABLE IF NOT EXISTS sales (
+  id TEXT PRIMARY KEY NOT NULL,
+  number INTEGER NOT NULL UNIQUE,
+  post_code TEXT NOT NULL CHECK (length(post_code) BETWEEN 1 AND 8),
+  activity_id TEXT NOT NULL REFERENCES activities(id) ON DELETE RESTRICT,
+  snapshot TEXT NOT NULL CHECK (json_valid(snapshot) AND json_extract(snapshot, '$.kind') = 'sale'),
+  payment_type TEXT NOT NULL CHECK (payment_type IN ('wave','cash','orange_money')),
+  total INTEGER NOT NULL CHECK (typeof(total) = 'integer' AND total >= 0),
+  sold_at INTEGER NOT NULL,
+  print_count INTEGER NOT NULL DEFAULT 0,
+  voided_at INTEGER,
+  void_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS sales_sold_at_idx ON sales (sold_at DESC);
+CREATE INDEX IF NOT EXISTS sales_activity_idx ON sales (activity_id, sold_at DESC);
+CREATE TRIGGER IF NOT EXISTS sales_immutable
+BEFORE UPDATE OF id, number, post_code, snapshot, payment_type, total, sold_at ON sales
+BEGIN
+  SELECT RAISE(ABORT, 'SALE_IMMUTABLE');
+END;
+CREATE TABLE IF NOT EXISTS imported_closures (
+  post_code TEXT NOT NULL,
+  activity_id TEXT NOT NULL,
+  payload TEXT NOT NULL CHECK (json_valid(payload)),
+  imported_at INTEGER NOT NULL,
+  PRIMARY KEY (post_code, activity_id)
+);
+CREATE TABLE audit_events_v15 (
+  id TEXT PRIMARY KEY NOT NULL,
+  event_type TEXT NOT NULL CHECK(event_type IN ('created','updated','deleted','archived','unarchived','imported','restored','backup_exported','reset','password_changed','recovery_used','audit_cleared','printed','reprinted','voided')),
+  entity_type TEXT NOT NULL CHECK(entity_type IN ('registration','activity','system','receipt','sale')),
+  entity_id TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  details TEXT,
+  created_at INTEGER NOT NULL
+);
+INSERT INTO audit_events_v15 (id, event_type, entity_type, entity_id, summary, details, created_at)
+  SELECT id, event_type, entity_type, entity_id, summary, details, created_at FROM audit_events;
+DROP TABLE audit_events;
+ALTER TABLE audit_events_v15 RENAME TO audit_events;
+CREATE INDEX IF NOT EXISTS audit_events_created_at_idx ON audit_events (created_at DESC);
+CREATE TRIGGER audit_events_no_update BEFORE UPDATE ON audit_events
+BEGIN
+  SELECT RAISE(ABORT, 'AUDIT_IMMUTABLE');
+END;";
