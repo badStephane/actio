@@ -191,6 +191,8 @@
   (cash/wave/om-fill), les puces de statut en paires autonomes et la table d'Audit.
   Le logo de marque n'est pas un jeton : il change de fichier, pas de couleur — voir
   components/BrandLogo.tsx (D51), son lettrage marine tombait à 1,03:1 sur --color-surface.
+  Les ressources de src/assets ont leur propre garde, themeAssets.test.ts : encre déclarée,
+  fonds sur lesquels elles sont posées, ratio recalculé depuis ce fichier dans les deux thèmes.
 */
 :root[data-theme='dark'] {
   color-scheme: dark;
