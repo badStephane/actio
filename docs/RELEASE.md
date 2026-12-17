@@ -35,6 +35,27 @@ Première installation (pas d'Authenticode, D11) : « Windows a protégé votre 
 | 15 | **Renommage en mode updater** (autre poste 2.0.2 avec raccourci Bureau, app ouverte) : `Actio_X.Y.Z_x64-setup.exe /P /R /UPDATE`, arguments exacts de l'updater de la 2.0.2 | Ancienne app fermée sans question, Actio relancé ; mêmes contrôles que le 14 ; raccourcis menu Démarrer et Bureau « Actio » à la place des anciens |
 | 16 | Désinstaller Actio, case « Delete the application data » **non cochée** (défaut, installeur en anglais) | Entrée et raccourcis disparus ; `%APPDATA%\com.badstephane.gestion-inscription\` (base, `backups\`) intact ; réinstaller le setup : données retrouvées |
 
+### Parcours de caisse (billetterie, à partir de 2.5.0)
+
+À faire sur le **poste de soirée**, avec la vraie imprimante thermique et du papier, pas sur une VM. Deux machines sont nécessaires à partir du 23. Préparer avant : une soirée avec trois catégories de prix différents, et de quoi transporter un fichier entre les deux postes (clé USB ou dossier partagé).
+
+| # | Parcours | Critère de réussite |
+|---|---|---|
+| 17 | Mise à jour d'un poste 2.4.2 **rempli** (setup.exe par-dessus) : migration 15 | Mêmes nombres d'inscriptions et mêmes totaux qu'avant ; les activités existantes sont en `kind = 'inscription'` et le guichet les propose toujours ; `backups\pre-upgrade_v2.4.2_to_v2.5.0_*.db` présent ; dans DB Browser, cette copie a `MAX(version)` de `_sqlx_migrations` = 14 (R12) |
+| 18 | Ouvrir la caisse sans avoir réglé le code du poste | L'encaissement est **refusé** tant que le code n'est pas posé, sans échappatoire ; une fois posé, la vente passe |
+| 19 | Vente de trois catégories (ex. 2 VIP, 4 ordinaires, 5 sacrés), encaissement espèces avec rendu de monnaie | Le rendu affiché est juste ; le ticket sort du rouleau 58 mm avec les trois lignes, le total, le numéro préfixé (`P1-0001`) et le QR ; le numéro s'incrémente à la vente suivante |
+| 20 | **Cadence (R15)** : dix ventes consécutives d'une ligne, chronomètre en main, du clic « Encaisser » au ticket en main | Noter le temps **médian** et le convertir en ventes/heure. Comparer au flux attendu à l'entrée. Sous ~150 ventes/heure par poste, R15 est avéré : arbitrer le repli (impression directe ESC/POS, sans dialogue) **avant** la soirée, pas pendant |
+| 21 | Réimpression d'une vente depuis les dernières ventes | Le ticket ressort marqué **DUPLICATA** ; les chiffres de la clôture ne bougent pas |
+| 22 | Annulation motivée d'une vente, puis clôture | La vente annulée sort des totaux, apparaît sur sa propre ligne « annulations » avec son motif, et reste en base |
+| 23 | Changer le prix d'une catégorie en cours de soirée, vendre avant et après, puis clôturer | **Deux lignes** pour cette catégorie, une par prix (D66) — jamais une moyenne |
+| 24 | Fiche de soirée exportée du poste 1, importée sur le poste 2 ; une vente de chaque côté ; clôtures échangées et consolidées | Les catégories portent les mêmes identifiants et les mêmes prix des deux côtés ; le consolidé montre une colonne par poste et un total juste ; réimporter la même fiche **remplace** la ligne au lieu de la doubler (D57) |
+| 25 | Importer **sa propre** clôture, puis une fiche retouchée à la main (un total modifié dans le JSON) | Les deux sont **refusées** nommément : la sienne parce que c'est soi, l'autre parce que les totaux ne retombent pas (D67). Aucune vente étrangère n'entre dans `sales` |
+| 26 | Classeur Excel de la clôture, ouvert dans Excel | Deux onglets ; les totaux du premier se refont à la main depuis le second ; une catégorie nommée `=VIP` s'affiche en texte, pas en formule |
+
+Le 20 n'est pas un critère binaire mais une **mesure à rapporter** : c'est le seul chiffre qui dira si la caisse tient une file d'entrée. Le noter dans le ticket de release, même s'il est bon.
+
+
+
 Un seul KO = NO-GO : ne pas publier (ou, pour le 13, appliquer le §5), ouvrir un ticket, nouveau tag après correctif. Une pre-release (`-rc.N`) n'est pas vue par l'updater : le poste pilote la reçoit par le setup.exe (parcours 14 et 15), le 13 se fait sur la version stable.
 
 ## 4. Publier
