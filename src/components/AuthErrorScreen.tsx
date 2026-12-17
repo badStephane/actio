@@ -1,6 +1,6 @@
 import React from 'react';
 import { DatabaseZap, RefreshCw } from 'lucide-react';
-import actioLogo from '../assets/brand/actio-logo.svg';
+import BrandLogo from './BrandLogo';
 import { BACKUP_DIR_LABEL } from '../utils/dbBackup';
 import BackupActions from './BackupActions';
 import Toast from './Toast';
@@ -21,7 +21,8 @@ const AuthErrorScreen: React.FC<AuthErrorScreenProps> = ({ detail, onRetry }) =>
   return (
     <div className="h-full flex items-center justify-center bg-brand-900">
       <div role="alert" className="panel shadow-screen w-full max-w-md mx-4 p-6 text-center">
-        <img src={actioLogo} alt="Actio" className="h-9 w-auto mx-auto mb-4" />
+        {/* D51 : lettrage accordé au thème — le panneau est sombre en thème sombre. */}
+        <BrandLogo className="h-9 w-auto mx-auto mb-4" />
         <DatabaseZap className="h-10 w-10 text-danger mx-auto mb-3" aria-hidden="true" />
         <h1 className="title-1 mb-1">
           Impossible d'ouvrir la base de données

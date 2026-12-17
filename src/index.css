@@ -189,6 +189,8 @@
   à l'anneau de focus (>= 3:1). Restent volontairement en clair : les fonds brand des
   boutons, la pastille blanche de PaymentLogo, les remplissages vifs des graphiques
   (cash/wave/om-fill), les puces de statut en paires autonomes et la table d'Audit.
+  Le logo de marque n'est pas un jeton : il change de fichier, pas de couleur — voir
+  components/BrandLogo.tsx (D51), son lettrage marine tombait à 1,03:1 sur --color-surface.
 */
 :root[data-theme='dark'] {
   color-scheme: dark;
