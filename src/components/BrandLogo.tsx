@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import actioLogo from '../assets/brand/actio-logo.svg';
 import actioLogoDark from '../assets/brand/actio-logo-dark.svg';
-import { THEME_EVENT, type ResolvedTheme } from '../utils/theme';
+import { useAppliedTheme } from './useAppliedTheme';
 
 /*
  * D51 : logo « Actio » accordé au thème. Les deux fichiers ne diffèrent que par le lettrage —
@@ -13,25 +13,13 @@ import { THEME_EVENT, type ResolvedTheme } from '../utils/theme';
  * elle est en marine brand-900 dans les deux thèmes, donc rien n'y est à arbitrer.
  */
 
-/** Thème réellement posé sur <html> par `applyTheme` ; le clair reste le défaut. */
-const appliedTheme = (): ResolvedTheme =>
-  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-
 interface BrandLogoProps {
   /** Classes de dimension, par exemple `h-9 w-auto`. */
   className?: string;
 }
 
 const BrandLogo: React.FC<BrandLogoProps> = ({ className }) => {
-  const [theme, setTheme] = useState<ResolvedTheme>(appliedTheme);
-
-  useEffect(() => {
-    const refresh = () => setTheme(appliedTheme());
-    // Le thème a pu changer entre le premier rendu et l'abonnement.
-    refresh();
-    window.addEventListener(THEME_EVENT, refresh);
-    return () => window.removeEventListener(THEME_EVENT, refresh);
-  }, []);
+  const theme = useAppliedTheme();
 
   return <img src={theme === 'dark' ? actioLogoDark : actioLogo} alt="Actio" className={className} />;
 };
