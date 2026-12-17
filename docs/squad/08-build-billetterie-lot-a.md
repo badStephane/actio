@@ -75,9 +75,14 @@ un `voided`. Une base trafiquée à la main ne doit pas pouvoir imprimer n'impor
 
 ## Couverture
 
-`cart.ts` 97,9 % · `saleSnapshot.ts` 94,1 % · `cashPost.ts` 92,6 % · `sales.ts` et
-`ticketTypes.ts` au-dessus de 80 % une fois le mode démo testé — ses branches `DEMO_MODE` sont le
-chemin de la démo en ligne, et une branche non testée y est une page blanche en production.
+Instructions : `cashPost.ts` 100 % · `cart.ts` 97,9 % · `sales.ts` 96,7 % · `ticketTypes.ts`
+96,1 % · `saleSnapshot.ts` 94,1 %.
+
+Avant les tests du mode démo, `sales.ts` plafonnait à 72 % et `ticketTypes.ts` à 68 % : les
+branches `DEMO_MODE` de chaque magasin n'étaient jamais exercées. Ce n'est pas un trou de
+statistique — c'est le chemin de la démo en ligne, où une branche non testée est une page blanche.
+Reste `sales.ts` à 77,8 % de BRANCHES : ce qui manque est le repli d'un mode de paiement illisible
+relu en base, et la vente introuvable juste après son écriture.
 
 ## Reste à faire (lots suivants)
 
