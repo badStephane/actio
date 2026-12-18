@@ -52,7 +52,9 @@ raisonnement est dans la décision ; il est la question principale à trancher.
 | D73 | **Cliquet d'horloge** : la base garde la date la plus avancée jamais vue ; reculer l'horloge ne rouvre rien, et l'écran le dit en clair | Faire confiance à la date système ; exiger une synchronisation réseau | H4. Le cliquet ne coûte qu'une colonne et tient contre le cas courant (reculer la date). Il doit se **dire**, pas se taire : une pile CMOS morte ne doit pas passer pour une fraude |
 | D74 | **Les installations existantes gardent les deux espaces** : la migration 16 inscrit une licence « héritée », perpétuelle, dans toute base déjà en service. Seules les installations **neuves** démarrent sans la billetterie | Fermer la billetterie partout et attendre que chacun réclame | Retirer par une mise à jour ce qui marchait la veille est la façon la plus sûre de perdre un client (H3). La règle est déterministe : une base qui subit la migration 16 existait avant elle |
 | D75 | **Espace fermé = un écran qui explique** : ce qui manque, le nom de l'organisation attendu, de quoi te joindre, et le bouton d'import de licence | 404 ; masquer seulement la navigation (l'état actuel, contournable par lien profond) | Un client devant une page morte appelle pour un bug ; devant une offre, il appelle pour acheter. Et la garde doit être sur les **routes**, pas sur le menu |
-| D76 | Le générateur est un **script du dépôt** (`scripts/make-licence.mjs`), sans interface : il lit la clé privée dans l'environnement, refuse de démarrer si elle manque, et écrit le fichier signé | Une application de génération ; une page web | Tu signes quelques licences par mois, pas mille. Un script testable vaut mieux qu'une interface à maintenir, et la règle du dépôt interdit un secret en dur |
+| D76 | **Deux chemins d'émission, la page d'abord** : `tools/licence/index.html` s'ouvre d'un double-clic pour l'usage courant, `scripts/make-licence.mjs` reste pour l'automatisation. Les deux refusent de signer sans clé privée | Le script seul (première version de cette décision) ; une application à installer | Décision utilisateur du 2026-12-18 : pas de ligne de commande. Une page locale ne s'installe pas, ne se met pas à jour, et ne survit pas à un poste réinstallé — elle est dans le dépôt, c'est tout |
+| D78 | La page porte sa **propre copie des règles**, et `scripts/licence-page.test.mjs` l'empêche de dériver : mêmes refus, même payload à l'octet près, et une licence signée par la page doit passer le module Node | Charger les règles depuis `scripts/lib/` ; un build qui les recopie | Un fichier ouvert en `file://` ne peut pas importer un module voisin, les navigateurs le refusent. La copie est le prix du double-clic ; le test en paie les intérêts |
+| D79 | La page **ne parle à personne et ne retient rien** : `Content-Security-Policy: default-src 'none'`, aucun stockage local, la clé privée disparaît avec l'onglet | Se contenter de le promettre dans le texte | Une clé privée oubliée dans un `localStorage` est une clé privée perdue. La politique de sécurité rend la fuite impossible par construction, pas par discipline |
 | D77 | Une licence vaut pour une **organisation**, pas pour une machine | Licence liée à l'empreinte du poste | La billetterie est multi-postes par construction (H2 du cadrage 08) : lier la licence à une machine casserait le produit, et rendrait toute réinstallation (H6) dépendante de toi |
 
 ## Modèle de données — migration 16
@@ -139,9 +141,23 @@ licence émise vit jusqu'à son échéance), et toute protection contre un binai
 | Lot | Contenu | Livrable vérifiable | État |
 |---|---|---|---|
 | **A** | Migration 16, table, grand-père, commande `licence_status` | Une base existante garde ses deux espaces | Reste à faire. La **vérification Ed25519** est livrée (`src-tauri/src/licence.rs`), le reste du lot non |
-| **B** | `scripts/make-licence.mjs` + tests | Le script refuse de tourner sans clé, et ce qu'il produit passe le lot A | **Livré** |
+| **B** | `tools/licence/index.html` (la page) + `scripts/make-licence.mjs` + tests | L'un et l'autre refusent de signer sans clé, et ce qu'ils produisent passe le lot A | **Livré** |
 | **C** | Import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse | Reste à faire |
 | **D** | Échéance : préavis J-14, grâce de 7 jours, cliquet d'horloge | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien | Reste à faire, et n'existe que si les licences expirent (question 1) |
+
+## Émettre une licence
+
+Double-cliquez `tools/licence/index.html`. La page s'ouvre dans le navigateur, hors ligne.
+
+1. **La première fois**, « Fabriquer une nouvelle paire ». Copiez la clé **privée** dans votre
+   gestionnaire de mots de passe immédiatement : la page ne la garde pas. Gardez la **publique**
+   de côté, c'est elle qui s'embarquera dans le binaire.
+2. **Ensuite**, collez la clé privée, remplissez l'organisation, cochez les espaces, laissez
+   l'échéance vide pour une licence perpétuelle, et « Émettre ». Le fichier se télécharge.
+3. **Pour le support**, la section 3 relit une licence déjà remise et dit si elle est valable.
+
+En automatisation, le script fait la même chose :
+`ACTIO_LICENCE_KEY=… node scripts/make-licence.mjs --org "Amicale X" --spaces billetterie`.
 
 > **Première clé.** Aucune clé publique n'est encore embarquée : elle naîtra de
 > `node scripts/make-licence.mjs --keygen` le jour de la première émission. La privée part dans un

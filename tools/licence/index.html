@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Émission des licences Actio, sans ligne de commande.
+
+  Double-cliquez ce fichier : il s'ouvre dans votre navigateur et fonctionne hors ligne. Rien n'est
+  envoyé nulle part — la règle est tenue par la politique de sécurité ci-dessous (`default-src
+  'none'`), qui coupe l'accès au réseau à la page elle-même, et par un test du dépôt
+  (`scripts/licence-page.test.mjs`).
+
+  Cette page porte sa propre copie des règles d'émission : un fichier ouvert en `file://` ne peut
+  pas importer un module voisin, les navigateurs le refusent. Le même test vérifie qu'elle ne
+  dérive pas de `scripts/lib/licence.mjs`, au payload près, octet pour octet.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Actio — Émettre une licence</title>
+<style>
+  :root {
+    --marine: #192A49;
+    --vert: #047857;
+    --vert-clair: #D1FAE5;
+    --ambre: #92400E;
+    --ambre-clair: #FEF3C7;
+    --rouge: #B91C1C;
+    --rouge-clair: #FEE2E2;
+    --ardoise: #475569;
+    --bord: #CBD5E1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1rem 4rem;
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #0F172A; background: #F8FAFC;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; color: var(--marine); }
+  h2 { font-size: 1.05rem; margin: 0 0 .75rem; color: var(--marine); }
+  p.sous-titre { margin: 0 0 1.5rem; color: var(--ardoise); }
+  section {
+    background: #fff; border: 1px solid var(--bord); border-radius: .75rem;
+    padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .garde {
+    background: var(--rouge-clair); border: 1px solid var(--rouge); color: #7F1D1D;
+    border-radius: .75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+  }
+  .garde strong { display: block; margin-bottom: .35rem; }
+  label { display: block; font-weight: 600; margin: .85rem 0 .3rem; }
+  input[type=text], input[type=date], textarea {
+    width: 100%; padding: .55rem .7rem; font: inherit; font-size: .95rem;
+    border: 1px solid var(--bord); border-radius: .4rem; background: #fff;
+  }
+  textarea { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .8rem; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--marine); outline-offset: 2px;
+  }
+  fieldset { border: 1px solid var(--bord); border-radius: .4rem; margin: .85rem 0 0; padding: .6rem .8rem .8rem; }
+  legend { font-weight: 600; padding: 0 .3rem; }
+  .case { display: flex; align-items: center; gap: .5rem; font-weight: 400; margin: .35rem 0; }
+  .case input { width: 1.1rem; height: 1.1rem; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer; border-radius: .4rem;
+    padding: .6rem 1rem; min-height: 44px; border: 1px solid var(--marine);
+    background: var(--marine); color: #fff; margin-top: 1rem;
+  }
+  button.secondaire { background: #fff; color: var(--marine); }
+  button:hover { opacity: .9; }
+  .cle {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .8rem;
+    word-break: break-all; background: #F1F5F9; border: 1px solid var(--bord);
+    border-radius: .4rem; padding: .6rem; margin-top: .4rem;
+  }
+  .message { margin-top: 1rem; padding: .7rem .9rem; border-radius: .4rem; font-size: .95rem; }
+  .message:empty { display: none; }
+  .ok { background: var(--vert-clair); border: 1px solid var(--vert); color: #065F46; }
+  .erreur { background: var(--rouge-clair); border: 1px solid var(--rouge); color: #7F1D1D; }
+  .note { background: var(--ambre-clair); border: 1px solid var(--ambre); color: var(--ambre); }
+  .aide { font-size: .85rem; color: var(--ardoise); margin: .3rem 0 0; font-weight: 400; }
+  .indisponible { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Émettre une licence Actio</h1>
+  <p class="sous-titre">Hors ligne, sans rien installer. Cette page ne communique avec personne.</p>
+
+  <div class="garde">
+    <strong>La clé privée ne se donne à personne.</strong>
+    Elle permet de <em>fabriquer</em> des licences, pas seulement de les lire. Elle ne doit jamais
+    partir chez un client, ni entrer dans le dépôt. Gardez-la dans votre gestionnaire de mots de
+    passe. Cette page ne la retient nulle part : elle disparaît dès que vous fermez l'onglet.
+  </div>
+
+  <p class="message erreur indisponible" id="non-supporte" role="alert">
+    Ce navigateur ne sait pas signer en Ed25519. Essayez une version récente de Chrome, Edge ou
+    Safari, ou utilisez <code>node scripts/make-licence.mjs</code>.
+  </p>
+
+  <section>
+    <h2>1. La clé de signature</h2>
+    <p class="aide">La première fois, fabriquez une paire. Ensuite, collez votre clé privée.</p>
+    <label for="privee">Clé privée (base64)</label>
+    <textarea id="privee" rows="2" spellcheck="false" autocomplete="off"
+      placeholder="Collez ici votre clé privée, ou fabriquez-en une ci-dessous"></textarea>
+    <button type="button" class="secondaire" id="generer">Fabriquer une nouvelle paire</button>
+    <div class="message" id="message-cle" role="status" aria-live="polite"></div>
+    <div id="bloc-publique" hidden>
+      <label for="publique">Clé publique — à embarquer dans le binaire</label>
+      <div class="cle" id="publique"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. La licence</h2>
+    <label for="organisation">Organisation</label>
+    <input type="text" id="organisation" maxlength="80" autocomplete="off" placeholder="Amicale des Élèves">
+    <p class="aide">Ce nom s'affiche dans l'application : une licence ne doit jamais être anonyme.</p>
+
+    <fieldset>
+      <legend>Espaces ouverts</legend>
+      <label class="case"><input type="checkbox" id="espace-inscriptions" value="inscriptions"> Inscriptions</label>
+      <label class="case"><input type="checkbox" id="espace-billetterie" value="billetterie" checked> Billetterie</label>
+    </fieldset>
+
+    <label for="echeance">Échéance</label>
+    <input type="date" id="echeance">
+    <p class="aide">Laissez vide pour une licence perpétuelle. La licence couvre le jour indiqué en entier.</p>
+
+    <button type="button" id="emettre">Émettre la licence</button>
+    <div class="message" id="message-emission" role="status" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>3. Vérifier une licence</h2>
+    <p class="aide">Pour le support : relire une licence déjà remise, et dire si elle est valable.</p>
+    <label for="fichier">Fichier de licence</label>
+    <input type="file" id="fichier" accept=".json,application/json">
+    <label for="publique-verif">Clé publique</label>
+    <textarea id="publique-verif" rows="2" spellcheck="false" autocomplete="off"
+      placeholder="La clé publique qui doit l'avoir signée"></textarea>
+    <button type="button" class="secondaire" id="verifier">Vérifier</button>
+    <div class="message" id="message-verif" role="status" aria-live="polite"></div>
+  </section>
+</main>
+
+<script type="module">
+/* --- RÈGLES PARTAGÉES (début) --- */
+/*
+ * Copie fidèle de `scripts/lib/licence.mjs`, en WebCrypto au lieu de `node:crypto`.
+ * `scripts/licence-page.test.mjs` extrait ce bloc et vérifie qu'il ne dérive pas : mêmes refus,
+ * même payload à l'octet près, et une licence signée ici doit passer le vérificateur Rust.
+ * Ce bloc ne touche jamais au DOM, pour rester exécutable hors navigateur.
+ */
+const LICENCE_FORMAT = 'actio.licence';
+const LICENCE_VERSION = 1;
+const LICENCE_SPACES = Object.freeze(['inscriptions', 'billetterie']);
+
+const MAX_ORGANISATION = 80;
+const ALGORITHME = { name: 'Ed25519' };
+
+const octetsVersBase64 = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)));
+const base64VersOctets = (base64) => Uint8Array.from(atob(base64.trim()), (c) => c.charCodeAt(0));
+const base64UrlVersBase64 = (base64url) =>
+  base64url.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (base64url.length % 4)) % 4);
+
+/** Les règles d'émission. Une licence mal remplie se remarque au milieu d'une soirée. */
+const buildPayload = (input) => {
+  const organisation = String(input.organisation ?? '').trim();
+  if (organisation.length === 0) throw new Error("L'organisation est obligatoire : une licence anonyme ne s'affiche nulle part.");
+  if (organisation.length > MAX_ORGANISATION) {
+    throw new Error(`L'organisation dépasse ${MAX_ORGANISATION} caractères et ne tiendra pas à l'écran.`);
+  }
+
+  const spaces = [...(input.spaces ?? [])];
+  if (spaces.length === 0) throw new Error("Une licence doit ouvrir au moins un espace, sinon elle n'ouvre rien.");
+  for (const space of spaces) {
+    if (!LICENCE_SPACES.includes(space)) {
+      throw new Error(`Espace inconnu : « ${space} ». Attendu : ${LICENCE_SPACES.join(', ')}.`);
+    }
+    if (spaces.indexOf(space) !== spaces.lastIndexOf(space)) {
+      throw new Error(`L'espace « ${space} » est listé deux fois.`);
+    }
+  }
+
+  const licenceId = String(input.licenceId ?? '').trim();
+  if (licenceId.length === 0) throw new Error("La licence doit porter un identifiant, pour qu'on sache laquelle on a émise.");
+
+  const issuedAt = input.issuedAt;
+  if (!Number.isInteger(issuedAt)) throw new Error("La date d'émission doit être un horodatage en millisecondes.");
+
+  const expiresAt = input.expiresAt ?? null;
+  if (expiresAt !== null) {
+    if (!Number.isInteger(expiresAt)) throw new Error("L'échéance doit être un horodatage en millisecondes, ou nulle.");
+    if (expiresAt <= issuedAt) throw new Error("L'échéance est déjà passée à l'émission : cette licence naîtrait morte.");
+  }
+
+  // Ordre des clés figé : c'est cette chaîne-là qui est signée, pas l'objet qui la produit.
+  return JSON.stringify({ organisation, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
+};
+
+/** Nom de fichier proposé, même découpage que `soireeFileName` : ce qui passe partout. */
+const licenceFileName = (organisation) => {
+  const slug = organisation
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase()
+    .slice(0, 40);
+  return slug.length > 0 ? `licence_${slug}.json` : 'licence.json';
+};
+
+const importerPrivee = (base64Pkcs8) =>
+  crypto.subtle.importKey('pkcs8', base64VersOctets(base64Pkcs8), ALGORITHME, true, ['sign']);
+
+const generateKeyPair = async () => {
+  const paire = await crypto.subtle.generateKey(ALGORITHME, true, ['sign', 'verify']);
+  return {
+    privateKey: octetsVersBase64(await crypto.subtle.exportKey('pkcs8', paire.privateKey)),
+    publicKey: octetsVersBase64(await crypto.subtle.exportKey('raw', paire.publicKey)),
+  };
+};
+
+/** La clé publique qui correspond à une clé privée : l'export JWK la porte dans `x`. */
+const publicKeyOf = async (base64Pkcs8) => {
+  const jwk = await crypto.subtle.exportKey('jwk', await importerPrivee(base64Pkcs8));
+  return base64UrlVersBase64(jwk.x);
+};
+
+const signLicence = async (payload, base64Pkcs8) => {
+  const signature = await crypto.subtle.sign(
+    ALGORITHME,
+    await importerPrivee(base64Pkcs8),
+    new TextEncoder().encode(payload),
+  );
+  return { format: LICENCE_FORMAT, version: LICENCE_VERSION, payload, signature: octetsVersBase64(signature) };
+};
+
+/** Vérifie structure et signature, et rend le contenu. Le refus NOMME sa cause. */
+const verifyLicence = async (file, base64PublicKey) => {
+  if (!file || typeof file !== 'object' || file.format !== LICENCE_FORMAT) {
+    throw new Error("Ce fichier n'est pas une licence Actio.");
+  }
+  if (!Number.isInteger(file.version) || file.version > LICENCE_VERSION) {
+    throw new Error("Cette licence vient d'une version plus récente d'Actio. Mettez ce poste à jour.");
+  }
+  if (typeof file.payload !== 'string' || typeof file.signature !== 'string') {
+    throw new Error('Cette licence est incomplète : il lui manque son contenu ou sa signature.');
+  }
+
+  const cle = await crypto.subtle.importKey('raw', base64VersOctets(base64PublicKey), ALGORITHME, false, ['verify']);
+  const signature = base64VersOctets(file.signature);
+  const valide =
+    signature.length === 64 &&
+    (await crypto.subtle.verify(ALGORITHME, cle, signature, new TextEncoder().encode(file.payload)));
+  if (!valide) {
+    throw new Error("La signature de cette licence est invalide : elle n'a pas été émise pour Actio, ou elle a été modifiée.");
+  }
+
+  try {
+    return JSON.parse(file.payload);
+  } catch {
+    throw new Error('Cette licence est signée mais illisible : son contenu n’est pas du JSON.');
+  }
+};
+/* --- RÈGLES PARTAGÉES (fin) --- */
+
+/* --- L'écran ------------------------------------------------------------------------------- */
+
+const $ = (id) => document.getElementById(id);
+
+const dire = (element, texte, classe) => {
+  element.textContent = texte;
+  element.className = `message ${classe}`;
+};
+
+/** Ed25519 n'est pas dans tous les navigateurs : mieux vaut le dire que laisser un bouton muet. */
+const verifierLeNavigateur = async () => {
+  try {
+    await crypto.subtle.generateKey(ALGORITHME, true, ['sign', 'verify']);
+    return true;
+  } catch {
+    $('non-supporte').style.display = 'block';
+    for (const id of ['generer', 'emettre', 'verifier']) $(id).disabled = true;
+    return false;
+  }
+};
+
+const espacesCoches = () =>
+  LICENCE_SPACES.filter((espace) => $(`espace-${espace}`).checked);
+
+/** L'échéance couvre le jour nommé en entier : « 2027-12-31 » vaut jusqu'à son dernier instant. */
+const echeanceEnMillisecondes = (valeur) => {
+  if (valeur === '') return null;
+  const jour = Date.parse(`${valeur}T00:00:00Z`);
+  if (Number.isNaN(jour)) throw new Error(`Échéance illisible : « ${valeur} ».`);
+  return jour + 24 * 60 * 60 * 1000 - 1;
+};
+
+const telecharger = (nom, contenu) => {
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(new Blob([contenu], { type: 'application/json' }));
+  lien.download = nom;
+  lien.click();
+  URL.revokeObjectURL(lien.href);
+};
+
+const montrerPublique = async (privee) => {
+  const publique = await publicKeyOf(privee);
+  $('publique').textContent = publique;
+  $('bloc-publique').hidden = false;
+  return publique;
+};
+
+$('generer').addEventListener('click', async () => {
+  try {
+    const { privateKey } = await generateKeyPair();
+    $('privee').value = privateKey;
+    await montrerPublique(privateKey);
+    dire($('message-cle'), 'Paire fabriquée. Copiez la clé privée dans votre gestionnaire de mots de passe MAINTENANT : cette page ne la garde pas.', 'note');
+  } catch (erreur) {
+    dire($('message-cle'), erreur.message, 'erreur');
+  }
+});
+
+$('privee').addEventListener('change', async () => {
+  const privee = $('privee').value.trim();
+  if (privee === '') {
+    $('bloc-publique').hidden = true;
+    dire($('message-cle'), '', '');
+    return;
+  }
+  try {
+    await montrerPublique(privee);
+    dire($('message-cle'), 'Clé lue. Les licences émises ici seront vérifiables par la clé publique ci-dessous.', 'ok');
+  } catch {
+    $('bloc-publique').hidden = true;
+    dire($('message-cle'), "Cette clé n'est pas une clé privée Ed25519 en base64 (PKCS8).", 'erreur');
+  }
+});
+
+$('emettre').addEventListener('click', async () => {
+  try {
+    const privee = $('privee').value.trim();
+    if (privee === '') throw new Error('Indiquez la clé privée : sans elle, rien ne se signe.');
+    const organisation = $('organisation').value;
+    const payload = buildPayload({
+      organisation,
+      spaces: espacesCoches(),
+      licenceId: crypto.randomUUID(),
+      issuedAt: Date.now(),
+      expiresAt: echeanceEnMillisecondes($('echeance').value),
+    });
+    const fichier = await signLicence(payload, privee);
+    const nom = licenceFileName(organisation);
+    telecharger(nom, `${JSON.stringify(fichier, null, 2)}\n`);
+    const { spaces, expiresAt, licenceId } = JSON.parse(payload);
+    const echeance = expiresAt === null ? 'perpétuelle' : new Date(expiresAt).toISOString().slice(0, 10);
+    dire($('message-emission'), `${nom} téléchargé — ${organisation.trim()} · ${spaces.join(', ')} · ${echeance} · ${licenceId}`, 'ok');
+  } catch (erreur) {
+    dire($('message-emission'), erreur.message, 'erreur');
+  }
+});
+
+$('verifier').addEventListener('click', async () => {
+  try {
+    const [fichier] = $('fichier').files;
+    if (!fichier) throw new Error('Choisissez un fichier de licence.');
+    const publique = $('publique-verif').value.trim();
+    if (publique === '') throw new Error('Indiquez la clé publique qui doit avoir signé cette licence.');
+    const payload = await verifyLicence(JSON.parse(await fichier.text()), publique);
+    const echeance = payload.expiresAt === null ? 'perpétuelle' : new Date(payload.expiresAt).toISOString().slice(0, 10);
+    dire(
+      $('message-verif'),
+      `Signature valable — ${payload.organisation} · ${payload.spaces.join(', ')} · ${echeance} · ${payload.licenceId}`,
+      'ok',
+    );
+  } catch (erreur) {
+    dire($('message-verif'), erreur.message, 'erreur');
+  }
+});
+
+verifierLeNavigateur();
+</script>
+</body>
+</html>
