@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LICENCE_FORMAT,
+  LICENCE_KINDS,
   LICENCE_SPACES,
   buildPayload,
   generateKeyPair,
@@ -15,7 +16,15 @@ import {
 } from './lib/licence.mjs';
 
 const KEYS = generateKeyPair();
-const BASE = { organisation: 'Amicale X', spaces: ['billetterie'], licenceId: 'abc-123', issuedAt: 1_766_016_000_000 };
+const BASE = {
+  organisation: 'Amicale X',
+  kind: 'organisation',
+  posts: 3,
+  spaces: ['billetterie'],
+  licenceId: 'abc-123',
+  issuedAt: 1_766_016_000_000,
+};
+const POSTE = { ...BASE, kind: 'poste', posts: null };
 
 /* --- Règles d'émission : ce qu'on refuse de signer ------------------------------------------ */
 
@@ -56,6 +65,41 @@ test('LICENCE_SPACES vaut exactement les deux espaces de l’application', () =>
   assert.deepEqual([...LICENCE_SPACES].sort(), ['billetterie', 'inscriptions']);
 });
 
+/* --- Les deux types de licence ------------------------------------------------------------- */
+
+test('LICENCE_KINDS vaut exactement les deux types vendus', () => {
+  assert.deepEqual([...LICENCE_KINDS].sort(), ['organisation', 'poste']);
+});
+
+test('buildPayload refuse un type inconnu', () => {
+  assert.throws(() => buildPayload({ ...BASE, kind: 'association' }), /association/);
+});
+
+test('une licence organisation doit dire combien de postes elle couvre', () => {
+  assert.throws(() => buildPayload({ ...BASE, posts: null }), /combien de postes/i);
+  assert.throws(() => buildPayload({ ...BASE, posts: 0 }), /au moins un poste/i);
+  assert.throws(() => buildPayload({ ...BASE, posts: 2.5 }), /nombre entier/i);
+});
+
+test('une licence poste ne compte pas les postes : elle en vaut un', () => {
+  assert.throws(() => buildPayload({ ...POSTE, posts: 3 }), /un seul poste/i);
+  assert.equal(JSON.parse(buildPayload(POSTE)).posts, null);
+});
+
+test('le type et le nombre de postes entrent dans ce qui est signé', () => {
+  const organisation = JSON.parse(buildPayload(BASE));
+  assert.equal(organisation.kind, 'organisation');
+  assert.equal(organisation.posts, 3);
+  assert.equal(JSON.parse(buildPayload(POSTE)).kind, 'poste');
+});
+
+test('changer le nombre de postes change la signature', () => {
+  const keys = generateKeyPair();
+  const file = signLicence(buildPayload(BASE), keys.privateKey);
+  const gonfle = { ...file, payload: file.payload.replace('"posts":3', '"posts":9') };
+  assert.throws(() => verifyLicence(gonfle, keys.publicKey), /signature/i);
+});
+
 /* --- Signature : le seul test qui prouve la chaîne ------------------------------------------- */
 
 test('une licence signée est acceptée, et rend son contenu', () => {
@@ -65,6 +109,8 @@ test('une licence signée est acceptée, et rend son contenu', () => {
   const payload = verifyLicence(file, KEYS.publicKey);
   assert.equal(payload.organisation, 'Amicale X');
   assert.deepEqual(payload.spaces, ['billetterie']);
+  assert.equal(payload.kind, 'organisation');
+  assert.equal(payload.posts, 3);
 });
 
 test('un seul octet changé dans le payload fait refuser la licence', () => {
@@ -102,11 +148,23 @@ test('requirePrivateKey refuse une clé qui n’est pas une clé Ed25519', () =>
   assert.throws(() => requirePrivateKey({ ACTIO_LICENCE_KEY: 'pas-une-cle' }), /ACTIO_LICENCE_KEY/);
 });
 
-test('parseArgs lit organisation, espaces et échéance', () => {
-  const args = parseArgs(['--org', 'Amicale X', '--spaces', 'billetterie,inscriptions', '--expires', '2027-12-31']);
+test('parseArgs lit organisation, espaces, échéance, type et nombre de postes', () => {
+  const args = parseArgs(['--org', 'Amicale X', '--spaces', 'billetterie,inscriptions', '--expires', '2027-12-31', '--posts', '3']);
   assert.equal(args.organisation, 'Amicale X');
   assert.deepEqual(args.spaces, ['billetterie', 'inscriptions']);
   assert.equal(new Date(args.expiresAt).getUTCFullYear(), 2027);
+  assert.equal(args.kind, 'organisation');
+  assert.equal(args.posts, 3);
+});
+
+test('parseArgs sans --posts émet une licence de poste', () => {
+  const args = parseArgs(['--org', 'A', '--spaces', 'billetterie']);
+  assert.equal(args.kind, 'poste');
+  assert.equal(args.posts, null);
+});
+
+test('parseArgs refuse un nombre de postes illisible', () => {
+  assert.throws(() => parseArgs(['--org', 'A', '--spaces', 'billetterie', '--posts', 'trois']), /--posts/);
 });
 
 test('parseArgs sans --expires donne une licence perpétuelle', () => {

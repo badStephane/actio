@@ -37,14 +37,21 @@ const loadPageRules = async () => {
   const file = join(dir, 'rules.mjs');
   writeFileSync(
     file,
-    `${source}\nexport { LICENCE_FORMAT, LICENCE_VERSION, LICENCE_SPACES, buildPayload, licenceFileName, generateKeyPair, publicKeyOf, signLicence, verifyLicence };\n`,
+    `${source}\nexport { LICENCE_FORMAT, LICENCE_VERSION, LICENCE_SPACES, LICENCE_KINDS, buildPayload, licenceFileName, generateKeyPair, publicKeyOf, signLicence, verifyLicence };\n`,
     'utf8',
   );
   return import(pathToFileURL(file).href);
 };
 
 const page = await loadPageRules();
-const BASE = { organisation: 'Amicale X', spaces: ['billetterie'], licenceId: 'abc-123', issuedAt: 1_766_016_000_000 };
+const BASE = {
+  organisation: 'Amicale X',
+  kind: 'organisation',
+  posts: 3,
+  spaces: ['billetterie'],
+  licenceId: 'abc-123',
+  issuedAt: 1_766_016_000_000,
+};
 
 /* --- La page ne parle à personne et ne retient rien --------------------------------------- */
 
@@ -72,8 +79,9 @@ test('la page et le module produisent le MÊME payload, octet pour octet', () =>
   assert.equal(page.buildPayload(input), node.buildPayload(input));
 });
 
-test('la page connaît exactement les mêmes espaces que le module', () => {
+test('la page connaît exactement les mêmes espaces et les mêmes types que le module', () => {
   assert.deepEqual([...page.LICENCE_SPACES].sort(), [...node.LICENCE_SPACES].sort());
+  assert.deepEqual([...page.LICENCE_KINDS].sort(), [...node.LICENCE_KINDS].sort());
   assert.equal(page.LICENCE_FORMAT, node.LICENCE_FORMAT);
   assert.equal(page.LICENCE_VERSION, node.LICENCE_VERSION);
 });
@@ -86,6 +94,11 @@ test('la page refuse exactement ce que le module refuse', () => {
     { ...BASE, spaces: ['billetterie', 'billetterie'] },
     { ...BASE, expiresAt: BASE.issuedAt - 1 },
     { ...BASE, licenceId: '' },
+    { ...BASE, kind: 'association' },
+    { ...BASE, posts: null },
+    { ...BASE, posts: 0 },
+    { ...BASE, posts: 2.5 },
+    { ...BASE, kind: 'poste' },
   ];
   for (const input of refused) {
     assert.throws(() => page.buildPayload(input), `la page accepte ${JSON.stringify(input)}`);

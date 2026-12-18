@@ -16,7 +16,11 @@ import {
 
 const USAGE = `Usage :
   ACTIO_LICENCE_KEY=<clé privée base64> node scripts/make-licence.mjs \\
-    --org "Amicale X" --spaces inscriptions,billetterie [--expires AAAA-MM-JJ] [--out <dossier>]
+    --org "Amicale X" --spaces inscriptions,billetterie \\
+    [--posts 3] [--expires AAAA-MM-JJ] [--out <dossier>]
+
+  --posts <n>   Licence d'ORGANISATION couvrant n postes.
+                Sans ce drapeau, la licence vaut pour UN SEUL poste, scellé au premier import.
 
   node scripts/make-licence.mjs --keygen     Fabrique une paire de clés (une fois pour toutes)
 
@@ -37,8 +41,16 @@ const keygen = () => {
 
 const emit = (argv, env) => {
   const privateKey = requirePrivateKey(env);
-  const { organisation, spaces, expiresAt } = parseArgs(argv);
-  const payload = buildPayload({ organisation, spaces, expiresAt, licenceId: randomUUID(), issuedAt: Date.now() });
+  const { organisation, kind, posts, spaces, expiresAt } = parseArgs(argv);
+  const payload = buildPayload({
+    organisation,
+    kind,
+    posts,
+    spaces,
+    expiresAt,
+    licenceId: randomUUID(),
+    issuedAt: Date.now(),
+  });
   const file = signLicence(payload, privateKey);
 
   const path = join(argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : '.', licenceFileName(organisation));
@@ -55,6 +67,7 @@ const emit = (argv, env) => {
   const { licenceId } = JSON.parse(payload);
   console.log(`Licence écrite : ${path}`);
   console.log(`  Organisation : ${organisation}`);
+  console.log(`  Type         : ${kind === 'poste' ? 'poste (un seul, scellé au premier import)' : `organisation, ${posts} poste(s)`}`);
   console.log(`  Espaces      : ${spaces.join(', ')}`);
   console.log(`  Échéance     : ${expiresAt === null ? 'perpétuelle' : new Date(expiresAt).toISOString().slice(0, 10)}`);
   console.log(`  Identifiant  : ${licenceId}`);
