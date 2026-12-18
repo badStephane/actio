@@ -628,3 +628,107 @@ fn migration_15_adds_billetterie_and_keeps_the_post_through_a_purge() {
     let _ = std::fs::remove_file(path);
   });
 }
+
+/// D74 : une base DÉJÀ EN SERVICE garde ses deux espaces. On ne retire pas par une mise à jour
+/// ce qui marchait la veille — c'est la façon la plus sûre de perdre un client.
+#[test]
+fn migration_16_herite_une_licence_sur_une_base_en_service() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr16-ancienne");
+    let mut conn = build_v9(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    let (source, organisation, spaces, posts): (String, String, String, Option<i64>) =
+      sqlx::query_as("SELECT source, organisation, spaces, posts FROM licence WHERE id = 1")
+        .fetch_one(&mut conn)
+        .await
+        .expect("une base en service doit hériter d'une licence");
+    assert_eq!(source, "heritee");
+    assert_eq!(organisation, "Installation antérieure");
+    assert_eq!(spaces, "inscriptions,billetterie", "les deux espaces restent ouverts");
+    assert_eq!(posts, None, "on ne retro-limite pas le nombre de postes d'un client existant");
+
+    // L'installation se nomme, et ce nom voyagera avec la base.
+    let install: String = sqlx::query_scalar("SELECT install_id FROM install_identity WHERE id = 1")
+      .fetch_one(&mut conn)
+      .await
+      .unwrap();
+    assert_eq!(install.len(), 32, "16 octets en hexadécimal");
+
+    conn.close().await.unwrap();
+    let _ = std::fs::remove_file(path);
+  });
+}
+
+/// Une installation NEUVE n'hérite de rien : c'est elle qui devra présenter une licence.
+#[test]
+fn migration_16_n_herite_rien_sur_une_base_neuve() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr16-neuve");
+    let mut conn = connect(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    assert_eq!(count(&mut conn, "licence").await, 0, "rien à hériter sur une base vierge");
+    assert_eq!(count(&mut conn, "install_identity").await, 1, "elle se nomme quand même");
+
+    conn.close().await.unwrap();
+    let _ = std::fs::remove_file(path);
+  });
+}
+
+/// La licence ne part PAS avec « Tout effacer » (D70), au même titre que le code du poste.
+#[test]
+fn migration_16_la_licence_survit_a_tout_effacer() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr16-purge");
+    let mut conn = build_v9(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+    conn.close().await.unwrap();
+
+    let pool = sqlx::SqlitePool::connect(&format!("sqlite:{}", path.display())).await.unwrap();
+    crate::commands::purge_all(&pool, "sauvegarde-test").await.unwrap();
+    let restant: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM licence")
+      .fetch_one(&pool)
+      .await
+      .unwrap();
+    let identite: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM install_identity")
+      .fetch_one(&pool)
+      .await
+      .unwrap();
+    assert_eq!(restant, 1, "effacer ses données n'est pas résilier");
+    assert_eq!(identite, 1, "le poste reste le même poste");
+
+    pool.close().await;
+    let _ = std::fs::remove_file(path);
+  });
+}
+
+/// Le schéma refuse une licence de fichier incohérente : une organisation sans compte de postes,
+/// ou un poste qui prétend en couvrir trois.
+#[test]
+fn migration_16_refuse_une_licence_incoherente() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr16-coherence");
+    let mut conn = connect(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    let poser = |kind: &'static str, posts: Option<i64>| {
+      sqlx::query(
+        "INSERT OR REPLACE INTO licence (id, source, payload, signature, organisation, kind, posts,
+           spaces, expires_at, installed_at, clock_high_water)
+         VALUES (1, 'fichier', 'p', 's', 'Amicale X', ?1, ?2, 'billetterie', NULL, 1, 1)",
+      )
+      .bind(kind)
+      .bind(posts)
+    };
+
+    assert!(poser("organisation", None).execute(&mut conn).await.is_err());
+    assert!(poser("organisation", Some(0)).execute(&mut conn).await.is_err());
+    assert!(poser("poste", Some(3)).execute(&mut conn).await.is_err());
+    assert!(poser("organisation", Some(3)).execute(&mut conn).await.is_ok());
+    assert!(poser("poste", None).execute(&mut conn).await.is_ok());
+
+    conn.close().await.unwrap();
+    let _ = std::fs::remove_file(path);
+  });
+}

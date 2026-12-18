@@ -280,3 +280,68 @@ CREATE TRIGGER audit_events_no_update BEFORE UPDATE ON audit_events
 BEGIN
   SELECT RAISE(ABORT, 'AUDIT_IMMUTABLE');
 END;";
+
+/// Migration 16 — la licence et l'identité de l'installation.
+///
+/// `licence` est une ligne unique, patron d'`auth_settings` et de `cash_post`. Elle n'est PAS
+/// listée dans la purge de `purge_all` : « Tout effacer » la conserve comme il conserve le code
+/// du poste (D70). Effacer ses données n'est pas résilier son abonnement — si vous ajoutez cette
+/// table à la purge, vous retirez à un client ce qu'il a payé.
+///
+/// `payload` est la vérité : c'est la chaîne signée, telle qu'elle est arrivée. Les colonnes
+/// `organisation`, `kind`, `posts`, `spaces` et `expires_at` en sont des copies de confort, pour
+/// afficher et filtrer sans reparser. Elles ne décident jamais rien ; la vérification relit
+/// toujours `payload` et `signature` (`licence.rs`).
+///
+/// `source` distingue les deux origines. Une licence `fichier` est signée et vérifiable. Une
+/// licence `heritee` est posée par CETTE migration, sans signature, dans toute base déjà en
+/// service : on ne retire pas par une mise à jour ce qui marchait la veille (D74). Le test
+/// d'ancienneté porte sur des traces d'usage — un mot de passe, des inscriptions, des ventes,
+/// des contacts, des reçus. Une installation neuve qui n'a jamais servi n'en a aucune, et
+/// démarre donc sans licence, ce qui est exactement ce qu'on veut.
+///
+/// `clock_high_water` est le cliquet d'horloge (D73) : la date la plus avancée jamais vue. Sans
+/// réseau, la date vient de la machine, et la machine peut mentir — reculer l'horloge ne doit pas
+/// ressusciter une licence échue.
+///
+/// `install_identity` nomme CETTE installation. Elle voyage avec la base, donc une sauvegarde
+/// restaurée garde son identité, et deux postes clonés depuis la même base se ressemblent — c'est
+/// ce qui permettra à la consolidation de les distinguer d'un poste légitime (D80).
+pub const MIGRATION_16_LICENCE: &str = "CREATE TABLE IF NOT EXISTS install_identity (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  install_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO install_identity (id, install_id, created_at)
+  VALUES (1, lower(hex(randomblob(16))), CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+CREATE TABLE IF NOT EXISTS licence (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  source TEXT NOT NULL CHECK (source IN ('fichier', 'heritee')),
+  payload TEXT NOT NULL,
+  signature TEXT NOT NULL,
+  organisation TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('organisation', 'poste')),
+  posts INTEGER,
+  spaces TEXT NOT NULL,
+  expires_at INTEGER,
+  installed_at INTEGER NOT NULL,
+  clock_high_water INTEGER NOT NULL,
+  CHECK (
+    source = 'heritee'
+    OR (kind = 'poste' AND posts IS NULL)
+    OR (kind = 'organisation' AND posts IS NOT NULL AND posts >= 1)
+  )
+);
+INSERT OR IGNORE INTO licence (
+  id, source, payload, signature, organisation, kind, posts, spaces, expires_at,
+  installed_at, clock_high_water
+)
+SELECT 1, 'heritee', '', '', 'Installation antérieure', 'organisation', NULL,
+  'inscriptions,billetterie', NULL,
+  CAST(strftime('%s', 'now') AS INTEGER) * 1000,
+  CAST(strftime('%s', 'now') AS INTEGER) * 1000
+WHERE EXISTS (SELECT 1 FROM auth_settings)
+   OR EXISTS (SELECT 1 FROM registrations)
+   OR EXISTS (SELECT 1 FROM sales)
+   OR EXISTS (SELECT 1 FROM contacts)
+   OR EXISTS (SELECT 1 FROM receipts);";

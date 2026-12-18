@@ -56,7 +56,7 @@ raisonnement est dans la décision ; il est la question principale à trancher.
 | D78 | La page porte sa **propre copie des règles**, et `scripts/licence-page.test.mjs` l'empêche de dériver : mêmes refus, même payload à l'octet près, et une licence signée par la page doit passer le module Node | Charger les règles depuis `scripts/lib/` ; un build qui les recopie | Un fichier ouvert en `file://` ne peut pas importer un module voisin, les navigateurs le refusent. La copie est le prix du double-clic ; le test en paie les intérêts |
 | D79 | La page **ne parle à personne et ne retient rien** : `Content-Security-Policy: default-src 'none'`, aucun stockage local, la clé privée disparaît avec l'onglet | Se contenter de le promettre dans le texte | Une clé privée oubliée dans un `localStorage` est une clé privée perdue. La politique de sécurité rend la fuite impossible par construction, pas par discipline |
 | D77 | **Deux types de licence** (décision utilisateur du 2026-12-18) : `organisation`, qui dit combien de postes elle couvre, et `poste`, qui n'en vaut qu'un | Un seul type pour tout le monde | Un client qui ouvre trois caisses le samedi et un client qui en a une n'achètent pas la même chose. Le champ `kind` entre dans le payload signé : gonfler son type casse la signature |
-| D80 | Une licence `poste` se **scelle au premier import**, sur l'identifiant d'installation rangé dans la base — pas sur une empreinte matérielle | Empreinte matérielle (identifiant machine, série de disque) ; scellement à l'émission | L'empreinte se trompe des deux côtés : une restauration légitime casse, et un fraudeur la falsifie. L'identifiant d'installation voyage AVEC la base, donc une sauvegarde restaurée reste licenciée et un fichier recopié ailleurs est refusé. Et le scellement au premier import évite l'aller-retour : tu n'as pas besoin de connaître la machine pour émettre |
+| D80 | **Aucune licence ne peut empêcher sa propre copie.** Ce qui est fait à la place : chaque installation porte un identifiant (`install_identity`, migration 16) qui voyage avec la base, et la consolidation comparera les licences présentées. Une licence `poste` vue sur deux installations, ou une licence `organisation` vue sur plus de postes qu'elle n'en couvre, s'y constate — même mécanisme que D81 | Un « scellement au premier import » qui refuserait le fichier ailleurs : **première version de cette décision, et elle était fausse.** La seconde base n'a aucun moyen de savoir que la première a importé le fichier. Écartée aussi l'empreinte matérielle, qui se trompe des deux côtés : elle casse les restaurations légitimes et se falsifie | Autant le dire ici plutôt que le laisser découvrir en production : hors ligne, la différence entre les deux types de licence est **déclarative**, pas technique. Les deux se constatent au même endroit, avec deux règles distinctes |
 | D81 | Le nombre de postes d'une licence `organisation` **se constate, il ne s'impose pas** : il s'affiche sur chaque poste, et la consolidation signale le dépassement | Bloquer le poste surnuméraire | Deux bases hors ligne ne peuvent pas se compter — c'est la même impossibilité que H2 du cadrage 08. Les postes ne se rencontrent qu'à la consolidation (D57), et elle arrive APRÈS l'encaissement : y bloquer quoi que ce soit punirait au mauvais moment. Un constat daté, visible dans l'écran et dans l'export Excel, suffit à une association |
 
 ## Modèle de données — migration 16
@@ -142,7 +142,7 @@ licence émise vit jusqu'à son échéance), et toute protection contre un binai
 
 | Lot | Contenu | Livrable vérifiable | État |
 |---|---|---|---|
-| **A** | Migration 16, table, grand-père, commande `licence_status` | Une base existante garde ses deux espaces | Reste à faire. La **vérification Ed25519** est livrée (`src-tauri/src/licence.rs`), le reste du lot non |
+| **A** | Migration 16, tables `licence` et `install_identity`, grand-père, vérification Ed25519, commande `licence_verify`, module de lecture TypeScript | Une base existante garde ses deux espaces ; une base neuve n'hérite de rien ; « Tout effacer » conserve la licence | **Livré** |
 | **B** | `tools/licence/index.html` (la page) + `scripts/make-licence.mjs` + tests | L'un et l'autre refusent de signer sans clé, et ce qu'ils produisent passe le lot A | **Livré** |
 | **C** | Import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse | Reste à faire |
 | **D** | Échéance : préavis J-14, grâce de 7 jours, cliquet d'horloge | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien | Reste à faire, et n'existe que si les licences expirent (question 1) |
@@ -163,9 +163,14 @@ En automatisation, le script fait la même chose :
 `ACTIO_LICENCE_KEY=… node scripts/make-licence.mjs --org "Amicale X" --spaces billetterie --posts 3`.
 Sans `--posts`, c'est une licence de poste.
 
-> **Première clé.** Aucune clé publique n'est encore embarquée : elle naîtra de
-> `node scripts/make-licence.mjs --keygen` le jour de la première émission. La privée part dans un
-> gestionnaire de mots de passe ou un secret de CI, jamais dans le dépôt (D69).
+> **Première clé.** `EMBEDDED_PUBLIC_KEY` est **vide** dans `src-tauri/src/licence.rs`. Tant
+> qu'elle l'est, `licence_verify` refuse toute licence en disant pourquoi — « aucune clé publique
+> n'y est embarquée » — plutôt que de laisser chercher le défaut dans un fichier pourtant correct.
+>
+> Pour la première émission : `node scripts/make-licence.mjs --keygen`, la clé **publique** se
+> colle dans cette constante et on reconstruit ; la **privée** part dans un gestionnaire de mots
+> de passe ou un secret de CI, jamais dans le dépôt (D69). La changer invalide toutes les licences
+> déjà émises : c'est le dernier recours si la privée fuit (R18).
 
 ## Risques
 

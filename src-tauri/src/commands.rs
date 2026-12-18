@@ -493,6 +493,16 @@ pub async fn purge_all(pool: &Pool<Sqlite>, backup_name: &str) -> Result<(), Str
   tx.commit().await.map_err(fail)
 }
 
+/// Vérifie un fichier de licence avec la clé publique embarquée (D69).
+///
+/// La vérification est en Rust, et pas en TypeScript, pour que la clé publique et le contrôle ne
+/// vivent pas dans un bundle qu'on ouvre avec un éditeur de texte. Ça n'arrête pas un binaire
+/// modifié — rien ne le peut dans une application locale — mais ça relève la barre.
+#[tauri::command]
+pub async fn licence_verify(file_json: String) -> Result<crate::licence::Licence, String> {
+  crate::licence::verify_with_embedded_key(&file_json)
+}
+
 #[tauri::command]
 pub async fn list_auto_backups<R: Runtime>(app: AppHandle<R>) -> Result<Vec<BackupInfo>, String> {
   backup::list_backups(&app)

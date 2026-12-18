@@ -7,6 +7,7 @@ import type { Receipt } from './receipts';
 import type { Sale } from './sales';
 import type { ImportedClosure } from './importedClosures';
 import type { CashPost } from './cashPost';
+import type { Licence } from './licence';
 
 /**
  * Mode démonstration.
@@ -148,6 +149,19 @@ export const demoSales: Sale[] = [];
 /** Le poste est déjà réglé en démo, sinon la caisse refuserait d'encaisser. */
 /** Fiches de clôture reçues d'autres postes : vides en démonstration, l'échange passe par un fichier. */
 export const demoImportedClosures: ImportedClosure[] = [];
+
+/** En démonstration, tout est ouvert : la licence n'est pas le sujet qu'on montre. */
+export const demoLicence: { current: Licence | null } = {
+  current: {
+    source: 'heritee',
+    organisation: 'Démonstration',
+    kind: 'organisation',
+    posts: null,
+    spaces: ['inscriptions', 'billetterie'],
+    expiresAt: null,
+    installedAt: 0,
+  },
+};
 
 export const demoCashPost: { current: CashPost | null } = { current: { code: 'E1', label: 'Caisse de démonstration' } };
 
