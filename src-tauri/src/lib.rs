@@ -170,6 +170,12 @@ pub fn migrations() -> Vec<Migration> {
       sql: schema::MIGRATION_15_BILLETTERIE,
       kind: MigrationKind::Up,
     },
+    Migration {
+      version: 16,
+      description: "licence_and_install_identity",
+      sql: schema::MIGRATION_16_LICENCE,
+      kind: MigrationKind::Up,
+    },
   ]
 }
 
@@ -193,6 +199,7 @@ pub fn run() {
       commands::restore_database,
       commands::reset_app_data,
       commands::list_auto_backups,
+      commands::licence_verify,
     ])
     .setup(|app| {
       // La base n'est pas préchargée : le front l'ouvre (et la migre) après ce hook.

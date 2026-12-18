@@ -8,6 +8,8 @@ const APP_COMMANDS: &[&str] = &[
   // Fiches échangées entre postes de caisse (clôture, réglage d'une soirée).
   "export_json_file",
   "import_json_file",
+  // Licence : vérification de la signature avec la clé publique embarquée.
+  "licence_verify",
 ];
 
 fn main() {

@@ -26,6 +26,7 @@
     "allow-reset-app-data",
     "allow-list-auto-backups",
     "allow-export-json-file",
-    "allow-import-json-file"
+    "allow-import-json-file",
+    "allow-licence-verify"
   ]
 }

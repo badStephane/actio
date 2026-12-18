@@ -17,7 +17,7 @@
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 pub const LICENCE_FORMAT: &str = "actio.licence";
 pub const LICENCE_VERSION: u32 = 1;
@@ -31,7 +31,7 @@ struct LicenceFile {
 }
 
 /// Le contenu signé. `spaces` décide ce que l'application ouvre.
-#[derive(Deserialize, Debug, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Licence {
   pub organisation: String,
@@ -48,6 +48,23 @@ pub struct Licence {
   /// `None` = perpétuelle.
   pub expires_at: Option<i64>,
 }
+
+/// La clé publique qui vérifie les licences, en base64 (32 octets bruts).
+///
+/// Elle n'est PAS un secret : elle ne permet que de dire oui ou non, jamais de fabriquer. Elle
+/// naît de `node scripts/make-licence.mjs --keygen`, en même temps que la clé privée — qui, elle,
+/// ne doit jamais toucher ce dépôt.
+///
+/// Vide tant que la première paire n'a pas été émise : la vérification refuse alors toute licence
+/// en le DISANT, plutôt que de laisser croire qu'un fichier correct a été rejeté. Une fois la
+/// paire fabriquée, collez ici la clé publique et reconstruisez.
+///
+/// La changer invalide TOUTES les licences déjà émises. C'est le dernier recours si la clé privée
+/// fuit (R18), et ça impose de réémettre chez chaque client.
+pub const EMBEDDED_PUBLIC_KEY: &str = "";
+
+const NO_KEY: &str =
+  "Cette version d'Actio ne sait pas vérifier les licences : aucune clé publique n'y est embarquée.";
 
 const NOT_A_LICENCE: &str = "Ce fichier n'est pas une licence Actio.";
 const TOO_NEW: &str = "Cette licence vient d'une version plus récente d'Actio. Mettez ce poste à jour.";
@@ -158,8 +175,28 @@ mod tests {
     assert_eq!(verify_licence(&future, PUBLIC_KEY), Err(TOO_NEW.to_string()));
   }
 
+  /// Tant qu'aucune clé n'est embarquée, le refus doit NOMMER cette cause-là — sinon on
+  /// cherchera le défaut dans le fichier du client, qui est pourtant correct.
+  #[test]
+  fn sans_cle_embarquee_la_commande_dit_pourquoi() {
+    if EMBEDDED_PUBLIC_KEY.is_empty() {
+      assert_eq!(verify_with_embedded_key(FIXTURE), Err(NO_KEY.to_string()));
+    } else {
+      assert!(verify_with_embedded_key(FIXTURE).is_err(), "le témoin n'est pas signé par la clé de production");
+    }
+  }
+
   #[test]
   fn refuse_une_cle_publique_de_mauvaise_taille() {
     assert!(verify_licence(FIXTURE, "AAAA").unwrap_err().contains("32 octets"));
   }
+}
+
+/// Vérifie un fichier avec la clé embarquée. La commande Tauri qui l'expose vit dans
+/// `commands.rs`, comme toutes les autres : la garde ACL (`src/tauriAcl.test.ts`) les y cherche.
+pub fn verify_with_embedded_key(file_json: &str) -> Result<Licence, String> {
+  if EMBEDDED_PUBLIC_KEY.is_empty() {
+    return Err(NO_KEY.to_string());
+  }
+  verify_licence(file_json, EMBEDDED_PUBLIC_KEY)
 }
