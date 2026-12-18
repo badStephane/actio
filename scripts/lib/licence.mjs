@@ -21,6 +21,17 @@ export const LICENCE_VERSION = 1;
 /** Les deux espaces vendables. Doit rester aligné sur `Workspace` (`src/utils/workspace.ts`). */
 export const LICENCE_SPACES = Object.freeze(['inscriptions', 'billetterie']);
 
+/**
+ * Les deux façons de vendre (décision utilisateur du 2026-12-18) :
+ *
+ * - `organisation` : un client, plusieurs caisses. La licence DIT combien de postes elle couvre.
+ *   Hors ligne, ce nombre ne se fait pas respecter — trois bases qui ne se voient pas ne peuvent
+ *   pas se compter. Il se CONSTATE à la consolidation, le seul moment où les postes se rencontrent.
+ * - `poste` : une caisse, une licence. Celle-là se scelle au premier import et refuse toute autre
+ *   base, donc elle se fait respecter pour de bon.
+ */
+export const LICENCE_KINDS = Object.freeze(['organisation', 'poste']);
+
 const MAX_ORGANISATION = 80;
 const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 const END_OF_DAY_MS = 24 * 60 * 60 * 1000 - 1;
@@ -48,12 +59,24 @@ const publicKeyObject = (base64Raw) =>
 export const publicKeyOf = (base64Pkcs8) =>
   toBase64(createPublicKey(privateKeyObject(base64Pkcs8)).export({ format: 'jwk' }).x);
 
+/** Le nombre de postes : obligatoire pour une organisation, interdit pour un poste. */
+const kindPosts = (kind, posts) => {
+  if (kind === 'poste') {
+    if (posts !== null) throw new Error("Une licence de poste vaut pour un seul poste : ne lui donnez pas de nombre.");
+    return null;
+  }
+  if (posts === null) throw new Error("Une licence d'organisation doit dire combien de postes elle couvre.");
+  if (!Number.isInteger(posts)) throw new Error('Le nombre de postes doit être un nombre entier.');
+  if (posts < 1) throw new Error('Une licence doit couvrir au moins un poste.');
+  return posts;
+};
+
 /**
  * Les règles d'émission. Une licence mal signée se remarque chez le client ; une licence mal
  * remplie se remarque au milieu d'une soirée, ce qui est pire.
  *
- * @param {{organisation: string, spaces: readonly string[], licenceId: string, issuedAt: number,
- *          expiresAt?: number | null}} input
+ * @param {{organisation: string, kind: string, posts?: number | null, spaces: readonly string[],
+ *          licenceId: string, issuedAt: number, expiresAt?: number | null}} input
  * @returns {string} le payload canonique, prêt à signer
  */
 export const buildPayload = (input) => {
@@ -62,6 +85,13 @@ export const buildPayload = (input) => {
   if (organisation.length > MAX_ORGANISATION) {
     throw new Error(`L'organisation dépasse ${MAX_ORGANISATION} caractères et ne tiendra pas à l'écran.`);
   }
+
+  const kind = input.kind;
+  if (!LICENCE_KINDS.includes(kind)) {
+    throw new Error(`Type de licence inconnu : « ${kind} ». Attendu : ${LICENCE_KINDS.join(' ou ')}.`);
+  }
+
+  const posts = kindPosts(kind, input.posts ?? null);
 
   const spaces = [...(input.spaces ?? [])];
   if (spaces.length === 0) throw new Error("Une licence doit ouvrir au moins un espace, sinon elle n'ouvre rien.");
@@ -87,7 +117,7 @@ export const buildPayload = (input) => {
   }
 
   // Ordre des clés figé : c'est cette chaîne-là qui est signée, pas l'objet qui la produit.
-  return JSON.stringify({ organisation, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
+  return JSON.stringify({ organisation, kind, posts, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
 };
 
 /** @returns {{format: string, version: number, payload: string, signature: string}} */
@@ -148,7 +178,7 @@ const flag = (argv, name) => {
   return at >= 0 && at + 1 < argv.length ? argv[at + 1] : null;
 };
 
-/** @returns {{organisation: string, spaces: string[], expiresAt: number | null}} */
+/** @returns {{organisation: string, kind: string, posts: number | null, spaces: string[], expiresAt: number | null}} */
 export const parseArgs = (argv) => {
   const expires = flag(argv, 'expires');
   if (expires !== null && !DATE_FORMAT.test(expires)) {
@@ -158,7 +188,15 @@ export const parseArgs = (argv) => {
   if (day !== null && Number.isNaN(day)) {
     throw new Error(`Échéance illisible : « ${expires} ». Attendu : AAAA-MM-JJ.`);
   }
+  const postsBrut = flag(argv, 'posts');
+  if (postsBrut !== null && !/^\d+$/.test(postsBrut)) {
+    throw new Error(`--posts attend un nombre entier, pas « ${postsBrut} ».`);
+  }
+
   return {
+    // Pas de --posts : c'est une licence de poste. Le cas le plus simple est le défaut.
+    kind: postsBrut === null ? 'poste' : 'organisation',
+    posts: postsBrut === null ? null : Number(postsBrut),
     organisation: flag(argv, 'org') ?? '',
     // La licence vaut jusqu'au bout du jour nommé : « --expires 2027-12-31 » couvre le 31.
     expiresAt: day === null ? null : day + END_OF_DAY_MS,

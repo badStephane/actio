@@ -49,7 +49,7 @@
   }
   .garde strong { display: block; margin-bottom: .35rem; }
   label { display: block; font-weight: 600; margin: .85rem 0 .3rem; }
-  input[type=text], input[type=date], textarea {
+  input[type=text], input[type=date], input[type=number], textarea {
     width: 100%; padding: .55rem .7rem; font: inherit; font-size: .95rem;
     border: 1px solid var(--bord); border-radius: .4rem; background: #fff;
   }
@@ -120,6 +120,28 @@
     <p class="aide">Ce nom s'affiche dans l'application : une licence ne doit jamais être anonyme.</p>
 
     <fieldset>
+      <legend>Type de licence</legend>
+      <label class="case"><input type="radio" name="type" id="type-organisation" value="organisation" checked> Organisation — plusieurs caisses</label>
+      <label class="case"><input type="radio" name="type" id="type-poste" value="poste"> Poste — une seule caisse</label>
+    </fieldset>
+
+    <div id="bloc-postes">
+      <label for="postes">Nombre de postes</label>
+      <input type="number" id="postes" min="1" step="1" value="1">
+      <p class="aide">
+        Ce nombre ne peut pas être imposé hors ligne : trois caisses qui ne se voient pas ne se
+        comptent pas. Il est inscrit dans la licence, affiché sur chaque poste, et le dépassement
+        se constate à la consolidation de fin de soirée.
+      </p>
+    </div>
+
+    <p class="aide" id="aide-poste" hidden>
+      Cette licence se scellera à la première base qui l'importe et sera refusée partout ailleurs.
+      Un poste réinstallé qui restaure sa sauvegarde la garde ; un poste réinstallé à neuf
+      demandera une nouvelle licence.
+    </p>
+
+    <fieldset>
       <legend>Espaces ouverts</legend>
       <label class="case"><input type="checkbox" id="espace-inscriptions" value="inscriptions"> Inscriptions</label>
       <label class="case"><input type="checkbox" id="espace-billetterie" value="billetterie" checked> Billetterie</label>
@@ -157,6 +179,11 @@
 const LICENCE_FORMAT = 'actio.licence';
 const LICENCE_VERSION = 1;
 const LICENCE_SPACES = Object.freeze(['inscriptions', 'billetterie']);
+/*
+ * Deux façons de vendre : `organisation` (plusieurs caisses, le nombre est DIT par la licence et
+ * se constate à la consolidation) et `poste` (une caisse, scellée au premier import).
+ */
+const LICENCE_KINDS = Object.freeze(['organisation', 'poste']);
 
 const MAX_ORGANISATION = 80;
 const ALGORITHME = { name: 'Ed25519' };
@@ -166,6 +193,18 @@ const base64VersOctets = (base64) => Uint8Array.from(atob(base64.trim()), (c) =>
 const base64UrlVersBase64 = (base64url) =>
   base64url.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (base64url.length % 4)) % 4);
 
+/** Le nombre de postes : obligatoire pour une organisation, interdit pour un poste. */
+const kindPosts = (kind, posts) => {
+  if (kind === 'poste') {
+    if (posts !== null) throw new Error("Une licence de poste vaut pour un seul poste : ne lui donnez pas de nombre.");
+    return null;
+  }
+  if (posts === null) throw new Error("Une licence d'organisation doit dire combien de postes elle couvre.");
+  if (!Number.isInteger(posts)) throw new Error('Le nombre de postes doit être un nombre entier.');
+  if (posts < 1) throw new Error('Une licence doit couvrir au moins un poste.');
+  return posts;
+};
+
 /** Les règles d'émission. Une licence mal remplie se remarque au milieu d'une soirée. */
 const buildPayload = (input) => {
   const organisation = String(input.organisation ?? '').trim();
@@ -173,6 +212,13 @@ const buildPayload = (input) => {
   if (organisation.length > MAX_ORGANISATION) {
     throw new Error(`L'organisation dépasse ${MAX_ORGANISATION} caractères et ne tiendra pas à l'écran.`);
   }
+
+  const kind = input.kind;
+  if (!LICENCE_KINDS.includes(kind)) {
+    throw new Error(`Type de licence inconnu : « ${kind} ». Attendu : ${LICENCE_KINDS.join(' ou ')}.`);
+  }
+
+  const posts = kindPosts(kind, input.posts ?? null);
 
   const spaces = [...(input.spaces ?? [])];
   if (spaces.length === 0) throw new Error("Une licence doit ouvrir au moins un espace, sinon elle n'ouvre rien.");
@@ -198,7 +244,7 @@ const buildPayload = (input) => {
   }
 
   // Ordre des clés figé : c'est cette chaîne-là qui est signée, pas l'objet qui la produit.
-  return JSON.stringify({ organisation, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
+  return JSON.stringify({ organisation, kind, posts, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
 };
 
 /** Nom de fichier proposé, même découpage que `soireeFileName` : ce qui passe partout. */
@@ -342,13 +388,29 @@ $('privee').addEventListener('change', async () => {
   }
 });
 
+/** Le nombre de postes n'a de sens que pour une organisation : on le cache plutôt que le griser. */
+const typeChoisi = () => (document.getElementById('type-poste').checked ? 'poste' : 'organisation');
+
+const rafraichirType = () => {
+  const poste = typeChoisi() === 'poste';
+  $('bloc-postes').hidden = poste;
+  $('aide-poste').hidden = !poste;
+};
+
+for (const id of ['type-organisation', 'type-poste']) $(id).addEventListener('change', rafraichirType);
+rafraichirType();
+
 $('emettre').addEventListener('click', async () => {
   try {
     const privee = $('privee').value.trim();
     if (privee === '') throw new Error('Indiquez la clé privée : sans elle, rien ne se signe.');
     const organisation = $('organisation').value;
+    const kind = typeChoisi();
+    const saisiePostes = $('postes').value.trim();
     const payload = buildPayload({
       organisation,
+      kind,
+      posts: kind === 'poste' || saisiePostes === '' ? null : Number(saisiePostes),
       spaces: espacesCoches(),
       licenceId: crypto.randomUUID(),
       issuedAt: Date.now(),
@@ -357,9 +419,10 @@ $('emettre').addEventListener('click', async () => {
     const fichier = await signLicence(payload, privee);
     const nom = licenceFileName(organisation);
     telecharger(nom, `${JSON.stringify(fichier, null, 2)}\n`);
-    const { spaces, expiresAt, licenceId } = JSON.parse(payload);
+    const { spaces, posts, expiresAt, licenceId } = JSON.parse(payload);
     const echeance = expiresAt === null ? 'perpétuelle' : new Date(expiresAt).toISOString().slice(0, 10);
-    dire($('message-emission'), `${nom} téléchargé — ${organisation.trim()} · ${spaces.join(', ')} · ${echeance} · ${licenceId}`, 'ok');
+    const type = posts === null ? 'un poste' : `${posts} poste(s)`;
+    dire($('message-emission'), `${nom} téléchargé — ${organisation.trim()} · ${type} · ${spaces.join(', ')} · ${echeance} · ${licenceId}`, 'ok');
   } catch (erreur) {
     dire($('message-emission'), erreur.message, 'erreur');
   }
@@ -373,9 +436,10 @@ $('verifier').addEventListener('click', async () => {
     if (publique === '') throw new Error('Indiquez la clé publique qui doit avoir signé cette licence.');
     const payload = await verifyLicence(JSON.parse(await fichier.text()), publique);
     const echeance = payload.expiresAt === null ? 'perpétuelle' : new Date(payload.expiresAt).toISOString().slice(0, 10);
+    const type = payload.posts === null ? 'un poste' : `${payload.posts} poste(s)`;
     dire(
       $('message-verif'),
-      `Signature valable — ${payload.organisation} · ${payload.spaces.join(', ')} · ${echeance} · ${payload.licenceId}`,
+      `Signature valable — ${payload.organisation} · ${type} · ${payload.spaces.join(', ')} · ${echeance} · ${payload.licenceId}`,
       'ok',
     );
   } catch (erreur) {

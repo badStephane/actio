@@ -55,7 +55,9 @@ raisonnement est dans la décision ; il est la question principale à trancher.
 | D76 | **Deux chemins d'émission, la page d'abord** : `tools/licence/index.html` s'ouvre d'un double-clic pour l'usage courant, `scripts/make-licence.mjs` reste pour l'automatisation. Les deux refusent de signer sans clé privée | Le script seul (première version de cette décision) ; une application à installer | Décision utilisateur du 2026-12-18 : pas de ligne de commande. Une page locale ne s'installe pas, ne se met pas à jour, et ne survit pas à un poste réinstallé — elle est dans le dépôt, c'est tout |
 | D78 | La page porte sa **propre copie des règles**, et `scripts/licence-page.test.mjs` l'empêche de dériver : mêmes refus, même payload à l'octet près, et une licence signée par la page doit passer le module Node | Charger les règles depuis `scripts/lib/` ; un build qui les recopie | Un fichier ouvert en `file://` ne peut pas importer un module voisin, les navigateurs le refusent. La copie est le prix du double-clic ; le test en paie les intérêts |
 | D79 | La page **ne parle à personne et ne retient rien** : `Content-Security-Policy: default-src 'none'`, aucun stockage local, la clé privée disparaît avec l'onglet | Se contenter de le promettre dans le texte | Une clé privée oubliée dans un `localStorage` est une clé privée perdue. La politique de sécurité rend la fuite impossible par construction, pas par discipline |
-| D77 | Une licence vaut pour une **organisation**, pas pour une machine | Licence liée à l'empreinte du poste | La billetterie est multi-postes par construction (H2 du cadrage 08) : lier la licence à une machine casserait le produit, et rendrait toute réinstallation (H6) dépendante de toi |
+| D77 | **Deux types de licence** (décision utilisateur du 2026-12-18) : `organisation`, qui dit combien de postes elle couvre, et `poste`, qui n'en vaut qu'un | Un seul type pour tout le monde | Un client qui ouvre trois caisses le samedi et un client qui en a une n'achètent pas la même chose. Le champ `kind` entre dans le payload signé : gonfler son type casse la signature |
+| D80 | Une licence `poste` se **scelle au premier import**, sur l'identifiant d'installation rangé dans la base — pas sur une empreinte matérielle | Empreinte matérielle (identifiant machine, série de disque) ; scellement à l'émission | L'empreinte se trompe des deux côtés : une restauration légitime casse, et un fraudeur la falsifie. L'identifiant d'installation voyage AVEC la base, donc une sauvegarde restaurée reste licenciée et un fichier recopié ailleurs est refusé. Et le scellement au premier import évite l'aller-retour : tu n'as pas besoin de connaître la machine pour émettre |
+| D81 | Le nombre de postes d'une licence `organisation` **se constate, il ne s'impose pas** : il s'affiche sur chaque poste, et la consolidation signale le dépassement | Bloquer le poste surnuméraire | Deux bases hors ligne ne peuvent pas se compter — c'est la même impossibilité que H2 du cadrage 08. Les postes ne se rencontrent qu'à la consolidation (D57), et elle arrive APRÈS l'encaissement : y bloquer quoi que ce soit punirait au mauvais moment. Un constat daté, visible dans l'écran et dans l'export Excel, suffit à une association |
 
 ## Modèle de données — migration 16
 
@@ -89,7 +91,7 @@ déjà quelque chose — une inscription, une vente, ou un mot de passe posé.
 {
   "format": "actio.licence",
   "version": 1,
-  "payload": "{\"organisation\":\"Amicale X\",\"spaces\":[\"inscriptions\",\"billetterie\"],\"licenceId\":\"...\",\"issuedAt\":1766016000000,\"expiresAt\":null}",
+  "payload": "{\"organisation\":\"Amicale X\",\"kind\":\"organisation\",\"posts\":3,\"spaces\":[\"inscriptions\",\"billetterie\"],\"licenceId\":\"...\",\"issuedAt\":1766016000000,\"expiresAt\":null}",
   "signature": "base64…"
 }
 ```
@@ -152,12 +154,14 @@ Double-cliquez `tools/licence/index.html`. La page s'ouvre dans le navigateur, h
 1. **La première fois**, « Fabriquer une nouvelle paire ». Copiez la clé **privée** dans votre
    gestionnaire de mots de passe immédiatement : la page ne la garde pas. Gardez la **publique**
    de côté, c'est elle qui s'embarquera dans le binaire.
-2. **Ensuite**, collez la clé privée, remplissez l'organisation, cochez les espaces, laissez
-   l'échéance vide pour une licence perpétuelle, et « Émettre ». Le fichier se télécharge.
+2. **Ensuite**, collez la clé privée, remplissez l'organisation, choisissez le **type** —
+   « Organisation » avec son nombre de postes, ou « Poste » pour une caisse unique —, cochez les
+   espaces, laissez l'échéance vide pour une licence perpétuelle, et « Émettre ».
 3. **Pour le support**, la section 3 relit une licence déjà remise et dit si elle est valable.
 
 En automatisation, le script fait la même chose :
-`ACTIO_LICENCE_KEY=… node scripts/make-licence.mjs --org "Amicale X" --spaces billetterie`.
+`ACTIO_LICENCE_KEY=… node scripts/make-licence.mjs --org "Amicale X" --spaces billetterie --posts 3`.
+Sans `--posts`, c'est une licence de poste.
 
 > **Première clé.** Aucune clé publique n'est encore embarquée : elle naîtra de
 > `node scripts/make-licence.mjs --keygen` le jour de la première émission. La privée part dans un
@@ -172,6 +176,8 @@ En automatisation, le script fait la même chose :
 | R18 | Clé privée compromise : toutes les licences deviennent fabricables | Majeur | Clé hors dépôt, jamais sur un poste client. Une rotation impose une nouvelle version du binaire et la réémission de toutes les licences : c'est cher, donc la clé se garde bien |
 | R19 | Le verrou touche le démarrage de l'application | Majeur | Repasse par le smoke test Windows §3 (R11), qui est déjà en retard. D'où : après 2.5.0, jamais dedans |
 | R20 | Un client qui ne paie plus garde un binaire qui lit et exporte | Mineur, **accepté** | C'est le prix de D71, et il est juste : ses données lui appartiennent (H2) |
+| R21 | Une licence `poste` contournée en copiant la BASE entière sur une seconde machine, scellement compris | Mineur | Le produit se défend seul : les deux clones portent le même code de poste et la même série de numéros (D54), donc la consolidation les empile au lieu de les additionner, et ça se voit. Ils partagent aussi toutes leurs données |
+| R22 | Une organisation ouvre plus de postes que sa licence n'en couvre | Mineur, **constaté** | D81 : la consolidation le dit, l'écran et l'export Excel le portent. Pas de blocage, un constat daté |
 
 ## Questions ouvertes
 

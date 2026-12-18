@@ -35,6 +35,13 @@ struct LicenceFile {
 #[serde(rename_all = "camelCase")]
 pub struct Licence {
   pub organisation: String,
+  /// `organisation` (plusieurs caisses) ou `poste` (une seule, scellée au premier import).
+  pub kind: String,
+  /// Nombre de postes couverts ; `None` pour une licence de poste, qui en vaut un.
+  ///
+  /// Hors ligne, ce nombre ne se fait PAS respecter : deux bases qui ne se voient pas ne se
+  /// comptent pas. Il se constate à la consolidation, quand les clôtures se rencontrent.
+  pub posts: Option<u32>,
   pub spaces: Vec<String>,
   pub licence_id: String,
   pub issued_at: i64,
@@ -88,8 +95,9 @@ mod tests {
   /// La paire de clés qui l'a signé est JETABLE, fabriquée pour ce test et nulle part conservée.
   /// Ce n'est PAS la clé à embarquer dans le binaire : celle-là n'existe pas encore, elle naîtra
   /// avec `--keygen` le jour où on émettra la première vraie licence.
-  const FIXTURE: &str = r#"{ "format": "actio.licence", "version": 1, "payload": "{\"organisation\":\"Amicale des Élèves\",\"spaces\":[\"billetterie\"],\"licenceId\":\"0f6ed631-0c4b-4aa6-abb8-dcfa589c5ab9\",\"issuedAt\":1797613075006,\"expiresAt\":1830297599999}", "signature": "gFMvf2WfPOKnCBjVrnUBaJPkp7x15ReejZTqAsvPhnbZUjEvzUdGY/DJ34dqPTX1kdK2ZegKTFnUuRoLpSYQBA=="}"#;
-  const PUBLIC_KEY: &str = "pNPzjbtXMSHDW9WKg/2jCD748ygIKogtb6viWMx2SLE=";
+  const FIXTURE: &str = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"organisation\",\"posts\":3,\"spaces\":[\"billetterie\"],\"licenceId\":\"org-0001\",\"issuedAt\":1766016000000,\"expiresAt\":1830297599999}","signature":"BtHgDYSjHgbEw1lulZex/qHMtt0nWSL26F64UpQ4Xaa1nODLF/ePzOD6EiXumahXqnRy1hT6JbemCQvENsBjBQ=="}"#;
+  const FIXTURE_POSTE: &str = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"poste\",\"posts\":null,\"spaces\":[\"billetterie\"],\"licenceId\":\"poste-0001\",\"issuedAt\":1766016000000,\"expiresAt\":null}","signature":"wDpzisxwKK90dnlOjHEkPT15OgeEly2GdX7qfSnm9/9w63jKRnQPHR3Lk+Qzb28nK9LHjpHFDS+b5X2y54VgBQ=="}"#;
+  const PUBLIC_KEY: &str = "BGNT6JEQ6VXnRDfwNQX7LrOr2dXbKRC3I5MC+68l1kg=";
 
   #[test]
   fn accepte_une_licence_emise_par_le_script() {
@@ -97,6 +105,24 @@ mod tests {
     assert_eq!(licence.organisation, "Amicale des Élèves");
     assert_eq!(licence.spaces, vec!["billetterie".to_string()]);
     assert_eq!(licence.expires_at, Some(1_830_297_599_999));
+    assert_eq!(licence.kind, "organisation");
+    assert_eq!(licence.posts, Some(3));
+  }
+
+  #[test]
+  fn lit_une_licence_de_poste_qui_ne_compte_pas_les_postes() {
+    let licence = verify_licence(FIXTURE_POSTE, PUBLIC_KEY).expect("le témoin doit passer");
+    assert_eq!(licence.kind, "poste");
+    assert_eq!(licence.posts, None);
+    assert_eq!(licence.expires_at, None);
+  }
+
+  /// Gonfler le nombre de postes est l'attaque la plus tentante : elle ne passe pas la signature.
+  #[test]
+  fn refuse_un_nombre_de_postes_gonfle() {
+    let gonfle = FIXTURE.replace(r#"\"posts\":3"#, r#"\"posts\":99"#);
+    assert_ne!(gonfle, FIXTURE, "le motif du nombre de postes a changé de forme");
+    assert_eq!(verify_licence(&gonfle, PUBLIC_KEY), Err(BAD_SIGNATURE.to_string()));
   }
 
   #[test]
@@ -107,7 +133,8 @@ mod tests {
 
   #[test]
   fn refuse_une_signature_tronquee() {
-    let altered = FIXTURE.replace("\"signature\": \"", "\"signature\": \"AA");
+    let altered = FIXTURE.replace(r#""signature":""#, r#""signature":"AA"#);
+    assert_ne!(altered, FIXTURE, "le motif de la signature a changé de forme");
     assert_eq!(verify_licence(&altered, PUBLIC_KEY), Err(BAD_SIGNATURE.to_string()));
   }
 
@@ -126,7 +153,8 @@ mod tests {
 
   #[test]
   fn refuse_une_version_plus_recente() {
-    let future = FIXTURE.replace("\"version\": 1", "\"version\": 99");
+    let future = FIXTURE.replace(r#""version":1"#, r#""version":99"#);
+    assert_ne!(future, FIXTURE, "le motif de la version a changé de forme");
     assert_eq!(verify_licence(&future, PUBLIC_KEY), Err(TOO_NEW.to_string()));
   }
 
