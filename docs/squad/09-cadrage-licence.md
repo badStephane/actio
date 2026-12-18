@@ -136,12 +136,16 @@ licence émise vit jusqu'à son échéance), et toute protection contre un binai
 
 ## Lots
 
-| Lot | Contenu | Livrable vérifiable |
-|---|---|---|
-| **A** | Migration 16, table, grand-père, vérification Ed25519 en Rust, commande `licence_status` | Une licence fabriquée est acceptée ; un octet changé est refusé ; une base existante garde ses deux espaces |
-| **B** | `scripts/make-licence.mjs` + tests + mode d'emploi d'émission | Le script refuse de tourner sans clé, et ce qu'il produit passe le lot A |
-| **C** | Import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse |
-| **D** | Échéance : préavis J-14, grâce de 7 jours, cliquet d'horloge | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien |
+| Lot | Contenu | Livrable vérifiable | État |
+|---|---|---|---|
+| **A** | Migration 16, table, grand-père, commande `licence_status` | Une base existante garde ses deux espaces | Reste à faire. La **vérification Ed25519** est livrée (`src-tauri/src/licence.rs`), le reste du lot non |
+| **B** | `scripts/make-licence.mjs` + tests | Le script refuse de tourner sans clé, et ce qu'il produit passe le lot A | **Livré** |
+| **C** | Import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse | Reste à faire |
+| **D** | Échéance : préavis J-14, grâce de 7 jours, cliquet d'horloge | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien | Reste à faire, et n'existe que si les licences expirent (question 1) |
+
+> **Première clé.** Aucune clé publique n'est encore embarquée : elle naîtra de
+> `node scripts/make-licence.mjs --keygen` le jour de la première émission. La privée part dans un
+> gestionnaire de mots de passe ou un secret de CI, jamais dans le dépôt (D69).
 
 ## Risques
 
