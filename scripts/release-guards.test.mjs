@@ -1,4 +1,4 @@
-// Tests des garde-fous de release. Lancer : node --test scripts/
+// Tests des garde-fous de release. Lancer : node --test scripts/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMigrations, parseStringConsts, compareMigrations } from './lib/migrations.mjs';

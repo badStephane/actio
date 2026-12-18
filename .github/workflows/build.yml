@@ -71,7 +71,7 @@ jobs:
         run: node scripts/check-tauri-versions.mjs
 
       - name: Tests des garde-fous
-        run: node --test scripts/release-guards.test.mjs
+        run: node --test scripts/*.test.mjs
 
       - name: Installer les dépendances npm
         run: npm ci

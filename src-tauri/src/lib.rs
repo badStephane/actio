@@ -1,5 +1,6 @@
 mod backup;
 mod commands;
+pub mod licence;
 #[cfg(test)]
 mod migration_tests;
 mod schema;
