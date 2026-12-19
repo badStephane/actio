@@ -231,10 +231,12 @@ Sans `--posts`, c'est une licence de poste.
    des routes d'inscriptions suffirait à en refaire un socle gratuit.
 3. ~~**Que montre une installation sans aucune licence au tout premier lancement ?**~~ Tranchée par
    D82 : les deux espaces, pendant trente jours, avec le compte à rebours sous le numéro de version.
-4. **Que met-on sur l'écran d'offre pour joindre l'éditeur ?** Il n'existe aucune adresse de
-   contact dans le dépôt, donc l'écran dit aujourd'hui « demandez une licence à votre revendeur
-   Actio » sans adresse — on n'en invente pas une. Une adresse, un numéro ou un nom de revendeur à
-   afficher est une décision commerciale, pas technique.
+4. ~~**Que met-on sur l'écran d'offre pour joindre l'éditeur ?**~~ Tranchée le 2026-12-19 :
+   `stephane.badiane.dev@gmail.com` et `+221 77 354 83 42`, dans `src/utils/support.ts`, affichés
+   sur l'écran d'offre et dans les Préférences. En texte simple, jamais en lien `mailto:` ou
+   `tel:` : la fenêtre Tauri n'ouvre pas de client de messagerie, et un lien mort serait pire que
+   du texte qu'on peut lire et recopier. Le jour où ces coordonnées deviennent celles d'une
+   structure plutôt que d'une personne, il n'y a qu'un fichier à reprendre.
 5. **Les postes déjà installés doivent-ils finir par exiger une licence ?** D74 leur laisse les
    deux espaces pour toujours. L'inverser demanderait d'émettre les licences d'abord, puis une
    version en préavis, avec un compte à rebours de 30 jours qui démarre au premier lancement sans

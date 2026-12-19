@@ -1,5 +1,6 @@
 import { AlertCircle, BadgeCheck, CheckCircle2, FileUp } from 'lucide-react';
 import type { Licence } from '../utils/licence';
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import { WORKSPACE_LABELS } from '../utils/workspace';
 import { useLicence } from './licenceContext';
 import { useLicenceImport } from './useLicenceImport';
@@ -101,6 +102,10 @@ export default function LicenceSection() {
         <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
         {isImporting ? 'Vérification…' : 'Importer une licence'}
       </button>
+
+      <p className="text-xs text-ink-muted mt-2">
+        Pour obtenir ou renouveler une licence : {SUPPORT_EMAIL} ou {SUPPORT_PHONE}.
+      </p>
 
       {importError && (
         <p role="alert" className="text-xs text-danger mt-2 flex items-start gap-1.5">

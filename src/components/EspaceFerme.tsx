@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { AlertCircle, CheckCircle2, FileUp, Lock } from 'lucide-react';
 import { WORKSPACE_HOME, WORKSPACE_LABELS, Workspace } from '../utils/workspace';
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import { useLicence } from './licenceContext';
 import { useLicenceImport } from './useLicenceImport';
 
@@ -72,8 +73,8 @@ export default function EspaceFerme({ space }: { space: Workspace }) {
         )}
 
         <p className="text-xs text-ink-muted mt-6">
-          Pour ouvrir cet espace, demandez une licence à votre revendeur Actio, puis importez le
-          fichier reçu avec le bouton ci-dessus.
+          Pour ouvrir cet espace, demandez une licence à <strong>{SUPPORT_EMAIL}</strong> ou au{' '}
+          <strong>{SUPPORT_PHONE}</strong>, puis importez le fichier reçu avec le bouton ci-dessus.
         </p>
       </div>
     </div>

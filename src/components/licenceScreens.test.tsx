@@ -49,6 +49,7 @@ vi.mock('../utils/actioFiles', () => ({
   openActioFile: async () => state.file,
 }));
 
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import LicenceProvider from './LicenceProvider';
 import LicenceGate from './LicenceGate';
 import LicenceFooter from './LicenceFooter';
@@ -163,6 +164,19 @@ describe('espace non couvert', () => {
     expect(await screen.findByText(/Vendre des tickets/)).toBeTruthy();
   });
 
+  it("dit où joindre l'éditeur, sinon l'écran ne sert qu'à constater", async () => {
+    // Arrange : un écran d'offre sans coordonnées est une porte fermée sans sonnette.
+    state.licence = licence({ spaces: ['inscriptions'] });
+
+    // Act
+    const { container } = render(<App at="/caisse" />);
+    await screen.findByText('Espace Billetterie');
+
+    // Assert
+    expect(container.textContent).toContain(SUPPORT_EMAIL);
+    expect(container.textContent).toContain(SUPPORT_PHONE);
+  });
+
   it("accueille chez lui un poste qui n'a acheté que la billetterie", async () => {
     // Arrange : sans redirection, il serait accueilli par une offre au lancement.
     state.licence = licence({ spaces: ['billetterie'] });
@@ -264,6 +278,20 @@ describe('Préférences', () => {
     expect(screen.getByText('Organisation, 3 postes')).toBeTruthy();
     expect(screen.getByText('Inscriptions et Billetterie')).toBeTruthy();
     expect(screen.getByText(/15 mars 2027/)).toBeTruthy();
+  });
+
+  it("porte les mêmes coordonnées que l'écran d'offre", async () => {
+    state.licence = licence();
+
+    const { container } = render(
+      <LicenceProvider>
+        <LicenceSection />
+      </LicenceProvider>,
+    );
+    await screen.findByText('Amicale X');
+
+    expect(container.textContent).toContain(SUPPORT_EMAIL);
+    expect(container.textContent).toContain(SUPPORT_PHONE);
   });
 
   it('dit qu’une licence héritée ne vient d’aucun fichier', async () => {
