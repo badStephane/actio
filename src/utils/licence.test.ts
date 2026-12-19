@@ -34,6 +34,7 @@ const LIGNE = {
   kind: 'organisation',
   posts: 3,
   spaces: 'inscriptions,billetterie',
+  major: 2,
   expires_at: null,
   installed_at: 1_766_016_000_000,
 };
@@ -75,6 +76,7 @@ describe('loadLicence', () => {
       kind: 'organisation',
       posts: 3,
       spaces: ['inscriptions', 'billetterie'],
+      major: 2,
       expiresAt: null,
       installedAt: 1_766_016_000_000,
     });
@@ -159,13 +161,17 @@ describe('importLicence', () => {
 describe('loadInstall', () => {
   it("rend l'identité et la naissance de la base", async () => {
     // Arrange
-    state.rows = [{ install_id: '3f8ac21b', created_at: 1_766_016_000_000 }];
+    state.rows = [{ install_id: '3f8ac21b', created_at: 1_766_016_000_000, clock_high_water: 1_766_016_000_000 }];
 
     // Act
     const install = await loadInstall();
 
     // Assert
-    expect(install).toEqual({ installId: '3f8ac21b', createdAt: 1_766_016_000_000 });
+    expect(install).toEqual({
+      installId: '3f8ac21b',
+      createdAt: 1_766_016_000_000,
+      clockHighWater: 1_766_016_000_000,
+    });
   });
 
   it('rend null quand la ligne manque, plutôt que d’inventer une date', async () => {
@@ -175,7 +181,7 @@ describe('loadInstall', () => {
   });
 
   it('ramène une date illisible à zéro, ce qui vaut un essai déjà terminé', async () => {
-    state.rows = [{ install_id: '3f8ac21b', created_at: 'hier' }];
+    state.rows = [{ install_id: '3f8ac21b', created_at: 'hier', clock_high_water: 0 }];
 
     expect((await loadInstall())?.createdAt).toBe(0);
   });

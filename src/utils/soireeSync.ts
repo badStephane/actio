@@ -3,6 +3,7 @@ import { getDb } from './db';
 import { logEvent } from './audit';
 import { DEMO_MODE, demoActivities, demoTicketTypes } from './demo';
 import { SoireeSheet } from './soireeFile';
+import { assertWritable } from './writeLock';
 
 /**
  * Applique à ce poste le réglage d'une soirée reçu d'un autre (D55).
@@ -19,6 +20,7 @@ import { SoireeSheet } from './soireeFile';
  *   grille pour de bonnes raisons (plus de souches), et la fiche n'a pas à la lui réimposer.
  */
 export const applySoireeSheet = async (sheet: SoireeSheet): Promise<Activity> => {
+  assertWritable();
   const { activity, ticketTypes } = sheet;
   const now = Date.now();
   const imported: Activity = {

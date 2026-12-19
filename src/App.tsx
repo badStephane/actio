@@ -32,6 +32,9 @@ import ReceiptPrintProvider from './components/ReceiptPrintProvider';
 import LicenceProvider from './components/LicenceProvider';
 import LicenceGate from './components/LicenceGate';
 import LicenceFooter from './components/LicenceFooter';
+import LectureSeule from './components/LectureSeule';
+import SaisieOuverte from './components/SaisieOuverte';
+import { useWriteLocked } from './components/useWriteLocked';
 import { useLicence } from './components/licenceContext';
 import { workspaceForPath } from './utils/workspace';
 
@@ -55,6 +58,7 @@ const PAGE_TITLES: Record<string, string> = {
 function PageHeader() {
   const location = useLocation();
   const { isSpaceOpen } = useLicence();
+  const locked = useWriteLocked();
   const path = location.pathname;
   const space = workspaceForPath(path);
   let title: string;
@@ -64,9 +68,11 @@ function PageHeader() {
   else if (path.startsWith('/soirees/')) title = '';
   else title = PAGE_TITLES[path] || '';
 
-  // Un espace fermé porte son propre titre : garder « Caisse » au-dessus d'un écran qui explique
-  // que la caisse n'est pas ouverte annoncerait exactement le contraire de ce qu'on affiche.
+  // Un espace fermé, ou une page de saisie verrouillée, porte son propre titre : garder « Caisse »
+  // ou « Nouvelle inscription » au-dessus d'un écran qui dit que c'est fermé annoncerait
+  // exactement le contraire de ce qu'on affiche.
   if (space !== null && !isSpaceOpen(space)) title = '';
+  if (locked && (path === '/add' || path.startsWith('/edit/'))) title = '';
 
   if (!title && !DEMO_MODE) return null;
 
@@ -104,8 +110,8 @@ function RoutesWithBoundary() {
             </LicenceGate>
           }
         />
-        <Route path="/add" element={<Inscriptions><RegistrationForm /></Inscriptions>} />
-        <Route path="/edit/:id" element={<Inscriptions><RegistrationForm /></Inscriptions>} />
+        <Route path="/add" element={<Inscriptions><SaisieOuverte><RegistrationForm /></SaisieOuverte></Inscriptions>} />
+        <Route path="/edit/:id" element={<Inscriptions><SaisieOuverte><RegistrationForm /></SaisieOuverte></Inscriptions>} />
         <Route path="/registrations" element={<Inscriptions><RegistrationList /></Inscriptions>} />
         <Route path="/activities" element={<Inscriptions><Activities /></Inscriptions>} />
         <Route path="/activities/:id/stats" element={<Inscriptions><ActivityStats /></Inscriptions>} />
@@ -216,6 +222,7 @@ function AppShell() {
             </div>
 
             <PageHeader />
+            <LectureSeule />
 
             <div className="flex-1 overflow-auto">
               <RoutesWithBoundary />

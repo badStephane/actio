@@ -35,7 +35,14 @@ export interface Licence {
    */
   posts: number | null;
   spaces: readonly Workspace[];
-  /** `null` = perpétuelle. L'échéance n'est pas appliquée ici : c'est le lot D. */
+  /**
+   * La version majeure d'Actio couverte, perpétuellement (D86) : `2` = « les 2.x ».
+   *
+   * C'est la seule échéance normale depuis que les licences ne sont plus datées. Elle est dans le
+   * payload signé, donc elle ne se gonfle pas à la main.
+   */
+  major: number;
+  /** `null` = aucune échéance de calendrier, le cas normal (D86). Réservé au prêt et à la démo. */
   expiresAt: number | null;
   installedAt: number;
 }
@@ -46,6 +53,7 @@ interface Row {
   kind: string;
   posts: number | null;
   spaces: string;
+  major: number;
   expires_at: number | null;
   installed_at: number;
 }
@@ -68,19 +76,23 @@ const rowToLicence = (row: Row): Licence | null => {
   if (!isSource(row.source) || !isKind(row.kind)) return null;
   const spaces = parseSpaces(typeof row.spaces === 'string' ? row.spaces : '');
   if (spaces.length === 0) return null;
+  // `major` est NOT NULL DEFAULT 2 depuis la migration 17 : illisible ici veut dire ligne abîmée,
+  // et une ligne abîmée ne vaut pas une licence approximative.
+  if (!Number.isInteger(row.major) || row.major < 1) return null;
   return {
     source: row.source,
     organisation: typeof row.organisation === 'string' ? row.organisation : '',
     kind: row.kind,
     posts: Number.isInteger(row.posts) ? row.posts : null,
     spaces,
+    major: row.major,
     expiresAt: Number.isInteger(row.expires_at) ? row.expires_at : null,
     installedAt: Number.isInteger(row.installed_at) ? row.installed_at : 0,
   };
 };
 
 const SELECT_SQL =
-  'SELECT source, organisation, kind, posts, spaces, expires_at, installed_at FROM licence WHERE id = 1';
+  'SELECT source, organisation, kind, posts, spaces, major, expires_at, installed_at FROM licence WHERE id = 1';
 
 /** `null` = aucune licence. L'appelant doit le dire, pas inventer des droits. */
 export const loadLicence = async (): Promise<Licence | null> => {
@@ -101,6 +113,14 @@ export interface Install {
   installId: string;
   /** Naissance de la base, en millisecondes : c'est de là que court l'essai. */
   createdAt: number;
+  /**
+   * La date la plus avancée que cette installation ait jamais vue (D73).
+   *
+   * C'est le cliquet : on lit le temps comme `max(horloge, cette valeur)`, donc reculer la date
+   * de la machine ne rend pas des jours d'essai. Elle protège l'essai avant tout, et l'essai
+   * court justement quand il n'y a aucune ligne de licence — d'où sa place ici.
+   */
+  clockHighWater: number;
 }
 
 /**
@@ -111,14 +131,30 @@ export interface Install {
  * cas comme une base abîmée, pas comme un essai qui redémarre.
  */
 export const loadInstall = async (): Promise<Install | null> => {
-  if (DEMO_MODE) return { installId: 'demo', createdAt: Date.now() };
+  if (DEMO_MODE) return { installId: 'demo', createdAt: Date.now(), clockHighWater: Date.now() };
   const db = await getDb();
-  const rows = await db.select<{ install_id: string; created_at: number }[]>(
-    'SELECT install_id, created_at FROM install_identity WHERE id = 1',
+  const rows = await db.select<{ install_id: string; created_at: number; clock_high_water: number }[]>(
+    'SELECT install_id, created_at, clock_high_water FROM install_identity WHERE id = 1',
   );
   if (rows.length === 0) return null;
-  const { install_id: installId, created_at: createdAt } = rows[0];
-  return { installId, createdAt: Number.isInteger(createdAt) ? createdAt : 0 };
+  const { install_id: installId, created_at: createdAt, clock_high_water: clockHighWater } = rows[0];
+  return {
+    installId,
+    createdAt: Number.isInteger(createdAt) ? createdAt : 0,
+    clockHighWater: Number.isInteger(clockHighWater) ? clockHighWater : 0,
+  };
+};
+
+/**
+ * Avance le cliquet d'horloge, jamais ne le recule (`max`).
+ *
+ * Appelé à chaque lecture de l'état : une session qui voit passer le temps le note, pour que
+ * reculer la date de la machine demain ne rende pas ce qui a été consommé aujourd'hui.
+ */
+export const bumpClock = async (now: number): Promise<void> => {
+  if (DEMO_MODE) return;
+  const db = await getDb();
+  await db.execute('UPDATE install_identity SET clock_high_water = max(clock_high_water, $1) WHERE id = 1', [now]);
 };
 
 interface VerifiedLicence {
@@ -126,19 +162,20 @@ interface VerifiedLicence {
   kind: string;
   posts: number | null;
   spaces: string[];
+  major: number;
   licenceId: string;
   issuedAt: number;
   expiresAt: number | null;
 }
 
 const UPSERT_SQL = `INSERT INTO licence (
-    id, source, payload, signature, organisation, kind, posts, spaces, expires_at,
+    id, source, payload, signature, organisation, kind, posts, spaces, major, expires_at,
     installed_at, clock_high_water
-  ) VALUES (1, 'fichier', $1, $2, $3, $4, $5, $6, $7, $8, $8)
+  ) VALUES (1, 'fichier', $1, $2, $3, $4, $5, $6, $7, $8, $9, $9)
   ON CONFLICT(id) DO UPDATE SET
     source = 'fichier', payload = excluded.payload, signature = excluded.signature,
     organisation = excluded.organisation, kind = excluded.kind, posts = excluded.posts,
-    spaces = excluded.spaces, expires_at = excluded.expires_at,
+    spaces = excluded.spaces, major = excluded.major, expires_at = excluded.expires_at,
     installed_at = excluded.installed_at,
     clock_high_water = max(licence.clock_high_water, excluded.clock_high_water)`;
 
@@ -164,6 +201,7 @@ export const importLicence = async (fileJson: string): Promise<Licence> => {
     kind: verified.kind,
     posts: verified.kind === 'poste' ? null : verified.posts,
     spaces,
+    major: verified.major,
     expiresAt: verified.expiresAt,
     installedAt: Date.now(),
   };
@@ -180,6 +218,7 @@ export const importLicence = async (fileJson: string): Promise<Licence> => {
     licence.kind,
     licence.posts,
     licence.spaces.join(','),
+    licence.major,
     licence.expiresAt,
     licence.installedAt,
   ]);

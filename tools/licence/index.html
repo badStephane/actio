@@ -136,9 +136,9 @@
     </div>
 
     <p class="aide" id="aide-poste" hidden>
-      Cette licence se scellera à la première base qui l'importe et sera refusée partout ailleurs.
-      Un poste réinstallé qui restaure sa sauvegarde la garde ; un poste réinstallé à neuf
-      demandera une nouvelle licence.
+      Une caisse, une licence. Hors ligne, aucune licence ne peut empêcher sa propre copie : celle-ci
+      ne se fait pas respecter toute seule, elle se constate à la consolidation — vue sur deux
+      installations, elle est dépassée.
     </p>
 
     <fieldset>
@@ -148,8 +148,18 @@
     </fieldset>
 
     <label for="echeance">Échéance</label>
+    <label for="majeure">Version majeure couverte</label>
+    <input type="number" id="majeure" min="1" step="1" value="2">
+    <p class="aide">
+      La licence couvre « les 2.x » pour toujours : pas de date, pas de renouvellement annuel. Le
+      client rachète quand une 3.0 sort, c'est-à-dire quand il reçoit quelque chose de neuf.
+    </p>
+
     <input type="date" id="echeance">
-    <p class="aide">Laissez vide pour une licence perpétuelle. La licence couvre le jour indiqué en entier.</p>
+    <p class="aide">
+      Échéance : laissez vide, c'est le cas normal. Ne la remplissez que pour un prêt ou une
+      démonstration à durée limitée — une licence datée cesse de marcher ce jour-là.
+    </p>
 
     <button type="button" id="emettre">Émettre la licence</button>
     <div class="message" id="message-emission" role="status" aria-live="polite"></div>
@@ -187,6 +197,20 @@ const LICENCE_KINDS = Object.freeze(['organisation', 'poste']);
 
 const MAX_ORGANISATION = 80;
 const ALGORITHME = { name: 'Ed25519' };
+
+/**
+ * La version majeure couverte (D86). Une licence est perpétuelle DANS cette majeure : « votre
+ * licence couvre les 2.x ». Pas de date, donc pas d'horloge à croire, pas de préavis, pas de
+ * grâce — et une raison de racheter qui tombe quand l'éditeur livre, pas quand le calendrier tourne.
+ */
+const kindMajor = (major) => {
+  if (major === undefined || major === null) {
+    throw new Error("La licence doit dire quelle version majeure d'Actio elle couvre (par exemple 2 pour les 2.x).");
+  }
+  if (!Number.isInteger(major)) throw new Error('La version majeure doit être un nombre entier.');
+  if (major < 1) throw new Error('La version majeure doit valoir au moins 1.');
+  return major;
+};
 
 const octetsVersBase64 = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)));
 const base64VersOctets = (base64) => Uint8Array.from(atob(base64.trim()), (c) => c.charCodeAt(0));
@@ -231,6 +255,8 @@ const buildPayload = (input) => {
     }
   }
 
+  const major = kindMajor(input.major);
+
   const licenceId = String(input.licenceId ?? '').trim();
   if (licenceId.length === 0) throw new Error("La licence doit porter un identifiant, pour qu'on sache laquelle on a émise.");
 
@@ -244,7 +270,16 @@ const buildPayload = (input) => {
   }
 
   // Ordre des clés figé : c'est cette chaîne-là qui est signée, pas l'objet qui la produit.
-  return JSON.stringify({ organisation, kind, posts, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
+  return JSON.stringify({
+    organisation,
+    kind,
+    posts,
+    spaces: [...spaces].sort(),
+    major,
+    licenceId,
+    issuedAt,
+    expiresAt,
+  });
 };
 
 /** Nom de fichier proposé, même découpage que `soireeFileName` : ce qui passe partout. */
@@ -412,6 +447,7 @@ $('emettre').addEventListener('click', async () => {
       kind,
       posts: kind === 'poste' || saisiePostes === '' ? null : Number(saisiePostes),
       spaces: espacesCoches(),
+      major: $('majeure').value.trim() === '' ? null : Number($('majeure').value),
       licenceId: crypto.randomUUID(),
       issuedAt: Date.now(),
       expiresAt: echeanceEnMillisecondes($('echeance').value),
@@ -419,10 +455,10 @@ $('emettre').addEventListener('click', async () => {
     const fichier = await signLicence(payload, privee);
     const nom = licenceFileName(organisation);
     telecharger(nom, `${JSON.stringify(fichier, null, 2)}\n`);
-    const { spaces, posts, expiresAt, licenceId } = JSON.parse(payload);
-    const echeance = expiresAt === null ? 'perpétuelle' : new Date(expiresAt).toISOString().slice(0, 10);
+    const { spaces, posts, major, expiresAt, licenceId } = JSON.parse(payload);
+    const echeance = expiresAt === null ? 'sans échéance' : `jusqu'au ${new Date(expiresAt).toISOString().slice(0, 10)}`;
     const type = posts === null ? 'un poste' : `${posts} poste(s)`;
-    dire($('message-emission'), `${nom} téléchargé — ${organisation.trim()} · ${type} · ${spaces.join(', ')} · ${echeance} · ${licenceId}`, 'ok');
+    dire($('message-emission'), `${nom} téléchargé — ${organisation.trim()} · ${type} · ${spaces.join(', ')} · les ${major}.x · ${echeance} · ${licenceId}`, 'ok');
   } catch (erreur) {
     dire($('message-emission'), erreur.message, 'erreur');
   }
@@ -435,11 +471,11 @@ $('verifier').addEventListener('click', async () => {
     const publique = $('publique-verif').value.trim();
     if (publique === '') throw new Error('Indiquez la clé publique qui doit avoir signé cette licence.');
     const payload = await verifyLicence(JSON.parse(await fichier.text()), publique);
-    const echeance = payload.expiresAt === null ? 'perpétuelle' : new Date(payload.expiresAt).toISOString().slice(0, 10);
+    const echeance = payload.expiresAt === null ? 'sans échéance' : `jusqu'au ${new Date(payload.expiresAt).toISOString().slice(0, 10)}`;
     const type = payload.posts === null ? 'un poste' : `${payload.posts} poste(s)`;
     dire(
       $('message-verif'),
-      `Signature valable — ${payload.organisation} · ${type} · ${payload.spaces.join(', ')} · ${echeance} · ${payload.licenceId}`,
+      `Signature valable — ${payload.organisation} · ${type} · ${payload.spaces.join(', ')} · les ${payload.major}.x · ${echeance} · ${payload.licenceId}`,
       'ok',
     );
   } catch (erreur) {

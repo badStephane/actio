@@ -3,6 +3,7 @@ import { getDb } from './db';
 import { logEvent } from './audit';
 import { DEMO_MODE, demoActivities, demoRegistrations, demoSales } from './demo';
 import { parseAmountXof } from './amount';
+import { assertWritable } from './writeLock';
 
 export const ACTIVITY_IN_USE_MESSAGE = 'Cette activité a encore des inscriptions : archivez-la plutôt.';
 export const SOIREE_IN_USE_MESSAGE = 'Cette soirée a déjà des ventes : archivez-la plutôt.';
@@ -92,6 +93,7 @@ export const getActivityById = async (id: string): Promise<Activity | null> => {
 export const addActivity = async (
   data: Omit<Activity, 'id' | 'createdAt' | 'archivedAt'>
 ): Promise<Activity> => {
+  assertWritable();
   assertDefaultAmount(data.defaultAmount);
   const newActivity: Activity = {
     ...data,
@@ -129,6 +131,7 @@ export const addActivity = async (
 export const updateActivity = async (
   activity: Omit<Activity, 'createdAt' | 'archivedAt' | 'kind'>
 ): Promise<void> => {
+  assertWritable();
   assertDefaultAmount(activity.defaultAmount);
   if (DEMO_MODE) {
     const i = demoActivities.findIndex((a) => a.id === activity.id);
@@ -151,6 +154,7 @@ export const updateActivity = async (
 };
 
 export const archiveActivity = async (id: string): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     const a = demoActivities.find((x) => x.id === id);
     if (a) {
@@ -166,6 +170,7 @@ export const archiveActivity = async (id: string): Promise<void> => {
 };
 
 export const unarchiveActivity = async (id: string): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     const a = demoActivities.find((x) => x.id === id);
     if (a) {
@@ -211,6 +216,7 @@ export const countRegistrationsByActivity = async (): Promise<Record<string, num
  * parce qu'« encore des inscriptions » ne dit rien à quelqu'un qui tient une caisse.
  */
 export const deleteActivity = async (id: string): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     if (demoSales.some((v) => v.activityId === id)) throw new Error(SOIREE_IN_USE_MESSAGE);
     if (demoRegistrations.some((r) => r.activityId === id)) throw new Error(ACTIVITY_IN_USE_MESSAGE);

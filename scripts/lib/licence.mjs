@@ -27,12 +27,27 @@ export const LICENCE_SPACES = Object.freeze(['inscriptions', 'billetterie']);
  * - `organisation` : un client, plusieurs caisses. La licence DIT combien de postes elle couvre.
  *   Hors ligne, ce nombre ne se fait pas respecter — trois bases qui ne se voient pas ne peuvent
  *   pas se compter. Il se CONSTATE à la consolidation, le seul moment où les postes se rencontrent.
- * - `poste` : une caisse, une licence. Celle-là se scelle au premier import et refuse toute autre
- *   base, donc elle se fait respecter pour de bon.
+ * - `poste` : une caisse, une licence. Elle ne se fait pas respecter davantage (D80) : hors ligne,
+ *   aucune licence ne peut empêcher sa propre copie. Elle se constate au même endroit, avec une
+ *   règle plus simple — vue sur deux installations, elle est dépassée.
  */
 export const LICENCE_KINDS = Object.freeze(['organisation', 'poste']);
 
 const MAX_ORGANISATION = 80;
+
+/**
+ * La version majeure couverte (D86). Une licence est perpétuelle DANS cette majeure : « votre
+ * licence couvre les 2.x ». Pas de date, donc pas d'horloge à croire, pas de préavis, pas de
+ * grâce — et une raison de racheter qui tombe quand l'éditeur livre, pas quand le calendrier tourne.
+ */
+const kindMajor = (major) => {
+  if (major === undefined || major === null) {
+    throw new Error("La licence doit dire quelle version majeure d'Actio elle couvre (par exemple 2 pour les 2.x).");
+  }
+  if (!Number.isInteger(major)) throw new Error('La version majeure doit être un nombre entier.');
+  if (major < 1) throw new Error('La version majeure doit valoir au moins 1.');
+  return major;
+};
 const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 const END_OF_DAY_MS = 24 * 60 * 60 * 1000 - 1;
 const KEY_ENV = 'ACTIO_LICENCE_KEY';
@@ -76,7 +91,7 @@ const kindPosts = (kind, posts) => {
  * remplie se remarque au milieu d'une soirée, ce qui est pire.
  *
  * @param {{organisation: string, kind: string, posts?: number | null, spaces: readonly string[],
- *          licenceId: string, issuedAt: number, expiresAt?: number | null}} input
+ *          major: number, licenceId: string, issuedAt: number, expiresAt?: number | null}} input
  * @returns {string} le payload canonique, prêt à signer
  */
 export const buildPayload = (input) => {
@@ -104,6 +119,8 @@ export const buildPayload = (input) => {
     }
   }
 
+  const major = kindMajor(input.major);
+
   const licenceId = String(input.licenceId ?? '').trim();
   if (licenceId.length === 0) throw new Error("La licence doit porter un identifiant, pour qu'on sache laquelle on a émise.");
 
@@ -117,7 +134,16 @@ export const buildPayload = (input) => {
   }
 
   // Ordre des clés figé : c'est cette chaîne-là qui est signée, pas l'objet qui la produit.
-  return JSON.stringify({ organisation, kind, posts, spaces: [...spaces].sort(), licenceId, issuedAt, expiresAt });
+  return JSON.stringify({
+    organisation,
+    kind,
+    posts,
+    spaces: [...spaces].sort(),
+    major,
+    licenceId,
+    issuedAt,
+    expiresAt,
+  });
 };
 
 /** @returns {{format: string, version: number, payload: string, signature: string}} */
@@ -188,6 +214,11 @@ export const parseArgs = (argv) => {
   if (day !== null && Number.isNaN(day)) {
     throw new Error(`Échéance illisible : « ${expires} ». Attendu : AAAA-MM-JJ.`);
   }
+  const majorBrut = flag(argv, 'major');
+  if (majorBrut !== null && !/^\d+$/.test(majorBrut)) {
+    throw new Error(`--major attend un nombre entier, pas « ${majorBrut} ».`);
+  }
+
   const postsBrut = flag(argv, 'posts');
   if (postsBrut !== null && !/^\d+$/.test(postsBrut)) {
     throw new Error(`--posts attend un nombre entier, pas « ${postsBrut} ».`);
@@ -198,6 +229,8 @@ export const parseArgs = (argv) => {
     kind: postsBrut === null ? 'poste' : 'organisation',
     posts: postsBrut === null ? null : Number(postsBrut),
     organisation: flag(argv, 'org') ?? '',
+    // `null` = non précisé : l'appelant y met la majeure de la version qu'il distribue.
+    major: majorBrut === null ? null : Number(majorBrut),
     // La licence vaut jusqu'au bout du jour nommé : « --expires 2027-12-31 » couvre le 31.
     expiresAt: day === null ? null : day + END_OF_DAY_MS,
     spaces: (flag(argv, 'spaces') ?? '')

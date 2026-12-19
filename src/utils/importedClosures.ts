@@ -2,6 +2,7 @@ import { getDb } from './db';
 import { logEvent } from './audit';
 import { DEMO_MODE, demoImportedClosures } from './demo';
 import { ClosureSheet, parseClosureSheet } from './closureFile';
+import { assertWritable } from './writeLock';
 
 /**
  * Les clôtures des AUTRES postes, telles qu'on les a importées ici (D57).
@@ -56,6 +57,7 @@ export const getImportedClosures = async (activityId: string): Promise<ImportedC
  * avec trois clés USB sur la table.
  */
 export const saveImportedClosure = async (sheet: ClosureSheet, ownPostCode: string): Promise<ImportedClosure> => {
+  assertWritable();
   if (sheet.postCode === ownPostCode) {
     throw new Error(
       `Cette fiche est celle du poste ${sheet.postCode}, c'est-à-dire ce poste : ses ventes sont déjà comptées ici.`
@@ -95,6 +97,7 @@ export const saveImportedClosure = async (sheet: ClosureSheet, ownPostCode: stri
 };
 
 export const deleteImportedClosure = async (postCode: string, activityId: string): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     const index = demoImportedClosures.findIndex((c) => c.postCode === postCode && c.activityId === activityId);
     if (index !== -1) demoImportedClosures.splice(index, 1);

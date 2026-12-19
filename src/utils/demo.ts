@@ -158,6 +158,7 @@ export const demoLicence: { current: Licence | null } = {
     kind: 'organisation',
     posts: null,
     spaces: ['inscriptions', 'billetterie'],
+    major: 2,
     expiresAt: null,
     installedAt: 0,
   },

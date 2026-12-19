@@ -660,6 +660,48 @@ fn migration_16_herite_une_licence_sur_une_base_en_service() {
   });
 }
 
+/// D86 : une licence héritée couvre les 2.x. Elle a été posée à l'époque des 2.x, et une licence
+/// perpétuelle par majeure ne peut pas couvrir une majeure qui n'existait pas quand on l'a donnée.
+#[test]
+fn migration_17_une_licence_heritee_couvre_la_majeure_du_jour() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr17-heritee");
+    let mut conn = build_v9(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    let major: i64 = sqlx::query_scalar("SELECT major FROM licence WHERE id = 1")
+      .fetch_one(&mut conn)
+      .await
+      .unwrap();
+    assert_eq!(major, 2, "les 2.x, pas la 3.0 qui n'existait pas");
+
+    conn.close().await.unwrap();
+    let _ = std::fs::remove_file(path);
+  });
+}
+
+/// Le cliquet d'horloge (D73) part de quelque chose, même sans licence : sinon un essai courrait
+/// depuis zéro et une horloge reculée rendrait des jours.
+#[test]
+fn migration_17_le_cliquet_d_horloge_demarre_pose() {
+  tauri::async_runtime::block_on(async {
+    let path = temp_db("migr17-cliquet");
+    let mut conn = connect(&path).await;
+    app_migrator(None).run_direct(&mut conn).await.unwrap();
+
+    let (cliquet, naissance): (i64, i64) =
+      sqlx::query_as("SELECT clock_high_water, created_at FROM install_identity WHERE id = 1")
+        .fetch_one(&mut conn)
+        .await
+        .unwrap();
+    assert_eq!(cliquet, naissance, "une base neuve n'a jamais vu de date plus avancée que la sienne");
+    assert!(naissance > 0, "la naissance de la base est datée");
+
+    conn.close().await.unwrap();
+    let _ = std::fs::remove_file(path);
+  });
+}
+
 /// Une installation NEUVE n'hérite de rien : c'est elle qui devra présenter une licence.
 #[test]
 fn migration_16_n_herite_rien_sur_une_base_neuve() {

@@ -89,6 +89,7 @@ vi.mock('../utils/sales', async (importOriginal) => {
 
 import Caisse from '../pages/Caisse';
 import { ReceiptPrintContext } from './receiptPrintContext';
+import { setWriteLock } from '../utils/writeLock';
 
 const printSale = async (sale: Sale): Promise<Sale> => {
   if (state.printError) throw new Error(state.printError);
@@ -126,19 +127,29 @@ beforeEach(() => {
   state.createError = null;
   state.printError = null;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setWriteLock(null);
+});
 
 describe('Poste de caisse', () => {
   it('exige le réglage du poste avant toute vente', async () => {
     state.post = null;
     renderCaisse();
-    const dialog = await screen.findByRole('dialog', { name: /Réglez ce poste/ });
+    // Le dialogue est relu à chaque étape : le garder dans une variable revient à taper dans un
+    // nœud détaché si l'écran se re-rend entre-temps, ce qui ne se voyait que sur machine lente.
+    const dialogue = () => screen.getByRole('dialog', { name: /Réglez ce poste/ });
+    await screen.findByRole('dialog', { name: /Réglez ce poste/ });
+
     // Pas d'échappatoire au premier démarrage : sans code, aucune vente ne peut être numérotée.
-    expect(within(dialog).queryByRole('button', { name: 'Fermer' })).toBeNull();
+    expect(within(dialogue()).queryByRole('button', { name: 'Fermer' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Ajouter un ticket VIP/ })).toBeNull();
 
-    fireEvent.change(within(dialog).getByLabelText(/Code du poste/), { target: { value: 'entree 2' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+    fireEvent.change(within(dialogue()).getByLabelText(/Code du poste/), { target: { value: 'entree 2' } });
+    const enregistrer = within(dialogue()).getByRole('button', { name: 'Enregistrer' });
+    expect(enregistrer).toBeTruthy();
+    fireEvent.click(enregistrer);
+
     // Le code est normalisé comme en base : majuscules et tirets.
     await waitFor(() => expect(state.post).toEqual({ code: 'ENTREE-2', label: '' }));
   });
@@ -259,5 +270,36 @@ describe('Soirée sans réglage', () => {
     renderCaisse();
     expect(await screen.findByText('Aucune soirée active.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Créer une soirée' })).toBeTruthy();
+  });
+});
+
+describe('Licence : encaissement fermé (D71)', () => {
+  it("grise « Encaisser » et dit où lire pourquoi, le panier restant composé", async () => {
+    // Arrange : la licence ne couvre plus la saisie ; la caisse reste ouverte en lecture.
+    setWriteLock("L'essai de 30 jours est terminé : la saisie est fermée.");
+    renderCaisse();
+    await fillCart();
+
+    // Act
+    const encaisser = screen.getByRole('button', { name: /Encaisser/ });
+
+    // Assert : le panier est intact, le bouton refuse, et il dit où lire la raison.
+    expect((encaisser as HTMLButtonElement).disabled).toBe(true);
+    expect(encaisser.getAttribute('title')).toMatch(/bandeau/);
+    expect(state.created).toHaveLength(0);
+  });
+
+  it("rouvre le bouton dès que le verrou tombe, sans changer d'écran", async () => {
+    // Un import de licence en plein panier ne doit pas laisser un bouton gris derrière lui.
+    setWriteLock('fermé');
+    renderCaisse();
+    await fillCart();
+    expect((screen.getByRole('button', { name: /Encaisser/ }) as HTMLButtonElement).disabled).toBe(true);
+
+    setWriteLock(null);
+
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Encaisser/ }) as HTMLButtonElement).disabled).toBe(false),
+    );
   });
 });

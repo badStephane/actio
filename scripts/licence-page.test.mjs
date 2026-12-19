@@ -49,6 +49,7 @@ const BASE = {
   kind: 'organisation',
   posts: 3,
   spaces: ['billetterie'],
+  major: 2,
   licenceId: 'abc-123',
   issuedAt: 1_766_016_000_000,
 };
@@ -137,4 +138,19 @@ test('la page dérive la même clé publique que le module', async () => {
   const keys = await page.generateKeyPair();
   assert.equal(await page.publicKeyOf(keys.privateKey), keys.publicKey);
   assert.equal(node.publicKeyOf(keys.privateKey), keys.publicKey);
+});
+
+/**
+ * La page ne peut pas lire package.json : sa valeur par défaut est écrite en dur, donc elle
+ * vieillit en silence. Le jour de la 3.0, ce test tombe et force à la reprendre — sinon on
+ * émettrait des licences « 2.x » pour un produit qui en est à la 3, et chaque client les
+ * découvrirait en lecture seule.
+ */
+test('la majeure proposée par la page est celle que ce dépôt distribue', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const attendue = version.split('.')[0];
+  const champ = /<input type="number" id="majeure"[^>]*value="(\d+)"/.exec(html);
+
+  assert.ok(champ, 'le champ de version majeure a disparu de la page');
+  assert.equal(champ[1], attendue, `la page propose ${champ[1]}.x alors que le dépôt est en ${version}`);
 });

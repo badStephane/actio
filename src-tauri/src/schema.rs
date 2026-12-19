@@ -345,3 +345,26 @@ WHERE EXISTS (SELECT 1 FROM auth_settings)
    OR EXISTS (SELECT 1 FROM sales)
    OR EXISTS (SELECT 1 FROM contacts)
    OR EXISTS (SELECT 1 FROM receipts);";
+
+/// Migration 17 : ce que la licence couvre, et le cliquet d'horloge de l'installation.
+///
+/// **`licence.major`** — la version majeure d'Actio que la licence couvre, perpétuellement (D86).
+/// Défaut `2` plutôt que `NULL` : cette migration tourne à l'époque des 2.x, donc toute ligne qui
+/// existait avant elle couvre les 2.x, hier comme dans dix ans. Un `NULL` aurait obligé chaque
+/// lecteur à deviner, et deviner du côté permissif revient à offrir la 3.0.
+///
+/// **`install_identity.clock_high_water`** — la date la plus avancée que cette installation ait
+/// jamais vue (D73). Elle vit ici et non dans `licence`, parce que ce qu'elle protège en premier
+/// est l'ESSAI, qui court précisément quand il n'y a pas de ligne de licence. Reculer l'horloge
+/// ne rend donc pas des jours d'essai.
+///
+/// `licence.clock_high_water` (migration 16) reste écrite à l'import et garde la date vue ce
+/// jour-là, mais ce n'est plus elle qu'on lit pour décider : une seule valeur fait foi, celle de
+/// `install_identity`.
+///
+/// Ces colonnes viennent APRÈS la 16 plutôt que dedans parce qu'une migration livrée ne se
+/// réécrit pas : les bases qui l'ont déjà subie et celles qui ne l'ont pas encore subie
+/// divergeraient en silence.
+pub const MIGRATION_17_LICENCE_MAJOR: &str = "ALTER TABLE licence ADD COLUMN major INTEGER NOT NULL DEFAULT 2;
+ALTER TABLE install_identity ADD COLUMN clock_high_water INTEGER NOT NULL DEFAULT 0;
+UPDATE install_identity SET clock_high_water = COALESCE((SELECT MAX(clock_high_water) FROM licence), created_at);";
