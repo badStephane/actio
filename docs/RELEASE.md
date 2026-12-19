@@ -52,6 +52,21 @@ Première installation (pas d'Authenticode, D11) : « Windows a protégé votre 
 | 25 | Importer **sa propre** clôture, puis une fiche retouchée à la main (un total modifié dans le JSON) | Les deux sont **refusées** nommément : la sienne parce que c'est soi, l'autre parce que les totaux ne retombent pas (D67). Aucune vente étrangère n'entre dans `sales` |
 | 26 | Classeur Excel de la clôture, ouvert dans Excel | Deux onglets ; les totaux du premier se refont à la main depuis le second ; une catégorie nommée `=VIP` s'affiche en texte, pas en formule |
 
+### Parcours de licence (à partir de 2.5.0)
+
+Sur VM, en même temps que les parcours 1 à 16. **Prérequis** : `EMBEDDED_PUBLIC_KEY` renseignée dans le binaire testé, et trois fichiers émis d'avance avec `tools/licence/index.html` — une licence « organisation, les deux espaces », une « organisation, billetterie seule », et une copie de la première dont **un octet du payload** a été modifié au bloc-notes. Sans la clé embarquée, les parcours 29 à 31 n'ont pas de sens : tout est refusé, et à raison.
+
+| # | Parcours | Critère de réussite |
+|---|---|---|
+| 27 | Mise à jour d'un poste 2.4.2 **rempli** : migration 16, licence héritée (D74) | Les deux espaces restent ouverts, **aucun** écran d'offre, aucune mention d'essai ; Préférences > Licence dit « installation antérieure à la licence — aucun fichier n'a été importé sur ce poste » |
+| 28 | Installation **neuve**, sans licence | Sous le numéro de version : « Essai — 30 jours » ; les deux espaces s'ouvrent et la saisie passe des deux côtés |
+| 29 | Importer la licence « billetterie seule » depuis Préférences > Licence | Accusé « Licence de … installée » ; le menu bascule sur Billetterie ; `/caisse` s'ouvre ; l'accueil ne montre **pas** l'offre mais la liste des soirées ; l'entrée « Inscriptions » reste proposée dans la bascule et mène à l'écran d'offre, qui nomme l'organisation et ce que l'espace ferait — **jamais** une page d'erreur |
+| 30 | Importer la licence **trafiquée** | Refus nommé sous le bouton, en une phrase lisible ; la licence précédente est **toujours en place** et les espaces n'ont pas bougé |
+| 31 | Importer la licence « les deux espaces » par-dessus, puis **« Tout effacer »** | Les deux espaces s'ouvrent ; après l'effacement et le redémarrage, Préférences > Licence montre encore la même organisation (D70) — effacer ses données n'est pas résilier |
+| 32 | Sauvegarder, ajouter une inscription, restaurer | La licence et l'âge de l'essai suivent la base : même organisation après restauration, et le compte à rebours ne repart pas de 30 |
+
+Le 27 est le plus important des six : c'est le parcours qui dit si la mise à jour a retiré à un client payant ce qui marchait la veille (R16). Un KO ici n'est pas un défaut d'affichage, c'est un rappel de version.
+
 Le 20 n'est pas un critère binaire mais une **mesure à rapporter** : c'est le seul chiffre qui dira si la caisse tient une file d'entrée. Le noter dans le ticket de release, même s'il est bon.
 
 

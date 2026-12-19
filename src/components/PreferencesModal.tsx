@@ -7,6 +7,7 @@ import ContactBookSection from './ContactBookSection';
 import BackupsSection from './BackupsSection';
 import EntryTimingSection from './EntryTimingSection';
 import UpdateCheckSection from './UpdateCheckSection';
+import LicenceSection from './LicenceSection';
 
 interface PreferencesModalProps {
   open: boolean;
@@ -159,6 +160,7 @@ const PreferencesModal: React.FC<PreferencesModalProps> = ({ open, onClose }) =>
           <ContactBookSection />
           <EntryTimingSection />
           <UpdateCheckSection />
+          <LicenceSection />
         </div>
 
         <div className="flex justify-end px-4 py-3 bg-surface-subtle border-t border-surface-line-soft">

@@ -58,6 +58,10 @@ raisonnement est dans la décision ; il est la question principale à trancher.
 | D77 | **Deux types de licence** (décision utilisateur du 2026-12-18) : `organisation`, qui dit combien de postes elle couvre, et `poste`, qui n'en vaut qu'un | Un seul type pour tout le monde | Un client qui ouvre trois caisses le samedi et un client qui en a une n'achètent pas la même chose. Le champ `kind` entre dans le payload signé : gonfler son type casse la signature |
 | D80 | **Aucune licence ne peut empêcher sa propre copie.** Ce qui est fait à la place : chaque installation porte un identifiant (`install_identity`, migration 16) qui voyage avec la base, et la consolidation comparera les licences présentées. Une licence `poste` vue sur deux installations, ou une licence `organisation` vue sur plus de postes qu'elle n'en couvre, s'y constate — même mécanisme que D81 | Un « scellement au premier import » qui refuserait le fichier ailleurs : **première version de cette décision, et elle était fausse.** La seconde base n'a aucun moyen de savoir que la première a importé le fichier. Écartée aussi l'empreinte matérielle, qui se trompe des deux côtés : elle casse les restaurations légitimes et se falsifie | Autant le dire ici plutôt que le laisser découvrir en production : hors ligne, la différence entre les deux types de licence est **déclarative**, pas technique. Les deux se constatent au même endroit, avec deux règles distinctes |
 | D81 | Le nombre de postes d'une licence `organisation` **se constate, il ne s'impose pas** : il s'affiche sur chaque poste, et la consolidation signale le dépassement | Bloquer le poste surnuméraire | Deux bases hors ligne ne peuvent pas se compter — c'est la même impossibilité que H2 du cadrage 08. Les postes ne se rencontrent qu'à la consolidation (D57), et elle arrive APRÈS l'encaissement : y bloquer quoi que ce soit punirait au mauvais moment. Un constat daté, visible dans l'écran et dans l'export Excel, suffit à une association |
+| D82 | **Essai de 30 jours** (décision utilisateur du 2026-12-18), décompté depuis `install_identity.created_at`, les **deux espaces** ouverts | Aucun essai ; essai démarré à une date fixe du calendrier | Sans essai, aucune démonstration n'est possible et chaque prospect coûte une émission manuelle. La date de naissance de la base existe déjà (migration 16) : l'essai ne coûte qu'une soustraction. Il voyage avec la base, donc réinstaller ne le remet pas à zéro |
+| D83 | **Une panne de lecture n'enferme personne** : si la licence ne se lit pas, les espaces restent ouverts et la panne s'affiche dans les Préférences | Fermer par défaut (« fail closed ») | C'est R16, le pire défaut du lot : fermer sur un défaut de lecture ne punit que le client qui a payé. Celui qui n'a pas payé n'avait rien à lire. La politique de panne vit dans `licenceContext`, pas dans `licenceState`, pour qu'elle se lise d'un coup d'œil |
+| D84 | Un poste resté sur un espace qu'il n'a pas acheté est **ramené chez lui** au démarrage (seule dérogation au « on ne bascule personne sans l'avoir demandé » de D64) | Laisser le menu sur l'espace fermé | Le choix d'espace vit dans `localStorage`, la licence dans la base : un poste « billetterie seule » serait accueilli par une offre, avec un menu dont chaque entrée mène à la même offre. Ce n'est pas un choix d'affichage à respecter, c'est un état impossible |
+| D85 | **Les deux espaces se vendent** (« Non même les inscriptions », 2026-12-18) : les routes des inscriptions sont gardées comme celles de la billetterie | Inscriptions en socle gratuit, billetterie seule payante | Un guichet d'inscriptions sans soirée est déjà un produit complet, et c'est ce qui est installé chez les clients actuels. En faire le socle gratuit reviendrait à offrir le produit d'origine. Réversible : la garde se retire route par route |
 
 ## Modèle de données — migration 16
 
@@ -132,11 +136,43 @@ Une panne de vérification ne doit jamais valoir refus : si la lecture de la tab
 le dit et l'application s'ouvre en lecture, comme une licence échue. Un bug chez toi ne ferme pas
 la caisse d'un client qui a payé.
 
+## Les quatre états (lot C)
+
+`src/utils/licenceState.ts` est une fonction pure de `{ licence, installedAt, now }`. Elle ne lit
+ni la base ni l'horloge : c'est ce qui rend l'essai, l'échéance et l'horloge reculée testables sans
+attendre trente jours.
+
+| État | Quand | Espaces ouverts | Écriture |
+|---|---|---|---|
+| `sous_licence` | Une licence, pas encore échue | ceux de la licence | ouverte |
+| `essai` | Aucune licence, moins de 30 jours depuis la naissance de la base | les deux | ouverte |
+| `essai_termine` | Aucune licence, 30 jours passés | les deux | **fermée au lot D** |
+| `echue` | Licence dont l'échéance est passée | ceux de la licence | **fermée au lot D** |
+
+Deux choses à ne pas confondre, et c'est tout le découpage C / D :
+
+- **Un espace jamais acheté** se ferme entièrement — il n'y a aucune donnée derrière. C'est l'écran
+  d'offre (D75), livré au lot C.
+- **Un essai terminé ou une licence échue** garde ses espaces ouverts : il y a des inscriptions et
+  des ventes dedans, et D71 impose que la lecture et l'export restent ouverts. Seule l'écriture se
+  ferme, avec le préavis et la grâce du lot D. `isWritable` existe déjà et n'est encore
+  qu'affiché : rien ne s'y oppose tant que le lot D n'est pas livré.
+
+La politique de **panne** ne vit pas là mais dans `src/components/licenceContext.ts` (D83) : tant
+que la licence n'est pas lue, on n'affiche ni le contenu ni l'offre — les deux seraient des
+affirmations qu'on n'a pas encore le droit de faire ; et si la lecture échoue, tout reste ouvert.
+
+La garde `LicenceGate` est posée sur les **routes** et `src/licenceRoutes.test.ts` vérifie, en
+lisant `App.tsx`, qu'aucune route d'espace n'y échappe — y compris celles qu'on ajoutera demain.
+C'est la seule protection contre l'oubli, puisque les deux mondes restent montés en permanence.
+
 ## Hors périmètre
 
-Serveur d'activation, licence liée à la machine (D77), limitation du nombre de postes, essai
-gratuit à durée limitée, paiement en ligne, révocation à distance (impossible sans réseau : une
-licence émise vit jusqu'à son échéance), et toute protection contre un binaire modifié (H5).
+Serveur d'activation, licence liée à la machine (D77), limitation du nombre de postes, paiement
+en ligne, révocation à distance (impossible sans réseau : une licence émise vit jusqu'à son
+échéance), et toute protection contre un binaire modifié (H5).
+
+L'essai gratuit était ici jusqu'au 2026-12-18 ; il en est sorti par D82.
 
 ## Lots
 
@@ -144,8 +180,8 @@ licence émise vit jusqu'à son échéance), et toute protection contre un binai
 |---|---|---|---|
 | **A** | Migration 16, tables `licence` et `install_identity`, grand-père, vérification Ed25519, commande `licence_verify`, module de lecture TypeScript | Une base existante garde ses deux espaces ; une base neuve n'hérite de rien ; « Tout effacer » conserve la licence | **Livré** |
 | **B** | `tools/licence/index.html` (la page) + `scripts/make-licence.mjs` + tests | L'un et l'autre refusent de signer sans clé, et ce qu'ils produisent passe le lot A | **Livré** |
-| **C** | Import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse | Reste à faire |
-| **D** | Échéance : préavis J-14, grâce de 7 jours, cliquet d'horloge | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien | Reste à faire, et n'existe que si les licences expirent (question 1) |
+| **C** | État de licence, essai de 30 jours, import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse | **Livré** |
+| **D** | Échéance : **mode lecture seule** (D71), préavis J-14, grâce de 7 jours, cliquet d'horloge durable | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien | Reste à faire, et n'existe que si les licences expirent (question 1) |
 
 ## Émettre une licence
 
@@ -189,9 +225,17 @@ Sans `--posts`, c'est une licence de poste.
 1. **Perpétuelle ou annuelle ?** Tout le lot D n'existe que si les licences expirent. Une licence
    perpétuelle par version majeure (« votre licence couvre les 2.x ») évite le cliquet d'horloge,
    le préavis et la grâce — soit la moitié du travail.
-2. **L'espace Inscriptions se vend-il aussi, ou est-il le socle gratuit qui rend la Billetterie
-   vendable ?** D74 suppose qu'une installation neuve démarre sur Inscriptions seules, donc que les
-   inscriptions ne sont pas la partie payante. Si les deux se vendent, une installation neuve
-   n'affiche qu'un écran d'offre, et il faut décider de ce qu'elle montre avant toute licence.
-3. **Que montre une installation sans aucune licence au tout premier lancement ?** Un écran
-   d'accueil qui propose l'import, ou l'espace Inscriptions directement ? La réponse dépend de 2.
+2. ~~**L'espace Inscriptions se vend-il aussi ?**~~ Oui (« Non même les inscriptions », 2026-12-18) :
+   le lot C garde les routes des **deux** espaces, et une licence « billetterie seule » referme les
+   inscriptions derrière le même écran d'offre. Reste réversible à peu de frais — retirer la garde
+   des routes d'inscriptions suffirait à en refaire un socle gratuit.
+3. ~~**Que montre une installation sans aucune licence au tout premier lancement ?**~~ Tranchée par
+   D82 : les deux espaces, pendant trente jours, avec le compte à rebours sous le numéro de version.
+4. **Que met-on sur l'écran d'offre pour joindre l'éditeur ?** Il n'existe aucune adresse de
+   contact dans le dépôt, donc l'écran dit aujourd'hui « demandez une licence à votre revendeur
+   Actio » sans adresse — on n'en invente pas une. Une adresse, un numéro ou un nom de revendeur à
+   afficher est une décision commerciale, pas technique.
+5. **Les postes déjà installés doivent-ils finir par exiger une licence ?** D74 leur laisse les
+   deux espaces pour toujours. L'inverser demanderait d'émettre les licences d'abord, puis une
+   version en préavis, avec un compte à rebours de 30 jours qui démarre au premier lancement sans
+   licence plutôt qu'à une date fixe du calendrier.
