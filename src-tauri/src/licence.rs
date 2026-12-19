@@ -61,7 +61,7 @@ pub struct Licence {
 ///
 /// La changer invalide TOUTES les licences déjà émises. C'est le dernier recours si la clé privée
 /// fuit (R18), et ça impose de réémettre chez chaque client.
-pub const EMBEDDED_PUBLIC_KEY: &str = "";
+pub const EMBEDDED_PUBLIC_KEY: &str = "Z88gKQ1cxH3gaISYt9h11UVwJQ68Lgnuz2BwvgzKvzI=";
 
 const NO_KEY: &str =
   "Cette version d'Actio ne sait pas vérifier les licences : aucune clé publique n'y est embarquée.";
@@ -184,6 +184,22 @@ mod tests {
     } else {
       assert!(verify_with_embedded_key(FIXTURE).is_err(), "le témoin n'est pas signé par la clé de production");
     }
+  }
+
+  /// Une clé mal collée ne doit pas se découvrir chez le client, au refus de SA licence.
+  ///
+  /// Les deux accidents que ce test attrape : une clé tronquée au copier-coller, et la clé
+  /// PRIVÉE collée à la place de la publique — elle fait 48 octets en PKCS8, pas 32, et la coller
+  /// là reviendrait à livrer de quoi fabriquer des licences à tous les clients.
+  #[test]
+  fn la_cle_embarquee_est_une_vraie_cle_publique() {
+    if EMBEDDED_PUBLIC_KEY.is_empty() {
+      return;
+    }
+    let octets = STANDARD
+      .decode(EMBEDDED_PUBLIC_KEY)
+      .expect("EMBEDDED_PUBLIC_KEY n'est pas du base64 valide");
+    assert_eq!(octets.len(), 32, "une clé publique Ed25519 fait 32 octets (48 = c'est la clé PRIVÉE)");
   }
 
   #[test]
