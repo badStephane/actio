@@ -21,10 +21,38 @@ const BASE = {
   kind: 'organisation',
   posts: 3,
   spaces: ['billetterie'],
+  major: 2,
   licenceId: 'abc-123',
   issuedAt: 1_766_016_000_000,
 };
 const POSTE = { ...BASE, kind: 'poste', posts: null };
+
+/* --- Version majeure couverte (D86) --------------------------------------------------------- */
+
+test('buildPayload refuse une licence qui ne dit pas quelle version majeure elle couvre', () => {
+  const { major, ...sansMajeure } = BASE;
+  assert.equal(major, 2);
+  assert.throws(() => buildPayload(sansMajeure), /version majeure/i);
+});
+
+test('buildPayload refuse une version majeure qui n’est pas un entier positif', () => {
+  assert.throws(() => buildPayload({ ...BASE, major: 2.5 }), /entier/i);
+  assert.throws(() => buildPayload({ ...BASE, major: 0 }), /au moins/i);
+  assert.throws(() => buildPayload({ ...BASE, major: '2' }), /entier/i);
+});
+
+test('le payload porte la version majeure couverte', () => {
+  assert.equal(JSON.parse(buildPayload(BASE)).major, 2);
+});
+
+test('la version majeure est SIGNÉE : la gonfler casse la signature', () => {
+  // Sans cela, un client ouvrirait la 3.0 en remplaçant un chiffre dans le fichier.
+  const deux = signLicence(buildPayload(BASE), KEYS.privateKey);
+  const trois = signLicence(buildPayload({ ...BASE, major: 3 }), KEYS.privateKey);
+
+  assert.notEqual(deux.signature, trois.signature);
+  assert.throws(() => verifyLicence({ ...deux, payload: trois.payload }, KEYS.publicKey), /signature/i);
+});
 
 /* --- Règles d'émission : ce qu'on refuse de signer ------------------------------------------ */
 

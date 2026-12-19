@@ -35,7 +35,8 @@ struct LicenceFile {
 #[serde(rename_all = "camelCase")]
 pub struct Licence {
   pub organisation: String,
-  /// `organisation` (plusieurs caisses) ou `poste` (une seule, scellée au premier import).
+  /// `organisation` (plusieurs caisses) ou `poste` (une seule). Ni l'un ni l'autre ne se fait
+  /// respecter hors ligne (D80) : les deux se constatent à la consolidation.
   pub kind: String,
   /// Nombre de postes couverts ; `None` pour une licence de poste, qui en vaut un.
   ///
@@ -43,9 +44,15 @@ pub struct Licence {
   /// comptent pas. Il se constate à la consolidation, quand les clôtures se rencontrent.
   pub posts: Option<u32>,
   pub spaces: Vec<String>,
+  /// La version majeure d'Actio que cette licence couvre, perpétuellement (D86) : `2` = « les 2.x ».
+  ///
+  /// C'est la seule échéance normale. Elle est dans le payload SIGNÉ : gonfler le chiffre pour
+  /// ouvrir la 3.0 casse la signature.
+  pub major: u32,
   pub licence_id: String,
   pub issued_at: i64,
-  /// `None` = perpétuelle.
+  /// `None` = sans échéance de calendrier, le cas normal depuis D86. Une date ne sert plus qu'au
+  /// prêt et à la démonstration à durée limitée.
   pub expires_at: Option<i64>,
 }
 
@@ -70,6 +77,17 @@ const NOT_A_LICENCE: &str = "Ce fichier n'est pas une licence Actio.";
 const TOO_NEW: &str = "Cette licence vient d'une version plus récente d'Actio. Mettez ce poste à jour.";
 const BAD_SIGNATURE: &str =
   "La signature de cette licence est invalide : elle n'a pas été émise pour Actio, ou elle a été modifiée.";
+const NO_MAJOR: &str = "Cette licence a été émise par une version plus ancienne de l'outil d'émission : elle ne dit pas quelle version d'Actio elle couvre. Réémettez-la.";
+
+/// Repère la seule incohérence de contenu qui puisse arriver pour de vrai : une licence signée
+/// par un `tools/licence/index.html` d'avant D86, gardé dans un coin et réutilisé.
+///
+/// Sans ce détour, elle tomberait dans « signée mais illisible », et on chercherait un fichier
+/// corrompu là où il n'y a qu'un outil périmé.
+#[derive(Deserialize)]
+struct PayloadProbe {
+  major: Option<u32>,
+}
 
 fn verifying_key(public_key_b64: &str) -> Result<VerifyingKey, String> {
   let bytes = STANDARD
@@ -98,6 +116,12 @@ pub fn verify_licence(file_json: &str, public_key_b64: &str) -> Result<Licence, 
     .map_err(|_| BAD_SIGNATURE.to_string())?;
 
   // Signée, donc le contenu vient de nous ; illisible ici veut dire que l'émission était fautive.
+  let probe: PayloadProbe = serde_json::from_str(&file.payload)
+    .map_err(|_| "Cette licence est signée mais son contenu est illisible.".to_string())?;
+  if probe.major.is_none() {
+    return Err(NO_MAJOR.to_string());
+  }
+
   serde_json::from_str(&file.payload)
     .map_err(|_| "Cette licence est signée mais son contenu est illisible.".to_string())
 }
@@ -110,11 +134,11 @@ mod tests {
   /// et ce module divergent un jour sur un octet, ce test tombe.
   ///
   /// La paire de clés qui l'a signé est JETABLE, fabriquée pour ce test et nulle part conservée.
-  /// Ce n'est PAS la clé à embarquer dans le binaire : celle-là n'existe pas encore, elle naîtra
-  /// avec `--keygen` le jour où on émettra la première vraie licence.
-  const FIXTURE: &str = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"organisation\",\"posts\":3,\"spaces\":[\"billetterie\"],\"licenceId\":\"org-0001\",\"issuedAt\":1766016000000,\"expiresAt\":1830297599999}","signature":"BtHgDYSjHgbEw1lulZex/qHMtt0nWSL26F64UpQ4Xaa1nODLF/ePzOD6EiXumahXqnRy1hT6JbemCQvENsBjBQ=="}"#;
-  const FIXTURE_POSTE: &str = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"poste\",\"posts\":null,\"spaces\":[\"billetterie\"],\"licenceId\":\"poste-0001\",\"issuedAt\":1766016000000,\"expiresAt\":null}","signature":"wDpzisxwKK90dnlOjHEkPT15OgeEly2GdX7qfSnm9/9w63jKRnQPHR3Lk+Qzb28nK9LHjpHFDS+b5X2y54VgBQ=="}"#;
-  const PUBLIC_KEY: &str = "BGNT6JEQ6VXnRDfwNQX7LrOr2dXbKRC3I5MC+68l1kg=";
+  /// Ce n'est PAS la clé embarquée dans le binaire : celle-là vit dans `EMBEDDED_PUBLIC_KEY`, et
+  /// sa moitié privée n'a jamais touché ce dépôt.
+  const FIXTURE: &str = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"organisation\",\"posts\":3,\"spaces\":[\"billetterie\"],\"major\":2,\"licenceId\":\"org-0001\",\"issuedAt\":1766016000000,\"expiresAt\":1830297599999}","signature":"daAHnd5FU0ee7El7JDnw5ppYZ34vSxM5MXeSrQCD/SCebgClB2j/0h5pFKrlQ3Ri06B0F7cuzr4PixGb3mLYAw=="}"#;
+  const FIXTURE_POSTE: &str = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"poste\",\"posts\":null,\"spaces\":[\"billetterie\"],\"major\":2,\"licenceId\":\"poste-0001\",\"issuedAt\":1766016000000,\"expiresAt\":null}","signature":"YCxqB8RHI6NxfMMQTtF7fPMb60X+idHNuMIYotzk+fOUWjtZc97mY8/mn4yCj/N9nKconVjEEPP74JnZBLNKBQ=="}"#;
+  const PUBLIC_KEY: &str = "WZKm++GXynyGN6PbQ0DRSclAfMI9etEue9zC7lWO0EY=";
 
   #[test]
   fn accepte_une_licence_emise_par_le_script() {
@@ -200,6 +224,15 @@ mod tests {
       .decode(EMBEDDED_PUBLIC_KEY)
       .expect("EMBEDDED_PUBLIC_KEY n'est pas du base64 valide");
     assert_eq!(octets.len(), 32, "une clé publique Ed25519 fait 32 octets (48 = c'est la clé PRIVÉE)");
+  }
+
+  /// Une licence d'avant D86, signée par un outil d'émission gardé dans un coin, doit nommer SA
+  /// cause. Le témoin est resigné avec la clé jetable : la signature est bonne, c'est le contenu
+  /// qui est d'hier.
+  #[test]
+  fn nomme_une_licence_emise_sans_version_majeure() {
+    let sans_majeure = r#"{"format":"actio.licence","version":1,"payload":"{\"organisation\":\"Amicale des Élèves\",\"kind\":\"poste\",\"posts\":null,\"spaces\":[\"billetterie\"],\"licenceId\":\"poste-0001\",\"issuedAt\":1766016000000,\"expiresAt\":null}","signature":"vOxHRG01twDaGTNBNtYy6VPWa4yUASHKWY45UKD8diVqcYOrm3fNHl8Q/sMIL1ZoTZ/EOg6gpFjLUOHym0+MBg=="}"#;
+    assert_eq!(verify_licence(sans_majeure, PUBLIC_KEY), Err(NO_MAJOR.to_string()));
   }
 
   #[test]

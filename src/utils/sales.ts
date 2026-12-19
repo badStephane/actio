@@ -11,6 +11,7 @@ import {
   SaleSnapshot,
   snapshotTicketCount,
 } from './saleSnapshot';
+import { assertWritable } from './writeLock';
 
 /**
  * Les ventes de la caisse : des pièces comptables, pas des vues sur la soirée.
@@ -163,6 +164,7 @@ export interface NewSale {
  * Rien n'est deviné — une caisse qui invente un code de poste produit une clôture infalsifiable.
  */
 export const createSale = async ({ activity, post, cart, paymentType }: NewSale): Promise<Sale> => {
+  assertWritable();
   if (activity.kind !== 'billetterie') {
     throw new Error(`« ${activity.name} » n'est pas une soirée : la caisse ne peut rien y encaisser.`);
   }
@@ -231,6 +233,7 @@ export const MAX_VOID_REASON_CHARS = 120;
  * Un double clic sur « Annuler » à 2 h du matin ne doit pas produire deux lignes d'historique.
  */
 export const voidSale = async (sale: Sale, reason: string): Promise<Sale> => {
+  assertWritable();
   if (isSaleVoided(sale)) return sale;
   const trimmed = reason.trim().slice(0, MAX_VOID_REASON_CHARS);
   if (trimmed.length === 0) throw new Error("Indiquez la raison de l'annulation.");

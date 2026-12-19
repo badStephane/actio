@@ -5,6 +5,7 @@ import { DEMO_MODE } from './demo';
 import { getRegistrations } from './storage';
 import { getActivities } from './activities';
 import { isRealDate, toIsoDateString, todayLocalIso } from './dates';
+import { assertWritable } from './writeLock';
 
 /**
  * Contrôle des imports faits avant la version 2.1.0 (avenant A1) : l'ancien import xlsx a pu
@@ -166,6 +167,7 @@ export const findSuspiciousRegistrations = async (): Promise<SuspiciousRegistrat
 
 /** « C'est correct » : la ligne sort de la liste des suspects. Journalisé. */
 export const markReviewed = async (registrationId: string): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) return;
   const db = await getDb();
   const rows = await db.select<{ amount: number; last_name: string; first_name: string }[]>(

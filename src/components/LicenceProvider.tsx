@@ -1,6 +1,8 @@
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { loadInstall, loadLicence } from '../utils/licence';
-import { licenceState, LicenceState } from '../utils/licenceState';
+import { getVersion } from '@tauri-apps/api/app';
+import { bumpClock, loadInstall, loadLicence } from '../utils/licence';
+import { licenceState, LicenceState, ratchet, writeLockMessage } from '../utils/licenceState';
+import { setWriteLock } from '../utils/writeLock';
 import { getWorkspace, setWorkspace, Workspace } from '../utils/workspace';
 import { LicenceContext, LicenceContextValue } from './licenceContext';
 
@@ -14,8 +16,25 @@ import { LicenceContext, LicenceContextValue } from './licenceContext';
  * sous ses doigts au milieu d'une saisie : le prochain lancement le constatera.
  */
 
+/**
+ * Majeure inconnue : on n'a pas réussi à lire la version du binaire.
+ *
+ * Zéro n'est supérieur à aucune majeure de licence, donc rien ne se ferme — c'est D83 appliqué à
+ * la version comme à la lecture de la base : une panne ne punit que le client qui a payé.
+ */
+const MAJOR_UNKNOWN = 0;
+
+const readAppMajor = async (): Promise<number> => {
+  try {
+    const major = Number(String(await getVersion()).split('.')[0]);
+    return Number.isInteger(major) && major > 0 ? major : MAJOR_UNKNOWN;
+  } catch {
+    return MAJOR_UNKNOWN;
+  }
+};
+
 /** Pendant la lecture, on n'ouvre ni ne ferme rien — `loading` empêche d'afficher quoi que ce soit. */
-const INITIAL: LicenceState = licenceState({ licence: null, installedAt: null, now: 0 });
+const INITIAL: LicenceState = licenceState({ licence: null, installedAt: null, appMajor: MAJOR_UNKNOWN, now: 0 });
 
 export default function LicenceProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<LicenceState>(INITIAL);
@@ -25,16 +44,23 @@ export default function LicenceProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const [licence, install] = await Promise.all([loadLicence(), loadInstall()]);
-      const next = licenceState({ licence, installedAt: install?.createdAt ?? null, now: Date.now() });
+      const [licence, install, appMajor] = await Promise.all([loadLicence(), loadInstall(), readAppMajor()]);
+      const now = ratchet(Date.now(), install?.clockHighWater ?? 0);
+      const next = licenceState({ licence, installedAt: install?.createdAt ?? null, appMajor, now });
       setState(next);
+      setWriteLock(writeLockMessage(next));
       setError(null);
+      // Le cliquet retient ce que cette session a vu passer. Échouer ici ne doit rien fermer :
+      // au pire le cliquet n'avance pas, et la licence reste celle qu'on vient de lire.
+      await bumpClock(now).catch(() => undefined);
       // Le poste est peut-être resté sur un espace qu'il n'a pas acheté (le choix vit dans
       // localStorage, la licence dans la base) : on le ramène chez lui plutôt que de l'accueillir
       // par une offre. Seul ce cas déroge au « on ne bascule personne sans l'avoir demandé ».
       const home = next.openSpaces[0];
       if (home && !next.openSpaces.includes(getWorkspace())) setWorkspace(home);
     } catch (err) {
+      // D83 : une panne de lecture n'enferme personne. Le verrou reste ouvert, et la panne se dit.
+      setWriteLock(null);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);

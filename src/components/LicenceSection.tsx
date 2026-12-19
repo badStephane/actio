@@ -55,6 +55,21 @@ export default function LicenceSection() {
               </dd>
             </div>
           )}
+          {state.kind === 'version_non_couverte' && (
+            <div>
+              <dt className="inline font-medium text-ink-soft">Version non couverte. </dt>
+              <dd className="inline">
+                Cette licence vaut pour les {licence?.major}.x. Vos données restent lisibles et
+                exportables ; demandez une licence pour cette version.
+              </dd>
+            </div>
+          )}
+          {state.kind === 'echue' && (
+            <div>
+              <dt className="inline font-medium text-ink-soft">Licence échue. </dt>
+              <dd className="inline">Vos données restent lisibles et exportables.</dd>
+            </div>
+          )}
           {state.kind === 'essai_termine' && (
             <div>
               <dt className="inline font-medium text-ink-soft">Essai terminé. </dt>
@@ -78,10 +93,14 @@ export default function LicenceSection() {
                 <dd className="inline">{spacesFr(licence)}</dd>
               </div>
               <div>
+                <dt className="inline font-medium text-ink-soft">Couvre : </dt>
+                <dd className="inline">les {licence.major}.x, sans limite de durée</dd>
+              </div>
+              <div>
                 <dt className="inline font-medium text-ink-soft">Échéance : </dt>
                 <dd className="inline">
                   {licence.expiresAt === null
-                    ? 'sans limite de durée'
+                    ? 'aucune'
                     : `${state.kind === 'echue' ? 'échue le' : 'le'} ${dateFr(licence.expiresAt)}`}
                 </dd>
               </div>

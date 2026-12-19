@@ -176,6 +176,12 @@ pub fn migrations() -> Vec<Migration> {
       sql: schema::MIGRATION_16_LICENCE,
       kind: MigrationKind::Up,
     },
+    Migration {
+      version: 17,
+      description: "licence_major",
+      sql: schema::MIGRATION_17_LICENCE_MAJOR,
+      kind: MigrationKind::Up,
+    },
   ]
 }
 

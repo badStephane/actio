@@ -5,6 +5,7 @@ import { DEMO_MODE, demoRegistrations } from './demo';
 import { parseAmountXof } from './amount';
 import { isValidIsoDate } from './dates';
 import { personKey } from './phone';
+import { assertWritable } from './writeLock';
 
 /** Règles appliquées à toute écriture, quel que soit l'écran (D1 : entier >= 0 ; date réelle). */
 const assertRegistration = (r: Pick<Registration, 'amount' | 'registrationDate'>): void => {
@@ -95,6 +96,7 @@ export const findDuplicateRegistration = async (
 export const addRegistration = async (
   registration: Omit<Registration, 'id' | 'createdAt'>
 ): Promise<Registration> => {
+  assertWritable();
   assertRegistration(registration);
   const newRegistration: Registration = {
     ...registration,
@@ -129,6 +131,7 @@ export const addRegistration = async (
 export const updateRegistration = async (
   registration: Omit<Registration, 'createdAt'>
 ): Promise<void> => {
+  assertWritable();
   assertRegistration(registration);
   if (DEMO_MODE) {
     const i = demoRegistrations.findIndex((r) => r.id === registration.id);
@@ -164,6 +167,7 @@ export const updateRegistration = async (
 };
 
 export const deleteRegistration = async (id: string): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     const i = demoRegistrations.findIndex((r) => r.id === id);
     const before = i !== -1 ? demoRegistrations[i] : null;
@@ -202,6 +206,7 @@ const importSummary = (regs: Registration[]): { count: number; totalAmount: numb
 export const addRegistrationsBulk = async (
   registrations: Omit<Registration, 'id' | 'createdAt'>[]
 ): Promise<Registration[]> => {
+  assertWritable();
   if (registrations.length === 0) return [];
   registrations.forEach(assertRegistration);
   const now = Date.now();

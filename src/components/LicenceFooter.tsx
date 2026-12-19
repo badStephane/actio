@@ -12,14 +12,14 @@ export default function LicenceFooter() {
   if (loading || error !== null) return null;
 
   const days = state.trialDaysLeft;
-  const text =
-    state.kind === 'essai'
-      ? `Essai — ${days} jour${days > 1 ? 's' : ''}`
-      : state.kind === 'essai_termine'
-        ? 'Essai terminé'
-        : state.kind === 'echue'
-          ? 'Licence échue'
-          : state.licence?.organisation || 'Sous licence';
+  const LIBELLES: Record<typeof state.kind, string> = {
+    essai: `Essai — ${days} jour${days > 1 ? 's' : ''}`,
+    essai_termine: 'Essai terminé',
+    echue: 'Licence échue',
+    version_non_couverte: `Licence ${state.licence?.major ?? '?'}.x — version non couverte`,
+    sous_licence: state.licence?.organisation || 'Sous licence',
+  };
+  const text = LIBELLES[state.kind];
 
   // Les sept derniers jours de l'essai, et tout état échu, passent en ambre : il faut agir.
   const urgent = state.kind === 'essai' ? days <= 7 : state.kind !== 'sous_licence';

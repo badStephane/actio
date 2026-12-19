@@ -89,6 +89,7 @@ vi.mock('../utils/sales', async (importOriginal) => {
 
 import Caisse from '../pages/Caisse';
 import { ReceiptPrintContext } from './receiptPrintContext';
+import { setWriteLock } from '../utils/writeLock';
 
 const printSale = async (sale: Sale): Promise<Sale> => {
   if (state.printError) throw new Error(state.printError);
@@ -126,7 +127,10 @@ beforeEach(() => {
   state.createError = null;
   state.printError = null;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setWriteLock(null);
+});
 
 describe('Poste de caisse', () => {
   it('exige le réglage du poste avant toute vente', async () => {
@@ -259,5 +263,36 @@ describe('Soirée sans réglage', () => {
     renderCaisse();
     expect(await screen.findByText('Aucune soirée active.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Créer une soirée' })).toBeTruthy();
+  });
+});
+
+describe('Licence : encaissement fermé (D71)', () => {
+  it("grise « Encaisser » et dit où lire pourquoi, le panier restant composé", async () => {
+    // Arrange : la licence ne couvre plus la saisie ; la caisse reste ouverte en lecture.
+    setWriteLock("L'essai de 30 jours est terminé : la saisie est fermée.");
+    renderCaisse();
+    await fillCart();
+
+    // Act
+    const encaisser = screen.getByRole('button', { name: /Encaisser/ });
+
+    // Assert : le panier est intact, le bouton refuse, et il dit où lire la raison.
+    expect((encaisser as HTMLButtonElement).disabled).toBe(true);
+    expect(encaisser.getAttribute('title')).toMatch(/bandeau/);
+    expect(state.created).toHaveLength(0);
+  });
+
+  it("rouvre le bouton dès que le verrou tombe, sans changer d'écran", async () => {
+    // Un import de licence en plein panier ne doit pas laisser un bouton gris derrière lui.
+    setWriteLock('fermé');
+    renderCaisse();
+    await fillCart();
+    expect((screen.getByRole('button', { name: /Encaisser/ }) as HTMLButtonElement).disabled).toBe(true);
+
+    setWriteLock(null);
+
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Encaisser/ }) as HTMLButtonElement).disabled).toBe(false),
+    );
   });
 });

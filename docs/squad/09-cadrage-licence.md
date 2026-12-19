@@ -62,6 +62,8 @@ raisonnement est dans la décision ; il est la question principale à trancher.
 | D83 | **Une panne de lecture n'enferme personne** : si la licence ne se lit pas, les espaces restent ouverts et la panne s'affiche dans les Préférences | Fermer par défaut (« fail closed ») | C'est R16, le pire défaut du lot : fermer sur un défaut de lecture ne punit que le client qui a payé. Celui qui n'a pas payé n'avait rien à lire. La politique de panne vit dans `licenceContext`, pas dans `licenceState`, pour qu'elle se lise d'un coup d'œil |
 | D84 | Un poste resté sur un espace qu'il n'a pas acheté est **ramené chez lui** au démarrage (seule dérogation au « on ne bascule personne sans l'avoir demandé » de D64) | Laisser le menu sur l'espace fermé | Le choix d'espace vit dans `localStorage`, la licence dans la base : un poste « billetterie seule » serait accueilli par une offre, avec un menu dont chaque entrée mène à la même offre. Ce n'est pas un choix d'affichage à respecter, c'est un état impossible |
 | D85 | **Les deux espaces se vendent** (« Non même les inscriptions », 2026-12-18) : les routes des inscriptions sont gardées comme celles de la billetterie | Inscriptions en socle gratuit, billetterie seule payante | Un guichet d'inscriptions sans soirée est déjà un produit complet, et c'est ce qui est installé chez les clients actuels. En faire le socle gratuit reviendrait à offrir le produit d'origine. Réversible : la garde se retire route par route |
+| D86 | **Perpétuelle par version majeure** (décision utilisateur du 2026-12-19) : la licence couvre « les 2.x », sans date. Le champ `major` entre dans le payload signé | Licence annuelle ; licence perpétuelle sans limite de version | Une licence annuelle fait dépendre le chiffre d'affaires d'une horloge qu'on ne contrôle pas (H4), impose préavis, grâce et cliquet, et fâche un client qui n'a rien reçu de neuf. Par majeure, le client rachète **quand l'éditeur livre**. Et la date, qui se triche, cède la place à un numéro de version, qui ne se triche pas : il est signé |
+| D87 | **Le verrou d'écriture vit dans la couche données**, pas sur les boutons : `assertWritable()` en première ligne de chaque écriture métier, et `src/utils/writeLockCoverage.test.ts` refuse toute nouvelle écriture non gardée | Griser les boutons ; intercepter `db.execute` | Griser un bouton se voit, l'oublier ne se voit pas. Qui ajoutera un écran de saisie dans six mois ne pensera pas au verrou, mais appellera forcément la couche données. Intercepter `db.execute` aurait aussi fermé le journal, le mot de passe et l'import de licence — soit emmuré le client dehors |
 
 ## Modèle de données — migration 16
 
@@ -136,7 +138,7 @@ Une panne de vérification ne doit jamais valoir refus : si la lecture de la tab
 le dit et l'application s'ouvre en lecture, comme une licence échue. Un bug chez toi ne ferme pas
 la caisse d'un client qui a payé.
 
-## Les quatre états (lot C)
+## Les cinq états (lots C et D)
 
 `src/utils/licenceState.ts` est une fonction pure de `{ licence, installedAt, now }`. Elle ne lit
 ni la base ni l'horloge : c'est ce qui rend l'essai, l'échéance et l'horloge reculée testables sans
@@ -146,17 +148,20 @@ attendre trente jours.
 |---|---|---|---|
 | `sous_licence` | Une licence, pas encore échue | ceux de la licence | ouverte |
 | `essai` | Aucune licence, moins de 30 jours depuis la naissance de la base | les deux | ouverte |
-| `essai_termine` | Aucune licence, 30 jours passés | les deux | **fermée au lot D** |
-| `echue` | Licence dont l'échéance est passée | ceux de la licence | **fermée au lot D** |
+| `essai_termine` | Aucune licence, 30 jours passés | les deux | **fermée** |
+| `version_non_couverte` | La licence couvre les 2.x, ce poste est en 3.x (D86) | ceux de la licence | **fermée** |
+| `echue` | Licence datée dont le jour est passé — rare depuis D86 | ceux de la licence | **fermée** |
 
 Deux choses à ne pas confondre, et c'est tout le découpage C / D :
 
 - **Un espace jamais acheté** se ferme entièrement — il n'y a aucune donnée derrière. C'est l'écran
   d'offre (D75), livré au lot C.
-- **Un essai terminé ou une licence échue** garde ses espaces ouverts : il y a des inscriptions et
-  des ventes dedans, et D71 impose que la lecture et l'export restent ouverts. Seule l'écriture se
-  ferme, avec le préavis et la grâce du lot D. `isWritable` existe déjà et n'est encore
-  qu'affiché : rien ne s'y oppose tant que le lot D n'est pas livré.
+- **Un essai terminé, une licence échue ou une version non couverte** garde ses espaces ouverts :
+  il y a des inscriptions et des ventes dedans, et D71 impose que la lecture et l'export restent
+  ouverts. Seule l'écriture se ferme (lot D) : `assertWritable()` refuse les 21 écritures métier,
+  un bandeau permanent dit pourquoi, les écrans de saisie pure sont remplacés par l'explication,
+  et « Encaisser » est grisé — mais listes, recherche, statistiques, export Excel, réimpression,
+  clôture, sauvegarde, mot de passe et import de licence restent ouverts.
 
 La politique de **panne** ne vit pas là mais dans `src/components/licenceContext.ts` (D83) : tant
 que la licence n'est pas lue, on n'affiche ni le contenu ni l'offre — les deux seraient des
@@ -174,6 +179,11 @@ en ligne, révocation à distance (impossible sans réseau : une licence émise 
 
 L'essai gratuit était ici jusqu'au 2026-12-18 ; il en est sorti par D82.
 
+**Le préavis J-14 et la grâce de 7 jours (D72) sont tombés avec D86** : ils protégeaient contre
+une coupure à date fixe au milieu d'une soirée, et il n'y a plus de date fixe. Une version majeure
+ne tombe pas un samedi à 23 h par surprise — c'est l'éditeur qui la livre, et c'est à lui de ne
+pas la pousser sur un parc qui ne l'a pas achetée (voir R23).
+
 ## Lots
 
 | Lot | Contenu | Livrable vérifiable | État |
@@ -181,7 +191,7 @@ L'essai gratuit était ici jusqu'au 2026-12-18 ; il en est sorti par D82.
 | **A** | Migration 16, tables `licence` et `install_identity`, grand-père, vérification Ed25519, commande `licence_verify`, module de lecture TypeScript | Une base existante garde ses deux espaces ; une base neuve n'hérite de rien ; « Tout effacer » conserve la licence | **Livré** |
 | **B** | `tools/licence/index.html` (la page) + `scripts/make-licence.mjs` + tests | L'un et l'autre refusent de signer sans clé, et ce qu'ils produisent passe le lot A | **Livré** |
 | **C** | État de licence, essai de 30 jours, import depuis les Préférences, écran d'espace fermé, gardes de routes | `/caisse` sur une installation sans billetterie montre l'écran d'offre, pas la caisse | **Livré** |
-| **D** | Échéance : **mode lecture seule** (D71), préavis J-14, grâce de 7 jours, cliquet d'horloge durable | Une licence échue ferme la vente et laisse l'export ; reculer l'horloge ne rouvre rien | Reste à faire, et n'existe que si les licences expirent (question 1) |
+| **D** | Licence par version majeure (D86), **mode lecture seule** (D71, D87), cliquet d'horloge durable | Une 3.0 sur une licence 2.x ferme la saisie et laisse l'export ; reculer l'horloge ne rend pas des jours d'essai | **Livré** |
 
 ## Émettre une licence
 
@@ -192,12 +202,17 @@ Double-cliquez `tools/licence/index.html`. La page s'ouvre dans le navigateur, h
    de côté, c'est elle qui s'embarquera dans le binaire.
 2. **Ensuite**, collez la clé privée, remplissez l'organisation, choisissez le **type** —
    « Organisation » avec son nombre de postes, ou « Poste » pour une caisse unique —, cochez les
-   espaces, laissez l'échéance vide pour une licence perpétuelle, et « Émettre ».
+   espaces, vérifiez la **version majeure couverte** (2 aujourd'hui : la licence vaut pour toutes
+   les 2.x, sans date), laissez l'échéance vide, et « Émettre ».
+
+   > L'échéance ne sert plus qu'au prêt et à la démonstration. Une licence datée cesse de marcher
+   > le jour dit, ce qui est précisément ce que D86 a supprimé du cas normal.
 3. **Pour le support**, la section 3 relit une licence déjà remise et dit si elle est valable.
 
 En automatisation, le script fait la même chose :
 `ACTIO_LICENCE_KEY=… node scripts/make-licence.mjs --org "Amicale X" --spaces billetterie --posts 3`.
-Sans `--posts`, c'est une licence de poste.
+Sans `--posts`, c'est une licence de poste. Sans `--major`, c'est la majeure de ce dépôt, lue dans
+`package.json` — la deviner à la main, c'est se tromper le jour de la 3.0.
 
 > **Première clé.** `EMBEDDED_PUBLIC_KEY` est **vide** dans `src-tauri/src/licence.rs`. Tant
 > qu'elle l'est, `licence_verify` refuse toute licence en disant pourquoi — « aucune clé publique
@@ -219,12 +234,14 @@ Sans `--posts`, c'est une licence de poste.
 | R20 | Un client qui ne paie plus garde un binaire qui lit et exporte | Mineur, **accepté** | C'est le prix de D71, et il est juste : ses données lui appartiennent (H2) |
 | R21 | Une licence `poste` contournée en copiant la BASE entière sur une seconde machine, scellement compris | Mineur | Le produit se défend seul : les deux clones portent le même code de poste et la même série de numéros (D54), donc la consolidation les empile au lieu de les additionner, et ça se voit. Ils partagent aussi toutes leurs données |
 | R22 | Une organisation ouvre plus de postes que sa licence n'en couvre | Mineur, **constaté** | D81 : la consolidation le dit, l'écran et l'export Excel le portent. Pas de blocage, un constat daté |
+| R23 | **La 3.0 arrive par l'updater sur tout le parc et ferme la saisie d'un coup**, chez des clients qui n'ont rien demandé | **Bloquant le jour de la 3.0** | C'est le défaut que D86 rend possible, et il ne se corrige pas dans l'application : une version majeure ne doit pas être poussée par l'updater. Décision à prendre AVANT de taguer une 3.0 — soit un `latest.json` séparé, soit un setup.exe distribué à la main aux clients qui ont racheté. En attendant, l'écran de mise à jour n'est pas forcé (`UpdateChecker`) et le bandeau explique la cause exacte |
 
 ## Questions ouvertes
 
-1. **Perpétuelle ou annuelle ?** Tout le lot D n'existe que si les licences expirent. Une licence
-   perpétuelle par version majeure (« votre licence couvre les 2.x ») évite le cliquet d'horloge,
-   le préavis et la grâce — soit la moitié du travail.
+1. ~~**Perpétuelle ou annuelle ?**~~ Tranchée le 2026-12-19 : **perpétuelle par version majeure**
+   (D86). Reste la question qu'elle ouvre, et qui est maintenant la plus importante du dossier :
+   **comment la 3.0 sera-t-elle distribuée**, puisque l'updater la pousserait aujourd'hui sur tout
+   le parc et fermerait la saisie partout (R23).
 2. ~~**L'espace Inscriptions se vend-il aussi ?**~~ Oui (« Non même les inscriptions », 2026-12-18) :
    le lot C garde les routes des **deux** espaces, et une licence « billetterie seule » referme les
    inscriptions derrière le même écran d'offre. Reste réversible à peu de frais — retirer la garde

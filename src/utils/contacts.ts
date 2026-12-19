@@ -1,6 +1,7 @@
 import { getDb } from './db';
 import { DEMO_MODE, demoContacts } from './demo';
 import { nameKey, personKey } from './phone';
+import { assertWritable } from './writeLock';
 
 export interface Contact {
   id: string;
@@ -169,6 +170,7 @@ const BULK_INSERT_SQL = `INSERT INTO contacts (${COLUMNS})
 export const addContactsBulk = async (
   contacts: ImportableContact[]
 ): Promise<number> => {
+  assertWritable();
   if (contacts.length === 0) return 0;
   const now = Date.now();
   const rows: Contact[] = contacts.map((c) => ({ ...c, id: crypto.randomUUID(), createdAt: now }));
@@ -185,6 +187,7 @@ const matchesSource = (c: Contact, source?: string): boolean =>
   source === undefined || (source === NO_SOURCE_LABEL ? c.source === undefined : c.source === source);
 
 export const clearContacts = async (source?: string): Promise<number> => {
+  assertWritable();
   if (DEMO_MODE) {
     const kept = demoContacts.filter((c) => !matchesSource(c, source));
     const removed = demoContacts.length - kept.length;

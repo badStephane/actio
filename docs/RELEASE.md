@@ -64,8 +64,10 @@ Sur VM, en même temps que les parcours 1 à 16. **Prérequis** : `EMBEDDED_PUBL
 | 30 | Importer la licence **trafiquée** | Refus nommé sous le bouton, en une phrase lisible ; la licence précédente est **toujours en place** et les espaces n'ont pas bougé |
 | 31 | Importer la licence « les deux espaces » par-dessus, puis **« Tout effacer »** | Les deux espaces s'ouvrent ; après l'effacement et le redémarrage, Préférences > Licence montre encore la même organisation (D70) — effacer ses données n'est pas résilier |
 | 32 | Sauvegarder, ajouter une inscription, restaurer | La licence et l'âge de l'essai suivent la base : même organisation après restauration, et le compte à rebours ne repart pas de 30 |
+| 33 | **Lecture seule** : importer une licence datée d'hier (`--expires` la veille), relancer | Bandeau permanent en haut de chaque page, qui nomme la cause puis promet la lecture ; « Nouvelle inscription » mène à un écran « Saisie fermée » au lieu du formulaire ; « Encaisser » est grisé. **Mais** : la liste s'affiche, la recherche marche, l'export Excel sort, un ticket se réimprime, la clôture s'ouvre, la sauvegarde s'écrit, et Préférences > Licence accepte une nouvelle licence qui rouvre tout sans redémarrer |
+| 34 | **Horloge reculée** : sur un poste en essai, reculer la date Windows d'un mois, relancer | Le nombre de jours restants ne remonte pas (D73). Le remettre à l'heure ne casse rien |
 
-Le 27 est le plus important des six : c'est le parcours qui dit si la mise à jour a retiré à un client payant ce qui marchait la veille (R16). Un KO ici n'est pas un défaut d'affichage, c'est un rappel de version.
+Le 27 est le plus important des huit : c'est le parcours qui dit si la mise à jour a retiré à un client payant ce qui marchait la veille (R16). Un KO ici n'est pas un défaut d'affichage, c'est un rappel de version.
 
 Le 20 n'est pas un critère binaire mais une **mesure à rapporter** : c'est le seul chiffre qui dira si la caisse tient une file d'entrée. Le noter dans le ticket de release, même s'il est bon.
 

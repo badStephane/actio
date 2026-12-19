@@ -4,6 +4,7 @@ import { Cart, cartTicketCount, cartTotal, changeFor, isCartEmpty } from '../uti
 import { PaymentType } from '../utils/sales';
 import PaymentSegment from './PaymentSegment';
 import { formatAmount } from './uiFormat';
+import { useWriteLocked } from './useWriteLocked';
 
 interface CartPanelProps {
   cart: Cart;
@@ -40,6 +41,7 @@ const CartPanel: React.FC<CartPanelProps> = ({
   onClear,
   onCheckout,
 }) => {
+  const locked = useWriteLocked();
   const total = cartTotal(cart);
   const count = cartTicketCount(cart);
   const empty = isCartEmpty(cart);
@@ -156,10 +158,14 @@ const CartPanel: React.FC<CartPanelProps> = ({
         </div>
       )}
 
+      {/* La caisse reste ouverte en lecture (réimpression, clôture) : seul l'encaissement ferme.
+          Le refus ferme ici ET dans la couche données ; ici, c'est pour ne pas composer un panier
+          entier avant de l'apprendre. */}
       <button
         type="button"
         onClick={onCheckout}
-        disabled={busy || empty}
+        disabled={busy || empty || locked}
+        title={locked ? "L'encaissement est fermé : voir le bandeau en haut de l'écran." : undefined}
         className="btn btn-success w-full min-h-12 text-base font-bold disabled:opacity-50 disabled:pointer-events-none"
       >
         {busy ? 'Encaissement...' : `Encaisser ${formatAmount(total)}`}

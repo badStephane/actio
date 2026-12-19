@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Émet une licence Actio signée. Voir docs/squad/09-cadrage-licence.md.
-import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,15 +17,31 @@ import {
 const USAGE = `Usage :
   ACTIO_LICENCE_KEY=<clé privée base64> node scripts/make-licence.mjs \\
     --org "Amicale X" --spaces inscriptions,billetterie \\
-    [--posts 3] [--expires AAAA-MM-JJ] [--out <dossier>]
+    [--posts 3] [--major 2] [--expires AAAA-MM-JJ] [--out <dossier>]
 
   --posts <n>   Licence d'ORGANISATION couvrant n postes.
-                Sans ce drapeau, la licence vaut pour UN SEUL poste, scellé au premier import.
+                Sans ce drapeau, la licence vaut pour UN SEUL poste.
+
+  --major <n>   Version majeure couverte : « les n.x », perpétuellement (D86).
+                Par défaut, la majeure de CE dépôt — celle qu'on distribue aujourd'hui.
 
   node scripts/make-licence.mjs --keygen     Fabrique une paire de clés (une fois pour toutes)
 
 La clé privée ne vit JAMAIS dans le dépôt. Gardez-la dans un gestionnaire de mots de passe ou un
 secret de CI. Sans elle, ce script refuse de signer.`;
+
+/**
+ * La majeure qu'on distribue aujourd'hui, lue dans package.json.
+ *
+ * C'est le défaut parce que c'est la réponse juste dans tous les cas sauf un : vendre d'avance
+ * une version pas encore sortie. La deviner à la main, c'est se tromper le jour de la 3.0.
+ */
+const currentMajor = () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const major = Number(String(version).split('.')[0]);
+  if (!Number.isInteger(major)) throw new Error(`Version illisible dans package.json : « ${version} ».`);
+  return major;
+};
 
 /** Fabrique une paire de clés et dit quoi faire de chaque moitié. */
 const keygen = () => {
@@ -41,12 +57,14 @@ const keygen = () => {
 
 const emit = (argv, env) => {
   const privateKey = requirePrivateKey(env);
-  const { organisation, kind, posts, spaces, expiresAt } = parseArgs(argv);
+  const { organisation, kind, posts, spaces, expiresAt, major } = parseArgs(argv);
+  const couverte = major ?? currentMajor();
   const payload = buildPayload({
     organisation,
     kind,
     posts,
     spaces,
+    major: couverte,
     expiresAt,
     licenceId: randomUUID(),
     issuedAt: Date.now(),
@@ -67,9 +85,10 @@ const emit = (argv, env) => {
   const { licenceId } = JSON.parse(payload);
   console.log(`Licence écrite : ${path}`);
   console.log(`  Organisation : ${organisation}`);
-  console.log(`  Type         : ${kind === 'poste' ? 'poste (un seul, scellé au premier import)' : `organisation, ${posts} poste(s)`}`);
+  console.log(`  Type         : ${kind === 'poste' ? 'poste (un seul)' : `organisation, ${posts} poste(s)`}`);
   console.log(`  Espaces      : ${spaces.join(', ')}`);
-  console.log(`  Échéance     : ${expiresAt === null ? 'perpétuelle' : new Date(expiresAt).toISOString().slice(0, 10)}`);
+  console.log(`  Couvre       : les ${couverte}.x, perpétuellement`);
+  console.log(`  Échéance     : ${expiresAt === null ? 'aucune' : new Date(expiresAt).toISOString().slice(0, 10)}`);
   console.log(`  Identifiant  : ${licenceId}`);
   console.log(`  Vérifiable par la clé publique : ${publicKeyOf(privateKey)}`);
   return 0;

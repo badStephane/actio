@@ -17,6 +17,9 @@ import type { Licence } from '../utils/licence';
 const state = vi.hoisted(() => ({
   licence: null as Licence | null,
   installedAt: Date.now() as number | null,
+  clockHighWater: 0,
+  bumped: [] as number[],
+  appVersion: '2.5.0',
   loadError: null as string | null,
   file: null as string | null,
   importError: null as string | null,
@@ -28,7 +31,13 @@ vi.mock('../utils/licence', () => ({
     if (state.loadError !== null) throw new Error(state.loadError);
     return state.licence;
   },
-  loadInstall: async () => (state.installedAt === null ? null : { installId: 'test', createdAt: state.installedAt }),
+  loadInstall: async () =>
+    state.installedAt === null
+      ? null
+      : { installId: 'test', createdAt: state.installedAt, clockHighWater: state.clockHighWater },
+  bumpClock: async (now: number) => {
+    state.bumped.push(now);
+  },
   importLicence: async (text: string) => {
     if (state.importError !== null) throw new Error(state.importError);
     state.imported.push(text);
@@ -38,6 +47,7 @@ vi.mock('../utils/licence', () => ({
       kind: 'organisation',
       posts: 2,
       spaces: ['inscriptions', 'billetterie'],
+      major: 2,
       expiresAt: null,
       installedAt: Date.now(),
     };
@@ -49,11 +59,17 @@ vi.mock('../utils/actioFiles', () => ({
   openActioFile: async () => state.file,
 }));
 
+vi.mock('@tauri-apps/api/app', () => ({
+  getVersion: async () => state.appVersion,
+}));
+
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import LicenceProvider from './LicenceProvider';
 import LicenceGate from './LicenceGate';
 import LicenceFooter from './LicenceFooter';
 import LicenceSection from './LicenceSection';
+import LectureSeule from './LectureSeule';
+import { isWriteLocked } from '../utils/writeLock';
 
 const licence = (over: Partial<Licence> = {}): Licence => ({
   source: 'fichier',
@@ -61,6 +77,7 @@ const licence = (over: Partial<Licence> = {}): Licence => ({
   kind: 'organisation',
   posts: 2,
   spaces: ['inscriptions', 'billetterie'],
+  major: 2,
   expiresAt: null,
   installedAt: 1,
   ...over,
@@ -108,6 +125,9 @@ beforeEach(() => {
   state.file = null;
   state.importError = null;
   state.imported = [];
+  state.clockHighWater = 0;
+  state.bumped = [];
+  state.appVersion = '2.5.0';
   localStorage.clear();
 });
 
@@ -305,7 +325,7 @@ describe('Préférences', () => {
 
     expect(await screen.findByText(/aucun fichier n’a été importé/)).toBeTruthy();
     expect(screen.getByText('Organisation')).toBeTruthy();
-    expect(screen.getByText('sans limite de durée')).toBeTruthy();
+    expect(screen.getByText('les 2.x, sans limite de durée')).toBeTruthy();
   });
 
   it("promet que les données restent lisibles après l'essai", async () => {
@@ -318,5 +338,97 @@ describe('Préférences', () => {
     );
 
     expect(await screen.findByText(/restent lisibles et exportables/)).toBeTruthy();
+  });
+});
+
+describe('lecture seule (lot D)', () => {
+  const banniere = () =>
+    render(
+      <LicenceProvider>
+        <LectureSeule />
+      </LicenceProvider>,
+    );
+
+  it("ne barre rien tant que l'écriture est ouverte", async () => {
+    state.licence = licence();
+
+    const { container } = banniere();
+    await waitFor(() => expect(isWriteLocked()).toBe(false));
+
+    expect(container.textContent).toBe('');
+  });
+
+  it("ferme la saisie quand la licence ne couvre pas cette version", async () => {
+    // Arrange : licence « les 2.x », le poste a reçu la 3.0 par mise à jour.
+    state.licence = licence({ major: 2 });
+    state.appVersion = '3.0.0';
+
+    // Act
+    banniere();
+
+    // Assert : le verrou de la couche données est posé, pas seulement l'affichage.
+    await waitFor(() => expect(isWriteLocked()).toBe(true));
+    expect((await screen.findByRole('status')).textContent).toContain('les 2.x');
+  });
+
+  it('nomme la cause, rassure, puis dit le geste — dans cet ordre', async () => {
+    // Arrange : essai terminé, il y a des inscriptions derrière.
+    state.licence = null;
+    state.installedAt = Date.now() - 60 * 86_400_000;
+
+    // Act
+    banniere();
+
+    // Assert : l'ordre est le message. On ne laisse pas quelqu'un croire qu'il a tout perdu.
+    const texte = (await screen.findByRole('status')).textContent ?? '';
+    const cause = texte.indexOf("L'essai de 30 jours est terminé");
+    const rassure = texte.indexOf('lisibles, exportables et imprimables');
+    const geste = texte.indexOf('Préférences > Licence');
+    expect(cause).toBeGreaterThanOrEqual(0);
+    expect(cause).toBeLessThan(rassure);
+    expect(rassure).toBeLessThan(geste);
+  });
+
+  it("rouvre le verrou plutôt que d'enfermer quand la lecture échoue (D83)", async () => {
+    state.loadError = 'base illisible';
+
+    banniere();
+
+    await waitFor(() => expect(isWriteLocked()).toBe(false));
+  });
+});
+
+describe('cliquet d’horloge (D73)', () => {
+  it("ne rend pas des jours d'essai quand l'horloge recule", async () => {
+    // Arrange : base née il y a 40 jours, mais la machine prétend qu'on est au jour 1.
+    const naissance = Date.now() - 40 * 86_400_000;
+    state.licence = null;
+    state.installedAt = naissance;
+    state.clockHighWater = Date.now();
+
+    // Act
+    render(
+      <LicenceProvider>
+        <LicenceFooter />
+      </LicenceProvider>,
+    );
+
+    // Assert : l'essai reste terminé, et le cliquet a été noté.
+    expect(await screen.findByText('Essai terminé')).toBeTruthy();
+    await waitFor(() => expect(state.bumped.length).toBe(1));
+  });
+
+  it('retient la date la plus avancée vue par cette session', async () => {
+    state.licence = licence();
+    state.clockHighWater = 0;
+
+    render(
+      <LicenceProvider>
+        <LicenceFooter />
+      </LicenceProvider>,
+    );
+
+    await waitFor(() => expect(state.bumped.length).toBe(1));
+    expect(state.bumped[0]).toBeGreaterThan(Date.now() - 60_000);
   });
 });

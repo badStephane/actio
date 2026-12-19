@@ -3,6 +3,7 @@ import { getDb } from './db';
 import { logEvent } from './audit';
 import { parseAmountXof } from './amount';
 import { DEMO_MODE, demoTicketTypes } from './demo';
+import { assertWritable } from './writeLock';
 
 /**
  * Catégories de tickets d'une soirée : « VIP », « Ordinaire », « Sacré »…
@@ -85,6 +86,7 @@ export type NewTicketType = Omit<TicketType, 'id' | 'createdAt' | 'archivedAt' |
  * catégories dans l'ordre où il veut les voir à la caisse.
  */
 export const addTicketType = async (input: NewTicketType): Promise<TicketType> => {
+  assertWritable();
   const clean = sanitize(input);
   const existing = await getTicketTypes(clean.activityId, true);
   const created: TicketType = {
@@ -129,6 +131,7 @@ export const addTicketType = async (input: NewTicketType): Promise<TicketType> =
 export const updateTicketType = async (
   type: Omit<TicketType, 'createdAt' | 'archivedAt'>
 ): Promise<TicketType> => {
+  assertWritable();
   const clean = sanitize(type);
   if (DEMO_MODE) {
     const i = demoTicketTypes.findIndex((t) => t.id === clean.id);
@@ -158,6 +161,7 @@ export const updateTicketType = async (
  * disparaître sa quantité reçue, donc le contrôle des souches (D60).
  */
 export const archiveTicketType = async (type: TicketType): Promise<void> => {
+  assertWritable();
   const archivedAt = Date.now();
   if (DEMO_MODE) {
     const i = demoTicketTypes.findIndex((t) => t.id === type.id);
@@ -172,6 +176,7 @@ export const archiveTicketType = async (type: TicketType): Promise<void> => {
 };
 
 export const unarchiveTicketType = async (type: TicketType): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     const i = demoTicketTypes.findIndex((t) => t.id === type.id);
     if (i !== -1) demoTicketTypes[i] = { ...demoTicketTypes[i], archivedAt: undefined };
@@ -189,6 +194,7 @@ export const unarchiveTicketType = async (type: TicketType): Promise<void> => {
  * casse : c'est la sortie pour une catégorie saisie par erreur, avant la première vente.
  */
 export const deleteTicketType = async (type: TicketType): Promise<void> => {
+  assertWritable();
   if (DEMO_MODE) {
     const i = demoTicketTypes.findIndex((t) => t.id === type.id);
     if (i !== -1) demoTicketTypes.splice(i, 1);
