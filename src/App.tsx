@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router';
 import { getVersion } from '@tauri-apps/api/app';
 import { Lock, KeyRound, LifeBuoy, Menu, X, Settings } from 'lucide-react';
@@ -29,6 +29,11 @@ import actioLogoDark from './assets/brand/actio-logo-dark.svg';
 import WorkspaceNav from './components/WorkspaceNav';
 import GlobalShortcuts from './components/GlobalShortcuts';
 import ReceiptPrintProvider from './components/ReceiptPrintProvider';
+import LicenceProvider from './components/LicenceProvider';
+import LicenceGate from './components/LicenceGate';
+import LicenceFooter from './components/LicenceFooter';
+import { useLicence } from './components/licenceContext';
+import { workspaceForPath } from './utils/workspace';
 
 const accountActionClass =
   'w-full flex items-center gap-2 pl-2.5 pr-2 py-2.5 min-h-[44px] rounded-control text-sm text-left text-slate-300 hover:bg-white/5 hover:text-white transition-colors duration-fast border-l-[3px] border-transparent';
@@ -49,13 +54,19 @@ const PAGE_TITLES: Record<string, string> = {
 
 function PageHeader() {
   const location = useLocation();
+  const { isSpaceOpen } = useLicence();
   const path = location.pathname;
+  const space = workspaceForPath(path);
   let title: string;
   if (path.startsWith('/edit/')) title = "Modifier l'inscription";
   else if (path.startsWith('/activities/') && path.endsWith('/stats')) title = '';
   // L'écran des catégories porte le nom de la soirée dans son propre entête.
   else if (path.startsWith('/soirees/')) title = '';
   else title = PAGE_TITLES[path] || '';
+
+  // Un espace fermé porte son propre titre : garder « Caisse » au-dessus d'un écran qui explique
+  // que la caisse n'est pas ouverte annoncerait exactement le contraire de ce qu'on affiche.
+  if (space !== null && !isSpaceOpen(space)) title = '';
 
   if (!title && !DEMO_MODE) return null;
 
@@ -68,28 +79,44 @@ function PageHeader() {
   );
 }
 
+const Inscriptions = ({ children }: { children: ReactNode }) => (
+  <LicenceGate space="inscriptions">{children}</LicenceGate>
+);
+
+const Billetterie = ({ children }: { children: ReactNode }) => (
+  <LicenceGate space="billetterie">{children}</LicenceGate>
+);
+
 /** Réinitialise la limite d'erreur à chaque changement de page (M4). */
 function RoutesWithBoundary() {
   const location = useLocation();
   return (
     <ErrorBoundary variant="page" resetKey={location.pathname}>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/add" element={<RegistrationForm />} />
-        <Route path="/edit/:id" element={<RegistrationForm />} />
-        <Route path="/registrations" element={<RegistrationList />} />
-        <Route path="/activities" element={<Activities />} />
-        <Route path="/activities/:id/stats" element={<ActivityStats />} />
+        {/* La licence se garde sur les ROUTES, pas sur le menu : les deux mondes restent montés
+            pour que les liens profonds marchent, donc cacher une entrée ne fermerait rien.
+            `/audit` et `/receipts` sont communs aux deux espaces : ils ne sont pas gardés. */}
+        <Route
+          path="/"
+          element={
+            <LicenceGate space="inscriptions" redirect>
+              <Home />
+            </LicenceGate>
+          }
+        />
+        <Route path="/add" element={<Inscriptions><RegistrationForm /></Inscriptions>} />
+        <Route path="/edit/:id" element={<Inscriptions><RegistrationForm /></Inscriptions>} />
+        <Route path="/registrations" element={<Inscriptions><RegistrationList /></Inscriptions>} />
+        <Route path="/activities" element={<Inscriptions><Activities /></Inscriptions>} />
+        <Route path="/activities/:id/stats" element={<Inscriptions><ActivityStats /></Inscriptions>} />
         <Route path="/audit" element={<Audit />} />
         <Route path="/receipts" element={<ReceiptSettings />} />
         <Route path="/receipts/verify" element={<ReceiptVerify />} />
-        <Route path="/imports/review" element={<ImportReview />} />
-        {/* Espace Billetterie : les routes des deux mondes restent toutes montées, un lien
-            profond doit continuer de fonctionner (la bascule suit la page). */}
-        <Route path="/caisse" element={<Caisse />} />
-        <Route path="/cloture" element={<Cloture />} />
-        <Route path="/soirees" element={<Soirees />} />
-        <Route path="/soirees/:id/tickets" element={<SoireeTickets />} />
+        <Route path="/imports/review" element={<Inscriptions><ImportReview /></Inscriptions>} />
+        <Route path="/caisse" element={<Billetterie><Caisse /></Billetterie>} />
+        <Route path="/cloture" element={<Billetterie><Cloture /></Billetterie>} />
+        <Route path="/soirees" element={<Billetterie><Soirees /></Billetterie>} />
+        <Route path="/soirees/:id/tickets" element={<Billetterie><SoireeTickets /></Billetterie>} />
       </Routes>
     </ErrorBoundary>
   );
@@ -170,6 +197,7 @@ function AppShell() {
               <p className="text-xs text-slate-400">
                 Actio{version ? ` v${version}` : ''}
               </p>
+              <LicenceFooter />
             </div>
           </aside>
 
@@ -218,9 +246,11 @@ function AppShell() {
 function App() {
   return (
     <AuthGate>
-      <ReceiptPrintProvider>
-        <AppShell />
-      </ReceiptPrintProvider>
+      <LicenceProvider>
+        <ReceiptPrintProvider>
+          <AppShell />
+        </ReceiptPrintProvider>
+      </LicenceProvider>
     </AuthGate>
   );
 }

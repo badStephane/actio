@@ -26,7 +26,7 @@ vi.mock('@tauri-apps/api/core', () => ({
   },
 }));
 
-import { importLicence, loadLicence, openSpaces, opensSpace, parseSpaces } from './licence';
+import { importLicence, loadInstall, loadLicence, openSpaces, opensSpace, parseSpaces } from './licence';
 
 const LIGNE = {
   source: 'fichier',
@@ -153,5 +153,30 @@ describe('importLicence', () => {
     state.verified = { ...(state.verified as object), kind: 'poste', posts: 5 };
     const licence = await importLicence('{}');
     expect(licence.posts).toBeNull();
+  });
+});
+
+describe('loadInstall', () => {
+  it("rend l'identité et la naissance de la base", async () => {
+    // Arrange
+    state.rows = [{ install_id: '3f8ac21b', created_at: 1_766_016_000_000 }];
+
+    // Act
+    const install = await loadInstall();
+
+    // Assert
+    expect(install).toEqual({ installId: '3f8ac21b', createdAt: 1_766_016_000_000 });
+  });
+
+  it('rend null quand la ligne manque, plutôt que d’inventer une date', async () => {
+    state.rows = [];
+
+    expect(await loadInstall()).toBeNull();
+  });
+
+  it('ramène une date illisible à zéro, ce qui vaut un essai déjà terminé', async () => {
+    state.rows = [{ install_id: '3f8ac21b', created_at: 'hier' }];
+
+    expect((await loadInstall())?.createdAt).toBe(0);
   });
 });

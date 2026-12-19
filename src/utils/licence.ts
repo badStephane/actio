@@ -97,12 +97,28 @@ export const openSpaces = (licence: Licence | null): readonly Workspace[] =>
 export const opensSpace = (licence: Licence | null, space: Workspace): boolean =>
   openSpaces(licence).includes(space);
 
-/** Nomme CETTE installation. Elle voyage avec la base : une restauration garde son identité. */
-export const loadInstallId = async (): Promise<string | null> => {
-  if (DEMO_MODE) return 'demo';
+export interface Install {
+  installId: string;
+  /** Naissance de la base, en millisecondes : c'est de là que court l'essai. */
+  createdAt: number;
+}
+
+/**
+ * Nomme CETTE installation. Elle voyage avec la base : une restauration garde son identité, et
+ * garde donc aussi l'âge de son essai — réinstaller ne remet pas le compteur à zéro.
+ *
+ * `null` = la ligne manque, ce qui n'arrive pas après la migration 16. L'appelant doit traiter ce
+ * cas comme une base abîmée, pas comme un essai qui redémarre.
+ */
+export const loadInstall = async (): Promise<Install | null> => {
+  if (DEMO_MODE) return { installId: 'demo', createdAt: Date.now() };
   const db = await getDb();
-  const rows = await db.select<{ install_id: string }[]>('SELECT install_id FROM install_identity WHERE id = 1');
-  return rows.length === 0 ? null : rows[0].install_id;
+  const rows = await db.select<{ install_id: string; created_at: number }[]>(
+    'SELECT install_id, created_at FROM install_identity WHERE id = 1',
+  );
+  if (rows.length === 0) return null;
+  const { install_id: installId, created_at: createdAt } = rows[0];
+  return { installId, createdAt: Number.isInteger(createdAt) ? createdAt : 0 };
 };
 
 interface VerifiedLicence {
